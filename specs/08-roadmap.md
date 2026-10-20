@@ -2,50 +2,45 @@
 
 **Status:** LIVING (describes the system as it works today)
 
-A flat list of tasks. Done tasks are checked; the rest are in the suggested order. Every task points to the spec that describes it and, where it matters, to what it depends on. Nothing here is a phase or a gate: each task is picked up, built, tested and documented on its own.
+One flat, numbered list in build order: finished tasks are checked, the rest follow in the suggested order (small and independent first, those that gain from more data later, the ones needed late in a process last). Every task points to the spec that describes it and, where it matters, to what it depends on. Nothing here is a phase or a gate: each task is picked up, built, tested and documented on its own.
 
-## Done
+**Next up: task 23** (the first unchecked one).
 
-- [x] Project skeleton: config, SQLite with migrations, `doctor`, tests and lint
-- [x] Sources: Greenhouse, Lever, Ashby and five remote aggregators, dedupe, company discovery — [03](03-sources.md)
-- [x] Hard filter with `explain` and `refilter` — [04](04-filtering.md)
-- [x] LaTeX CV parser and markers, `cv check`, `cv init` — [06](06-tailoring.md)
-- [x] LLM scoring (subscription or API backend), batches, cache, selection, `calibrate` — [05](05-scoring.md)
-- [x] Tailored CV and cover letter (LaTeX → PDF) with verification, `cv translate`, `letter init`, `review` — [06](06-tailoring.md)
-- [x] Application tracking: stages, interviews, `mark`, `stats` — [02](02-data-model.md)
-- [x] Local web UI: Home, Job matches, Applications, Documents, Actions, Settings — [09](09-web-ui.md)
-- [x] Settings editor in the UI (criteria, AI, sources, CV, letter, company list) with safe writes — [09](09-web-ui.md)
-- [x] Build a package by hand for any posting; delete generated documents — [09](09-web-ui.md)
-- [x] Favorites and company block list — [11](11-favorites-and-blocklist.md)
-- [x] Add a posting by hand (URL or pasted text), scored and packaged on its own — [10](10-manual-postings.md)
-- [x] Frontend redesign: Kinetic Horizon tokens, self-hosted font, mascot, restyled pages, optional dark theme — [18](18-frontend-redesign.md)
-- [x] Job matches: *Posted* (freshness) filter and filters that apply as you choose — [23](23-job-matches-filters.md)
-- [x] Always five best matches: Top matches board, *Not for me* with suggestion-only reasons, one-click fill — [22](22-top-matches.md)
-- [x] Get on Board and Himalayas sources (keyless; verified live, 8 matches on the author's criteria) — [14 §7.1](14-new-sources-api-keys.md)
-- [x] The Muse as a new source (keyless, optional key, rate-limit aware) and credential redaction for keyed sources — [14](14-new-sources-api-keys.md)
-- [x] Open source ready: MIT license, CI, contribution files, source registry, `jobhunter init`/`demo`, Docker, user docs, `doctor` fix hints — [19](19-open-source-ready.md)
-- [x] Agent-ready repository: `CLAUDE.md` (commands, definition of done, code map), `AGENTS.md`, `specs/README.md` (index, statuses, template); specs 00-09 brought up to date
-- [x] Demo workspace (`scripts/seed_demo.py`) and README
-- [x] Visual overhaul "Flight Deck": top bar, four-stage pipeline strip on every page, new palette and fonts, recomposed Home, posting page, Actions and Documents — [25](25-visual-overhaul.md)
-
-## To do
-
-Suggested order: small and independent first, those that gain from more data later, the ones needed late in a process last.
-
-- [x] **UI refinement "The Quiet Cockpit"** from the three design reviews: one orange voice, flat surfaces, review workspace, accessibility floor, Home as a cockpit — [24](24-ui-refinement.md) · done, audit 11/20 → 16/20
-- [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; approved by the author, not started (documents only for now)
-- [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
-- [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
-- [ ] **First-run setup wizard** in the UI (uses the importer for its CV step) — [15](15-onboarding-wizard.md) · after the importer, or first with the "I have a marked CV / skip" paths
-- [ ] **Market insights**: skills demand, gaps vs your CV, what a single rule discards, pay — [13](13-market-insights.md) · gains from The Muse and some weeks of data
-- [ ] **Offer negotiation helper** — [17](17-offer-negotiation.md) · needs the pay percentiles of the insights task
-- [ ] **Interview preparation kit**, on demand once a company answers — [12](12-interview-prep.md)
-- [ ] **More keyless sources**, one task each: Landing.jobs, JustJoin.it, 4 Day Week, Jobspresso, CryptocurrencyJobs, Hacker News "Who is hiring?" — [14 §7](14-new-sources-api-keys.md)
-- [ ] **More company-board ATS**: Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite — [14 §7](14-new-sources-api-keys.md)
-- [ ] **Interview story bank** (reusable STAR+R stories traceable to the CV) — [12 §12](12-interview-prep.md) · after the interview kit
-- [ ] **Funnel patterns**: which sources and companies advance or ghost you — [13 §12](13-market-insights.md) · needs weeks of real data
-- [ ] **Adzuna and Jooble sources**, once there are keys — [14](14-new-sources-api-keys.md)
-- [ ] **OpenAI-compatible LLM backend** (Ollama, LM Studio, OpenRouter, OpenAI, Groq, Gemini) — [20](20-openai-compatible-backend.md) · deliberately last: the project stays on Claude (subscription or API) until everything else is done, then opens to other models
+1. [x] Project skeleton: config, SQLite with migrations, `doctor`, tests and lint
+2. [x] Sources: Greenhouse, Lever, Ashby and five remote aggregators, dedupe, company discovery — [03](03-sources.md)
+3. [x] Hard filter with `explain` and `refilter` — [04](04-filtering.md)
+4. [x] LaTeX CV parser and markers, `cv check`, `cv init` — [06](06-tailoring.md)
+5. [x] LLM scoring (subscription or API backend), batches, cache, selection, `calibrate` — [05](05-scoring.md)
+6. [x] Tailored CV and cover letter (LaTeX → PDF) with verification, `cv translate`, `letter init`, `review` — [06](06-tailoring.md)
+7. [x] Application tracking: stages, interviews, `mark`, `stats` — [02](02-data-model.md)
+8. [x] Local web UI: Home, Matches, Applications, Documents, Actions, Settings — [09](09-web-ui.md)
+9. [x] Settings editor in the UI (criteria, AI, sources, CV, letter, company list) with safe writes — [09](09-web-ui.md)
+10. [x] Build a package by hand for any posting; delete generated documents — [09](09-web-ui.md)
+11. [x] Favorites and company block list — [11](11-favorites-and-blocklist.md)
+12. [x] Add a posting by hand (URL or pasted text), scored and packaged on its own — [10](10-manual-postings.md)
+13. [x] Frontend redesign: Kinetic Horizon tokens, self-hosted font, mascot, restyled pages, optional dark theme — [18](18-frontend-redesign.md)
+14. [x] Matches: *Posted* (freshness) filter and filters that apply as you choose — [23](23-job-matches-filters.md)
+15. [x] Always five best matches: Top matches board, *Not for me* with suggestion-only reasons, one-click fill — [22](22-top-matches.md)
+16. [x] Get on Board and Himalayas sources (keyless; verified live, 8 matches on the author's criteria) — [14 §7.1](14-new-sources-api-keys.md)
+17. [x] The Muse as a new source (keyless, optional key, rate-limit aware) and credential redaction for keyed sources — [14](14-new-sources-api-keys.md)
+18. [x] Open source ready: MIT license, CI, contribution files, source registry, `jobhunter init`/`demo`, Docker, user docs, `doctor` fix hints — [19](19-open-source-ready.md)
+19. [x] Agent-ready repository: `CLAUDE.md` (commands, definition of done, code map), `AGENTS.md`, `specs/README.md` (index, statuses, template); specs 00-09 brought up to date
+20. [x] Demo workspace (`scripts/seed_demo.py`) and README
+21. [x] UI refinement "The Quiet Cockpit": one orange voice, flat surfaces, review workspace, accessibility floor, Home as a cockpit (audit 11/20 → 16/20) — [24](24-ui-refinement.md)
+22. [x] Visual overhaul "Flight Deck": top bar, four-stage pipeline strip on every page, new palette and fonts, recomposed Home, posting page, Actions and Documents — [25](25-visual-overhaul.md)
+23. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; approved by the author, not started (documents only for now)
+24. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
+25. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
+26. [ ] **First-run setup wizard** in the UI (uses the importer for its CV step) — [15](15-onboarding-wizard.md) · after the importer, or first with the "I have a marked CV / skip" paths
+27. [ ] **Market insights**: skills demand, gaps vs your CV, what a single rule discards, pay — [13](13-market-insights.md) · gains from The Muse and some weeks of data
+28. [ ] **Offer negotiation helper** — [17](17-offer-negotiation.md) · needs the pay percentiles of the insights task
+29. [ ] **Interview preparation kit**, on demand once a company answers — [12](12-interview-prep.md)
+30. [ ] **More keyless sources**, one task each: Landing.jobs, JustJoin.it, 4 Day Week, Jobspresso, CryptocurrencyJobs, Hacker News "Who is hiring?" — [14 §7](14-new-sources-api-keys.md)
+31. [ ] **More company-board ATS**: Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite — [14 §7](14-new-sources-api-keys.md)
+32. [ ] **Interview story bank** (reusable STAR+R stories traceable to the CV) — [12 §12](12-interview-prep.md) · after the interview kit
+33. [ ] **Funnel patterns**: which sources and companies advance or ghost you — [13 §12](13-market-insights.md) · needs weeks of real data
+34. [ ] **Adzuna and Jooble sources**, once there are keys — [14](14-new-sources-api-keys.md)
+35. [ ] **OpenAI-compatible LLM backend** (Ollama, LM Studio, OpenRouter, OpenAI, Groq, Gemini) — [20](20-openai-compatible-backend.md) · deliberately last: the project stays on Claude (subscription or API) until everything else is done, then opens to other models
 
 ## Not specified yet
 

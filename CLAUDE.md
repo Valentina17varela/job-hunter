@@ -26,7 +26,7 @@ Never run the real pipeline (`run`, `score`, `tailor`) or the UI against the per
    - [ ] code does what the spec says, with tests (see "Tests");
    - [ ] `uv run pytest -q` and `ruff check` + `ruff format --check` pass;
    - [ ] the spec's tasks and acceptance criteria are ticked **only for what is verified** (cite the test when there is one), its `Status` is updated, and deviations are written down in it;
-   - [ ] `specs/08-roadmap.md`: task moved from *To do* to *Done*;
+   - [ ] `specs/08-roadmap.md`: task ticked in the list and the "Next up" line moved;
    - [ ] **`README.md` updated** for anything user-visible: commands and options, config keys, sources, statuses, UI pages and what they do, privacy/security behaviour, dependencies, file layout; screenshots refreshed when a page changed a lot. The README describes only what works today;
    - [ ] `config/config.example.yaml` in sync with the config model;
    - [ ] the code map below is still true (update it when modules are added or renamed).
