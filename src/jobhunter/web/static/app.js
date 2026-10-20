@@ -252,10 +252,59 @@
   }
   $$('.tags[data-cfg]').forEach(initTags);
 
+  // "Languages you speak": rows of language + level, plus an "Add a language" picker.
+  const LEVELS = ['native', 'c2', 'c1', 'b2', 'b1', 'a2', 'a1'];
+  function initLangs(box) {
+    const names = JSON.parse(box.dataset.names);
+    const values = JSON.parse(box.dataset.value || '{}');
+    const levelLabel = (l) => (l === 'native' ? 'Native' : l.toUpperCase());
+    const render = () => {
+      box.textContent = '';
+      Object.keys(values).forEach((code) => {
+        const row = document.createElement('div');
+        row.className = 'lang-row';
+        const name = document.createElement('span');
+        name.className = 'lang-name';
+        name.textContent = names[code] || code;
+        const level = document.createElement('select');
+        level.setAttribute('aria-label', 'Your level of ' + (names[code] || code));
+        LEVELS.forEach((l) => {
+          const o = new Option(levelLabel(l), l);
+          o.selected = values[code] === l;
+          level.append(o);
+        });
+        level.addEventListener('change', () => { values[code] = level.value; });
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'icon-btn';
+        remove.setAttribute('aria-label', 'Remove ' + (names[code] || code));
+        remove.append(svgIcon('x'));
+        remove.addEventListener('click', () => { delete values[code]; render(); });
+        row.append(name, level, remove);
+        box.append(row);
+      });
+      const free = Object.keys(names).filter((c) => !(c in values));
+      if (free.length) {
+        const add = document.createElement('select');
+        add.setAttribute('aria-label', 'Add a language');
+        add.append(new Option('Add a language…', ''));
+        free.forEach((c) => add.append(new Option(names[c], c)));
+        add.addEventListener('change', () => { if (add.value) { values[add.value] = 'b2'; render(); } });
+        box.append(add);
+      }
+    };
+    box.getValues = () => ({ ...values });
+    box.peek = box.getValues;
+    render();
+  }
+  $$('.langs[data-cfg]').forEach(initLangs);
+
   function readField(el, peek) {
     switch (el.dataset.type) {
       case 'tags': return peek ? el.peek() : el.getValues();
       case 'checks': return $$('input:checked', el).map((c) => c.value);
+      case 'bool': return el.value === 'true';
+      case 'langs': return el.getValues();
       case 'number': {
         const v = el.value.trim();
         if (v === '') return el.hasAttribute('data-nullable') ? null : undefined;

@@ -21,6 +21,12 @@ search:
     on_missing: "pass"                   # pass | reject
   max_age_days: 30                       # aggregators only (dated feeds)
   max_age_days_ats: null                 # company boards; null = no limit
+  eligibility:                           # spec 26: work-rights gate; off while can_work_in is empty
+    mode: "flag"                         # flag | reject
+    can_work_in: ["Colombia", "LATAM"]
+    clearance: false
+  languages: {es: native, en: B2}        # spec 26: language gate; off while empty
+  language_mode: "flag"                  # flag | reject, for a language you do not list
 ```
 
 ## 2. Evaluation order
@@ -34,9 +40,11 @@ Evaluated in order, stopping at the first failure and storing `filter_reason`:
 5. `seniority` — one of `junior`, `mid`, `senior`, `lead`, inferred from the title: `staff|principal|lead|head of|architect` → lead (checked first), `senior|sr` → senior, `junior|jr|entry level|graduate|intern|trainee` → junior, no marker → mid
 6. `work_mode`
 7. `locations_allowed` (for remote: looks for restrictions like "US only", "EU only" in location and description)
-8. `keywords_exclude`
-9. `keywords_include`
-10. `salary.min_usd` (if no salary, apply `on_missing`)
+8. `eligibility` (spec 26): a citizenship, residency, clearance or work-authorization requirement for a country outside `eligibility.can_work_in`; flagged, or rejected when `mode: reject`; the quoted sentence is the evidence; a rule with no country is only ever a flag; silence is never called eligible
+9. `language` (spec 26): a language the posting requires as a job condition and you do not list (`language_mode`), or a level above yours (always only a flag, with both sides quoted); the language the ad is written in does not count
+10. `keywords_exclude`
+11. `keywords_include`
+12. `salary.min_usd` (if no salary, apply `on_missing`)
 
 ## 3. Inference
 

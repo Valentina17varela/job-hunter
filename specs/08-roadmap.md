@@ -28,7 +28,7 @@ One flat, numbered list in build order: finished tasks are checked, the rest fol
 20. [x] Demo workspace (`scripts/seed_demo.py`) and README
 21. [x] UI refinement "The Quiet Cockpit": one orange voice, flat surfaces, review workspace, accessibility floor, Home as a cockpit (audit 11/20 → 16/20) — [24](24-ui-refinement.md)
 22. [x] Visual overhaul "Flight Deck": top bar, four-stage pipeline strip on every page, new palette and fonts, recomposed Home, posting page, Actions and Documents — [25](25-visual-overhaul.md)
-23. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; approved by the author, not started (documents only for now)
+23. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; slice 1 (gates) done, 2 to 5 next
 24. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
 25. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
 26. [ ] **First-run setup wizard** in the UI (uses the importer for its CV step) — [15](15-onboarding-wizard.md) · after the importer, or first with the "I have a marked CV / skip" paths

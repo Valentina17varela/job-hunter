@@ -1,10 +1,10 @@
 # 26 — Eligibility and language gates, skill gaps, package checks, submitted archive and follow-ups
 
-**Status:** PLANNED (approved by the author: §9 is answered; documents only for now, no code is written yet)
+**Status:** IN PROGRESS (slice 1, the gates, is built; slices 2 to 5 are not started)
 
 ## 1. Problem
 
-Ideas taken from a review of [MadsLorentzen/ai-job-search](https://github.com/MadsLorentzen/ai-job-search) (a prompt-driven Claude Code framework), re-expressed in this project's style: deterministic code first, the LLM last, a human who decides and sends.
+deterministic code first, the LLM last, a human who decides and sends.
 
 Today:
 
@@ -103,7 +103,7 @@ Computed after compile, stored in the package's `meta.json` next to the existing
 ## 5. Tasks
 
 - [x] Author answers §9 (see §9).
-- [ ] **Slice 1 Gates:** config models and `config.example.yaml`, `filters.py` rules, `RULE_LABELS`, flags in UI (chips, *Your criteria*), Settings fields, spec 04 note, tests.
+- [x] **Slice 1 Gates:** config models and `config.example.yaml`, `gates.py` + `filters.py` rules, `RULE_LABELS`, flags in UI (chips, *Your criteria*), Settings fields, spec 04, tests (`tests/test_gates.py`).
 - [ ] **Slice 2 Gaps:** `gaps.py`, Home disclosure, `gap=` filter, `jobhunter gaps`, tests.
 - [ ] **Slice 3 Package checks:** `pypdf` extra and Docker, ATS and coverage in `tailoring.py`/`meta.json`, UI table and chip, tests.
 - [ ] **Slice 4 Archive and follow-ups:** tables and migration, snapshot on *applied*, *Submitted version*, `followup` run and endpoints, UI buttons, `tracking.followup_days`, tests.
@@ -147,4 +147,6 @@ Gmail or Notion sync (they send or read data outside your machine; a future impo
 
 ## Deviations
 
-(none yet)
+- **Slice 1, languages outside the table:** only the ~20 languages of §2.1 can be recognised in a posting, so a required language that is not in the table (Greek, for example) is not detected at all; the "flag it" default of §9.2 applies to every language that is in the table and is not yours.
+- **Slice 1, evidence is recomputed live:** the quoted sentences are not stored in the database; the row chip uses the flag already stored in `jobs.filter_flags`, the posting page re-runs the filter (as it already did) and shows the quotes. A package-protected posting (packaged, applied...) is not re-evaluated by *Re-filter*, so its row chip appears after it is re-evaluated; its posting page is always current.
+- **Slice 1, `search.languages` is replaced whole when saved from Settings** (`config_edit.REPLACE_FIELDS`), otherwise a language you remove would stay in `config.yaml`.

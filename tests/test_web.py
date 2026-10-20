@@ -1081,3 +1081,31 @@ def test_actions_page_has_no_config_keys_or_backticks(env):
 def test_settings_first_paint_does_not_rewrite_the_url():
     js = (Path(__file__).parents[1] / "src/jobhunter/web/static/app.js").read_text()
     assert "showPanel(location.hash.slice(1), false, true)" in js  # no fragment added on load
+
+
+def test_gate_flags_show_as_chips_and_the_posting_page_quotes_the_sentence(env):
+    client, conn, tmp_path = env[0], env[1], env[2]
+    conn.execute("UPDATE jobs SET filter_flags='eligibility,language,no_salary' WHERE id=3")
+    conn.execute(
+        "UPDATE jobs SET description='Must be authorized to work in the United States.' WHERE id=3"
+    )
+    conn.commit()
+    (tmp_path / "config.yaml").write_text(
+        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n"
+        + "sources:\n  companies_file: /nonexistent.yaml\n"
+        + "search:\n  eligibility:\n    can_work_in: [Colombia]\n    mode: flag\n"
+    )
+    rows = client.get("/jobs?status=best", headers=HOST).text
+    assert "Check eligibility" in rows and "Check language" in rows
+    assert "no_salary" not in rows  # only the gates show on a row
+    page = client.get("/jobs/3", headers=HOST).text
+    assert "Check eligibility" in page and "authorized to work in the United States" in page
+    assert "not confirmed eligible" in page  # silence is never called eligible
+    assert "unknown_mode" not in page and "no_salary" not in page  # no raw tokens
+
+
+def test_settings_offers_work_rights_and_languages(env):
+    page = env[0].get("/settings", headers=HOST).text
+    for text in ("Where you hold work rights", "Languages you speak", "Security clearance"):
+        assert text in page
+    assert 'data-cfg="search.languages"' in page and 'data-cfg="search.eligibility.mode"' in page

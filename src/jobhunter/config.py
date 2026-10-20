@@ -27,6 +27,21 @@ class SalaryConfig(_Strict):
     on_missing: Literal["pass", "reject"] = "pass"
 
 
+LANGUAGE_CODES = (
+    "en", "es", "pt", "fr", "de", "it", "nl", "pl", "ru", "zh",
+    "ja", "ko", "ar", "hi", "tr", "da", "sv", "no", "fi", "he",
+)  # fmt: skip
+LANGUAGE_LEVELS = ("a1", "a2", "b1", "b2", "c1", "c2", "native")
+
+
+class EligibilityConfig(_Strict):
+    """Work-rights gate (spec 26 §2.1). Off while ``can_work_in`` is empty."""
+
+    mode: Literal["flag", "reject"] = "flag"
+    can_work_in: list[str] = []
+    clearance: bool = False
+
+
 class SearchConfig(_Strict):
     titles_include: list[str] = []
     titles_exclude: list[str] = []
@@ -41,6 +56,23 @@ class SearchConfig(_Strict):
     max_age_days_ats: PositiveInt | None = (
         None  # company boards; None = no limit (still listed = open)
     )
+    eligibility: EligibilityConfig = EligibilityConfig()
+    languages: dict[str, str] = {}  # language code -> A1..C2 or native; empty = gate off
+    language_mode: Literal["flag", "reject"] = "flag"
+
+    @field_validator("languages")
+    @classmethod
+    def _known_languages(cls, value: dict[str, str]) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for code, level in value.items():
+            if code.lower() not in LANGUAGE_CODES:
+                raise ValueError(
+                    f"unknown language code {code!r}; use one of {', '.join(LANGUAGE_CODES)}"
+                )
+            if str(level).lower() not in LANGUAGE_LEVELS:
+                raise ValueError(f"level of {code!r} must be A1, A2, B1, B2, C1, C2 or native")
+            out[code.lower()] = str(level).lower()
+        return out
 
 
 class LlmConfig(_Strict):

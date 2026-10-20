@@ -13,6 +13,7 @@
       {% if r.status not in ('scored', 'selected') %}<span class="badge st-{{ r.status }}">{{ STATUS_LABELS.get(r.status, r.status) }}</span>{% endif %}
       {% if below and r.status != 'below_threshold' %}<span class="badge warn">below your threshold</span>{% endif %}
       {% if r.source == 'manual' %}<span class="chip">Manual</span>{% endif %}
+      {% for g in r.filter_flags|gate_flags %}<span class="chip warn">{{ g|flag_label }}</span>{% endfor %}
       {% if r.is_favorite and r.status == 'closed' %}<span class="badge bad">Closed</span>{% endif %}
       {% if r.is_favorite and (r.company|norm_company) in blocked %}<span class="badge bad">Blocked company</span>{% endif %}
       {% if r.stage and STAGE_LABELS[r.stage] != STATUS_LABELS.get(r.status, r.status) %}<span class="chip stage-{{ r.stage }}">{{ STAGE_LABELS[r.stage] }}</span>{% endif %}

@@ -334,6 +334,9 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--focu
   min-height: 1.5rem;
 }
 .tag button:hover { background: var(--overlay-hover); }
+.langs { display: grid; gap: .5rem; max-width: 26rem; }
+.lang-row { display: flex; align-items: center; gap: .6rem; }
+.lang-name { flex: 1; font-weight: var(--weight-semibold); }
 .tags input { border: 0; outline: 0; background: transparent; flex: 1; min-width: 140px; padding: .25rem; }
 .checks { display: flex; gap: .6rem; flex-wrap: wrap; }
 .check {

@@ -39,7 +39,7 @@ SUGGESTION_MIN = 3  # a reason needs this many dismissals before it becomes a su
 
 _BOARD_SQL = (
     "SELECT j.id, j.company, j.title, j.location, j.remote, j.source, j.status, "
-    "j.salary_min, j.salary_max, j.salary_currency, j.posted_at, s.score, "
+    "j.salary_min, j.salary_max, j.salary_currency, j.posted_at, j.filter_flags, s.score, "
     "json_extract(s.reasons, '$.verdict') AS verdict, "
     "json_extract(s.reasons, '$.reason') AS reason, "
     "json_array_length(json_extract(s.reasons, '$.red_flags')) AS flags, "

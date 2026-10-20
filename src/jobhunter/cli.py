@@ -292,6 +292,9 @@ def explain(
     typer.echo(f"  with current criteria: {verdict}")
     if result.flags:
         typer.echo(f"  flags: {', '.join(result.flags)}")
+    for flag, items in result.notes.items():
+        for item in items:
+            typer.echo(f"  check {flag}: {item}")
 
 
 @companies_app.command("check")

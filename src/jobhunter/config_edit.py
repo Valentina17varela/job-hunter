@@ -31,6 +31,8 @@ EDITABLE_SECTIONS = {
 # editable only by hand in config.yaml: through the UI they would turn a settings save into an
 # arbitrary file write (candidates_file) or code execution (claude_path).
 LOCKED_FIELDS = {"llm.claude_path", "sources.companies_file", "sources.candidates_file"}
+# Mappings the UI sends whole: merging would make a removed key (a language you dropped) stay.
+REPLACE_FIELDS = {"search.languages", "fx_rates_to_usd"}
 MAX_FILE_BYTES = 512 * 1024
 
 
@@ -42,11 +44,13 @@ class ConfigUpdateError(ValueError):
         self.errors = errors
 
 
-def deep_merge(base: dict[str, Any], updates: dict[str, Any]) -> dict[str, Any]:
+def deep_merge(base: dict[str, Any], updates: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     out = copy.deepcopy(base)
     for key, value in updates.items():
-        if isinstance(value, dict) and isinstance(out.get(key), dict):
-            out[key] = deep_merge(out[key], value)
+        if f"{prefix}{key}" in REPLACE_FIELDS:
+            out[key] = copy.deepcopy(value)
+        elif isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = deep_merge(out[key], value, f"{prefix}{key}.")
         else:
             out[key] = value
     return out
@@ -121,12 +125,16 @@ def _plain(value: Any) -> Any:
     return value
 
 
-def _apply(node: CommentedMap, updates: dict[str, Any]) -> None:
+def _apply(node: CommentedMap, updates: dict[str, Any], prefix: str = "") -> None:
     for key, value in updates.items():
-        if key in node and not isinstance(value, dict) and _plain(node[key]) == value:
-            continue  # unchanged: leave the person's formatting and comments exactly as written
-        if isinstance(value, dict) and isinstance(node.get(key), CommentedMap):
-            _apply(node[key], value)
+        path = f"{prefix}{key}"
+        whole = path in REPLACE_FIELDS or not isinstance(value, dict)
+        if key in node and whole and _plain(node[key]) == value:
+            continue  # unchanged: leave the person's formatting and comments as written
+        if path in REPLACE_FIELDS and isinstance(value, dict):
+            node[key] = _as_yaml_value(value)
+        elif isinstance(value, dict) and isinstance(node.get(key), CommentedMap):
+            _apply(node[key], value, f"{path}.")
         elif isinstance(node.get(key), CommentedSeq) and isinstance(value, list):
             old, new = node[key], _as_yaml_value(value)
             if isinstance(new, CommentedSeq) and not old.fa.flow_style():

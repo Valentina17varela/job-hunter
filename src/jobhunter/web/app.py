@@ -24,6 +24,7 @@ from jobhunter.config import Config, ConfigError, load_config
 from jobhunter.db import connect
 from jobhunter.doctor import run_checks, source_keys
 from jobhunter.filters import JobFilter, job_from_row, normalize_company
+from jobhunter.gates import LANGUAGE_NAMES
 from jobhunter.sources import registry as sources_registry
 from jobhunter.web.runner import RUN_SPECS, RUN_VERBS, Busy, RunError, RunManager
 
@@ -47,6 +48,12 @@ STAGE_LABELS = {
 }  # fmt: skip
 
 
+FLAG_LABELS = {
+    "eligibility": "Check eligibility", "language": "Check language",
+    "unknown_mode": "Work mode not stated", "unknown_location": "Location not stated",
+    "no_salary": "No salary published", "unknown_currency": "Currency not recognised",
+    "manual": "Added by hand",
+}  # fmt: skip
 MODE_LABELS = {"remote": "Remote", "hybrid": "Hybrid", "onsite": "On-site", "unknown": "Not stated"}
 SOURCE_LABELS = {
     "getonboard": "Get on Board", "himalayas": "Himalayas", "themuse": "The Muse",
@@ -140,6 +147,8 @@ RULE_LABELS = {
     "locations_allowed": "Not open to your location",
     "keywords_include": "None of your key technologies mentioned",
     "keywords_exclude": "Mentions something you cannot do (e.g. citizenship)",
+    "eligibility": "Asks for work rights you do not have (citizenship, clearance...)",
+    "language": "Requires a language you do not list",
     "salary": "Pay below your minimum",
     "max_age_days": "Posted too long ago",
     "companies_exclude": "Company is on your block list",
@@ -328,6 +337,10 @@ def create_app(
     manager = runner or RunManager(config_path, Path.cwd(), log_dir=None)
     templates.env.filters["dt"] = fmt_dt
     templates.env.filters["ago"] = ago
+    templates.env.filters["flag_label"] = lambda v: FLAG_LABELS.get(v, v)
+    templates.env.filters["gate_flags"] = lambda v: [
+        f for f in (v or "").split(",") if f in ("eligibility", "language")
+    ]
     templates.env.filters["mode_label"] = lambda v: MODE_LABELS.get(v, str(v).capitalize())
     templates.env.filters["run_label"] = lambda v: next(
         (s.label for s in RUN_SPECS if s.id == v), v
@@ -340,6 +353,7 @@ def create_app(
     templates.env.filters["norm_company"] = normalize_company
     templates.env.globals.update(
         AGGREGATORS=list(sources_registry.aggregators()),
+        LANGUAGE_NAMES={c: n[0] for c, n in LANGUAGE_NAMES.items()},
         NOT_FOR_ME_REASONS=top_board.REASONS,
         asset=asset_url,
         run_verb=lambda i: RUN_VERBS.get(i, "Run"),
@@ -474,7 +488,7 @@ def create_app(
         page = min(max(1, page), 100_000)
         rows = conn.execute(
             "SELECT j.id, j.company, j.title, j.location, j.remote, j.source, j.status, "
-            "j.salary_min, j.salary_max, j.salary_currency, j.posted_at, s.score, "
+            "j.salary_min, j.salary_max, j.salary_currency, j.posted_at, j.filter_flags, s.score, "
             "json_extract(s.reasons, '$.verdict') AS verdict, "
             "json_extract(s.reasons, '$.reason') AS reason, "
             "json_array_length(json_extract(s.reasons, '$.red_flags')) AS flags, "

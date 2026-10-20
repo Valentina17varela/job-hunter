@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 from jobhunter.config import SearchConfig
+from jobhunter.gates import Finding, eligibility_findings, language_findings
 from jobhunter.models import ATS_SOURCES, Job
 
 SENIORITY_LEVELS = ("junior", "mid", "senior", "lead")
@@ -46,6 +47,8 @@ class FilterResult:
     passed: bool
     reason: str | None = None
     flags: list[str] = field(default_factory=list)
+    # flag -> reason and quoted sentence for each finding; recomputed live, not stored
+    notes: dict[str, list[str]] = field(default_factory=dict)
 
 
 def infer_seniority(title: str) -> str:
@@ -107,6 +110,7 @@ class JobFilter:
         if job.source == "manual":  # added by hand: the person chose it on purpose
             return FilterResult(True, None, ["manual"])
         flags: list[str] = []
+        notes: dict[str, list[str]] = {}
         for rule in (
             self._age,
             self._company,
@@ -115,14 +119,16 @@ class JobFilter:
             self._seniority,
             self._work_mode,
             self._location,
+            lambda j, f, n: self._eligibility(j, f, notes),
+            lambda j, f, n: self._language(j, f, notes),
             self._keywords_exclude,
             self._keywords_include,
             self._salary,
         ):
             reason = rule(job, flags, now or datetime.now(UTC))
             if reason:
-                return FilterResult(False, reason, flags)
-        return FilterResult(True, None, flags)
+                return FilterResult(False, reason, flags, notes)
+        return FilterResult(True, None, flags, notes)
 
     # -- rules: each returns a rejection reason or None --------------------------------------
 
@@ -183,6 +189,32 @@ class JobFilter:
                 return f'locations_allowed: description restricts location ("{m.group(0)}")'
         if not location:
             flags.append("unknown_location")
+        return None
+
+    def _eligibility(self, job: Job, flags: list[str], notes: dict[str, list[str]]) -> str | None:
+        findings = eligibility_findings(f"{job.title}\n{job.description}", self.cfg.eligibility)
+        return self._apply_gate("eligibility", findings, self.cfg.eligibility.mode, flags, notes)
+
+    def _language(self, job: Job, flags: list[str], notes: dict[str, list[str]]) -> str | None:
+        findings = language_findings(f"{job.title}\n{job.description}", self.cfg.languages)
+        return self._apply_gate("language", findings, self.cfg.language_mode, flags, notes)
+
+    @staticmethod
+    def _apply_gate(
+        rule: str,
+        findings: list[Finding],
+        mode: str,
+        flags: list[str],
+        notes: dict[str, list[str]],
+    ) -> str | None:
+        """A mismatch is rejected in ``reject`` mode; everything else becomes a flag + quote."""
+        for f in findings:
+            if f.severity == "mismatch" and mode == "reject":
+                return f'{rule}: {f.reason} ("{f.quote}")'
+        for f in findings:
+            if rule not in flags:
+                flags.append(rule)
+            notes.setdefault(rule, []).append(f'{f.reason}: "{f.quote}"')
         return None
 
     def _keywords_exclude(self, job: Job, flags: list[str], now: datetime) -> str | None:
