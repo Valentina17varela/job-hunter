@@ -656,6 +656,28 @@
   }
 
   // ---------- overflow menus (<details class="more">) ----------
+  // A scrolling parent (the posting page's decision rail) clips an absolutely positioned menu,
+  // so an open menu is placed with fixed coordinates under its button and closes on scroll.
+  let menuOpenedAt = 0;
+  const closeMenus = () => $$('details.more[open]').forEach((d) => { d.open = false; });
+  document.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!d.matches || !d.matches('details.more')) return;
+    const menu = $('.menu', d);
+    if (!menu) return;
+    if (!d.open) { menu.removeAttribute('style'); return; }
+    menuOpenedAt = performance.now();
+    const r = $('summary', d).getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = (r.bottom + 4) + 'px';
+    menu.style.right = 'auto';
+    const left = Math.min(Math.max(8, r.right - menu.offsetWidth), window.innerWidth - menu.offsetWidth - 8);
+    menu.style.left = left + 'px';
+  }, true);
+  // a scroll that happens as the menu opens (the browser bringing the button into view) is ignored
+  document.addEventListener('scroll', () => { if (performance.now() - menuOpenedAt > 300) closeMenus(); }, true);
+  window.addEventListener('resize', closeMenus);
+
   document.addEventListener('click', (ev) => {
     $$('details.more[open]').forEach((d) => { if (!d.contains(ev.target) || ev.target.closest('.menu button')) d.open = false; });
   });

@@ -147,3 +147,12 @@ def test_one_transition_token_and_pressed_state():
     assert "--transition:" in TOKENS
     assert ".btn:active" in css
     assert "@view-transition" in css
+
+
+def test_menus_are_placed_by_script_so_a_scrolling_parent_cannot_clip_them():
+    # `.rail` has overflow-y: auto, which clips an absolutely positioned child (the menu was cut
+    # off on the right or the left depending on where its button sat); an open menu gets fixed
+    # coordinates from app.js instead.
+    js = (STATIC / "app.js").read_text()
+    assert "menu.style.position = 'fixed'" in js and "closeMenus" in js
+    assert ".rail .more .menu" not in STYLE
