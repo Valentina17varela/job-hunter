@@ -19,6 +19,7 @@
       {% if r.stage and STAGE_LABELS[r.stage] != STATUS_LABELS.get(r.status, r.status) %}<span class="chip stage-{{ r.stage }}">{{ STAGE_LABELS[r.stage] }}</span>{% endif %}
     </div>
     {% if r.favorite_note %}<p class="muted small">{{ m.icon('star-fill') }} {{ r.favorite_note }}</p>{% endif %}
+    {% if r.status == 'filtered' and r.filter_reason %}<p class="warn-line">{{ m.icon('alert') }} Filtered out: {{ r.filter_reason|reason_text }}</p>{% endif %}
     {% if r.reason %}<p class="job-reason">{% if r.verdict %}<b class="verdict v-{{ r.verdict }}">{{ r.verdict }}</b>{% endif %} {{ r.reason }}</p>{% endif %}
     {% if r.flags %}<p class="warn-line">{{ m.icon('alert') }} {{ r.flags }} thing{{ 's' if r.flags > 1 }} to verify before applying</p>{% endif %}
   </div>

@@ -155,6 +155,17 @@ RULE_LABELS = {
 }
 
 
+def reason_text(reason: str | None) -> str:
+    """'locations_allowed: location "X" is not in the allowed list' -> plain words + the detail."""
+    if not reason:
+        return ""
+    rule, _, detail = reason.partition(":")
+    label = RULE_LABELS.get(rule.strip())
+    if label is None:
+        return reason
+    return f"{label}. {detail.strip()}" if detail.strip() else label
+
+
 def plural(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
@@ -338,6 +349,7 @@ def create_app(
     templates.env.filters["dt"] = fmt_dt
     templates.env.filters["ago"] = ago
     templates.env.filters["flag_label"] = lambda v: FLAG_LABELS.get(v, v)
+    templates.env.filters["reason_text"] = reason_text
     templates.env.filters["gate_flags"] = lambda v: [
         f for f in (v or "").split(",") if f in ("eligibility", "language")
     ]
@@ -488,7 +500,8 @@ def create_app(
         page = min(max(1, page), 100_000)
         rows = conn.execute(
             "SELECT j.id, j.company, j.title, j.location, j.remote, j.source, j.status, "
-            "j.salary_min, j.salary_max, j.salary_currency, j.posted_at, j.filter_flags, s.score, "
+            "j.salary_min, j.salary_max, j.salary_currency, j.posted_at, j.filter_flags, "
+            "j.filter_reason, s.score, "
             "json_extract(s.reasons, '$.verdict') AS verdict, "
             "json_extract(s.reasons, '$.reason') AS reason, "
             "json_array_length(json_extract(s.reasons, '$.red_flags')) AS flags, "

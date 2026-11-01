@@ -1109,3 +1109,23 @@ def test_settings_offers_work_rights_and_languages(env):
     for text in ("Where you hold work rights", "Languages you speak", "Security clearance"):
         assert text in page
     assert 'data-cfg="search.languages"' in page and 'data-cfg="search.eligibility.mode"' in page
+
+
+def test_a_filtered_out_row_says_why_in_plain_words(env):
+    from jobhunter.web.app import reason_text
+
+    assert reason_text(
+        'locations_allowed: location "NerdWallet US" is not in the allowed list'
+    ) == ('Not open to your location. location "NerdWallet US" is not in the allowed list')
+    assert reason_text(None) == "" and reason_text("something else") == "something else"
+    client, conn = env[0], env[1]
+    conn.execute(
+        "UPDATE jobs SET filter_reason='locations_allowed: location \"Acme US\" is not allowed' "
+        "WHERE id=2"
+    )
+    conn.commit()
+    rows = client.get("/jobs?status=filtered", headers=HOST).text
+    assert "Filtered out: Not open to your location." in rows and "Acme US" in rows
+    assert "locations_allowed:" not in rows  # no raw rule id
+    page = client.get("/jobs/2", headers=HOST).text
+    assert "Rejected" in page and "locations_allowed:" not in page

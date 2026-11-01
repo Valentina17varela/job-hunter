@@ -295,3 +295,12 @@ def test_company_rule_reason_and_order():
 
 def test_blank_block_entries_block_nothing():
     assert verdict({"companies_exclude": ["", "  ", "Inc."], "work_mode": []}, job()).passed
+
+
+def test_pay_above_the_minimum_never_rejects_only_pay_below_it_does():
+    above = job(salary_min=127000, salary_max=207000, salary_currency="USD")
+    assert verdict({"salary": {"min_usd": 70000}, "work_mode": []}, above).passed
+    below = job(salary_min=30000, salary_max=50000, salary_currency="USD")
+    assert verdict({"salary": {"min_usd": 70000}, "work_mode": []}, below).reason.startswith(
+        "salary:"
+    )

@@ -44,7 +44,7 @@
 <section class="card">
   <h2>Your criteria</h2>
   {% if verdict.passed %}<p><span class="badge good">Passes your criteria</span></p>
-  {% else %}<p><span class="badge bad">Rejected</span> {{ verdict.reason }}</p>{% endif %}
+  {% else %}<p><span class="badge bad">Rejected</span> {{ verdict.reason|reason_text }}</p>{% endif %}
   {% if verdict.flags %}<div class="chips">{% for x in verdict.flags %}<span class="chip warn">{{ x|flag_label }}</span>{% endfor %}</div>{% endif %}
   {% if verdict.notes %}<ul class="flags">{% for kind, items in verdict.notes.items() %}{% for it in items %}<li><b>{{ kind|flag_label }}:</b> {{ it }}</li>{% endfor %}{% endfor %}</ul>
   <p class="muted small">A check only reads what the posting says; a posting that says nothing is not confirmed eligible. Confirm on the company's site before you apply.</p>{% endif %}

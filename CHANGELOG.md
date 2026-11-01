@@ -16,6 +16,7 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 - One voice: you/your everywhere, "Matches" in the nav, buttons that carry their verb (Search, Score, Build packages… instead of thirteen "Run"), readable work modes, dates and statuses instead of raw tokens.
 - `DESIGN.md` and `PRODUCT.md` refreshed for "The Quiet Cockpit"; a second Impeccable audit (16/20, was 11/20) with detector and browser evidence; wordmark contrast, mobile overflow and board-stripe fixes.
 - Work-rights and language gates: say where you may work and which languages you speak; postings asking for other citizenship, residency, clearance, work authorization, languages or higher levels are flagged (or filtered out) with the quoted sentence.
+- Filtered-out rows and the posting page say which rule discarded a posting, in plain words, instead of showing only the AI's opinion next to a "Filtered out" badge.
 - Interaction polish: focus and scroll position survive actions that reload the page, one transition token, pressed states, page cross-fades, long-lived caching for versioned assets and a preloaded font.
 - *Posted* filter and live filters in Job matches.
 - Top matches board (always your best 5), *Not for me* reasons, `jobhunter top --fill`.
