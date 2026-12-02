@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m %}
-{% block title %}Applications{% endblock %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ t("nav.pipeline") }}{% endblock %}
 {% macro kcard(c) %}
 <article class="kcard">
   <div class="kcard-top">{{ m.avatar(c.company, 34) }}<div class="grow"><a class="ktitle" href="/jobs/{{ c.job_id }}">{{ c.title }}</a><div class="muted small">{{ c.company }}</div></div></div>
   {% if c.interviews %}
     {% set nxt = c.interviews|selectattr('outcome', 'equalto', 'pending')|list|first %}
-    {% if nxt %}<div class="chip warn">{{ m.icon('cal') }} {{ nxt.kind.replace('_', ' ')|capitalize }}{% if nxt.scheduled_at %} · {{ nxt.scheduled_at|dt }}{% endif %}</div>{% endif %}
-    <div class="muted small">{{ c.interviews|length }} interview(s)</div>
+    {% if nxt %}<div class="chip warn">{{ m.icon('cal') }} {{ t("dash.kind." ~ nxt.kind) }}{% if nxt.scheduled_at %} · {{ nxt.scheduled_at|dt }}{% endif %}</div>{% endif %}
+    <div class="muted small">{{ t("pipe.interviews", count=c.interviews|length) }}</div>
   {% endif %}
-  <div class="muted small">applied {{ c.applied_at|ago }}</div>
-  <select data-stage-job="{{ c.job_id }}" data-prev="{{ c.stage }}" aria-label="Stage of {{ c.title }}">{% for s in STAGES %}<option value="{{ s }}" {{ 'selected' if c.stage == s }}>{{ STAGE_LABELS[s] }}</option>{% endfor %}</select>
+  <div class="muted small">{{ t("pipe.applied_ago", ago=c.applied_at|ago) }}</div>
+  <select data-stage-job="{{ c.job_id }}" data-prev="{{ c.stage }}" aria-label="{{ t('pipe.stage_of', title=c.title) }}">{% for s in STAGES %}<option value="{{ s }}" {{ 'selected' if c.stage == s }}>{{ STAGE_LABELS[s] }}</option>{% endfor %}</select>
 </article>
 {% endmacro %}
 {% block content %}
@@ -18,35 +18,35 @@
 {% set closed_stages = columns|reject('in', open_stages)|list %}
 {% set closed = cards|selectattr('stage', 'in', closed_stages)|list %}
 {% set in_play = cards|selectattr('stage', 'in', open_stages)|list %}
-<header class="page-head"><div><h1>Applications</h1>
-  <p><b>{{ ready|length }}</b> ready to apply, <b>{{ in_play|length }}</b> in play. Each posting moves left to right, from your package to an offer.</p>
+<header class="page-head"><div><h1>{{ t("nav.pipeline") }}</h1>
+  <p><b>{{ ready|length }}</b> {{ t("pipe.ready_tail") }}, <b>{{ in_play|length }}</b> {{ t("pipe.play_tail") }}. {{ t("pipe.lede_end") }}</p>
   </div></header>
 <div class="board">
   <section class="column ready-strip stage-ready" aria-labelledby="ready-title">
-    <h2 id="ready-title">Ready to apply <span class="count">{{ ready|length }}</span></h2>
+    <h2 id="ready-title">{{ t("pipe.ready_h") }} <span class="count">{{ ready|length }}</span></h2>
     {% for r in ready %}
     <article class="kcard">
       <div class="kcard-top">{{ m.ring(r.score, 40) }}<div class="grow"><a class="ktitle" href="/jobs/{{ r.id }}">{{ r.title }}</a><div class="muted small">{{ r.company }}</div></div></div>
-      <button class="btn small" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}'>Mark as applied</button>
+      <button class="btn small" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}'>{{ t("board.mark_applied") }}</button>
     </article>
-    {% else %}<p class="muted small empty-col">Nothing waiting to apply. Build packages for your best matches.</p>{% endfor %}
+    {% else %}<p class="muted small empty-col">{{ t("pipe.ready_empty") }}</p>{% endfor %}
   </section>
   {% for stage in open_stages %}
   {% set col = cards|selectattr('stage', 'equalto', stage)|list %}
   <section class="column stage-{{ stage }}">
     <h2>{{ STAGE_LABELS[stage] }} <span class="count">{{ col|length }}</span></h2>
-    {% for c in col %}{{ kcard(c) }}{% else %}<p class="muted small empty-col">Empty</p>{% endfor %}
+    {% for c in col %}{{ kcard(c) }}{% else %}<p class="muted small empty-col">{{ t("pipe.empty") }}</p>{% endfor %}
   </section>
   {% endfor %}
 </div>
 <details class="closed-group card"{{ ' open' if closed|length <= 6 and closed }}>
-  <summary>Closed <span class="count">{{ closed|length }}</span> <span class="muted small">accepted, rejected, withdrawn, ghosted</span></summary>
+  <summary>{{ t("pipe.closed") }} <span class="count">{{ closed|length }}</span> <span class="muted small">{{ t("pipe.closed_hint") }}</span></summary>
   <div class="board">
     {% for stage in closed_stages %}
     {% set col = cards|selectattr('stage', 'equalto', stage)|list %}
     <section class="column stage-{{ stage }}">
       <h2>{{ STAGE_LABELS[stage] }} <span class="count">{{ col|length }}</span></h2>
-      {% for c in col %}{{ kcard(c) }}{% else %}<p class="muted small empty-col">Empty</p>{% endfor %}
+      {% for c in col %}{{ kcard(c) }}{% else %}<p class="muted small empty-col">{{ t("pipe.empty") }}</p>{% endfor %}
     </section>
     {% endfor %}
   </div>

@@ -93,7 +93,6 @@
     const propose = document.getElementById('cv-propose');
     const proceed = document.getElementById('cv-continue');
     const send = document.getElementById('answer-send');
-    const CV_HINT = hint.textContent;
     const MAX_CV = 512 * 1024;
     let idleTimer = 0;
     let busy = false;
@@ -122,22 +121,22 @@
       line.textContent = reason;
       askLine.textContent = question;
       askLine.hidden = false;
-      hint.textContent = example ? 'Example: ' + example : '';
+      hint.textContent = example ? t('js.example', { example }) : '';
       if (motion) { await play('confused'); settle(); }
     }
 
     function chips(list, question, removable) {
       said.replaceChildren();
       if (!removable) return;
-      list.forEach((label) => {
+      list.forEach(({ label, value }) => {
         const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
-        b.setAttribute('aria-label', 'Remove ' + label);
+        b.setAttribute('aria-label', t('js.remove', { label }));
         b.textContent = '×';
         li.append(label + ' ', b);
         b.addEventListener('click', async () => {
-          const r = await post('/api/guide/chip', { question, remove: label });
+          const r = await post('/api/guide/chip', { question, remove: value });
           if (r.ok) li.remove(); else confused(r.reason, r.example);
         });
         said.append(li);
@@ -150,8 +149,8 @@
       form.dataset.kind = next.kind;
       text.rows = cv ? 10 : 2;
       text.placeholder = next.example;
-      hint.textContent = cv ? CV_HINT : 'Example: ' + next.example;
-      skip.textContent = cv ? 'I do not have one' : 'Skip for now';
+      hint.textContent = cv ? t('js.cv_hint') : t('js.example', { example: next.example });
+      skip.textContent = cv ? t('js.skip_cv') : t('js.skip');
       pick.hidden = !cv;
       propose.hidden = true;
     }
@@ -185,16 +184,19 @@
         await confused(r.reason, '');
         return;
       }
-      line.textContent = 'Saved! ' + r.sections + (r.sections === 1 ? ' section, ' : ' sections, ') + r.entries + (r.entries === 1 ? ' entry.' : ' entries.');
+      line.textContent = t('js.cv.saved', {
+        sections: t('js.cv.sections', { count: r.sections }),
+        entries: t('js.cv.entries', { count: r.entries }),
+      });
       askLine.hidden = true;
       said.replaceChildren();
       if (motion) await play('celebrate');
       await wait(1200);
-      line.textContent = 'Checking that it compiles…';
+      line.textContent = t('js.cv.checking');
       if (motion) play('think', { loops: 0 });
       const c = await post('/api/guide/cvcompile', {});
-      line.textContent = c.ok ? 'It compiles.' : 'Saved, but it did not compile.';
-      const notes = r.warnings.map((w) => w + ' (marked text is what reaches the AI)');
+      line.textContent = c.ok ? t('js.cv.compiles') : t('js.cv.not_compiled');
+      const notes = r.warnings.map((w) => t('js.cv.warning', { text: w }));
       if (!c.ok) notes.unshift(c.detail);
       settle();
       if (!notes.length) { await wait(1200); location.reload(); return; }
@@ -211,7 +213,7 @@
     file.addEventListener('change', () => {
       const f = file.files[0];
       if (!f) return;
-      if (f.size > MAX_CV) { confused('That file is larger than 512 KB.', ''); return; }
+      if (f.size > MAX_CV) { confused(t('js.cv.file_too_big'), ''); return; }
       const reader = new FileReader();
       reader.onload = () => { text.value = String(reader.result); text.focus({ preventScroll: true }); };
       reader.readAsText(f);
@@ -222,7 +224,7 @@
       text.value = r.content;
       propose.hidden = true;
       said.replaceChildren();
-      line.textContent = 'Here is a proposal. Check it, fix what is wrong, then send it.';
+      line.textContent = t('js.cv.proposal');
       askLine.hidden = true;
     });
 

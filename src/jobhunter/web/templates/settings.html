@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
-{% block title %}Settings{% endblock %}
+{% block title %}{{ t('nav.settings') }}{% endblock %}
 
 {% set ids = namespace(n=0) %}
 {% macro field(label, hint='') -%}
@@ -12,120 +12,120 @@
 <fieldset class="field"><legend class="flabel">{{ label }}</legend>{{ caller(fid, (fid ~ '-hint') if hint else '', label) }}{% if hint %}<p class="hint" id="{{ fid }}-hint">{{ hint }}</p>{% endif %}<p class="error-text" hidden role="alert"></p></fieldset>
 {%- endmacro %}
 {% macro tags(path, value, label='', id='', desc='') -%}<div class="tags" data-input-id="{{ id }}" data-desc="{{ desc }}" data-label="{{ label }}" data-cfg="{{ path }}" data-type="tags" data-value='{{ value|tojson|forceescape }}'></div>{%- endmacro %}
-{% macro number(path, value, nullable=false, min=0, width='9rem', id='', desc='', label='') -%}<input type="number"{% if id %} id="{{ id }}"{% endif %}{% if desc %} aria-describedby="{{ desc }}"{% endif %}{% if label %} aria-label="{{ label }}"{% endif %} min="{{ min }}" style="width:{{ width }}" data-cfg="{{ path }}" data-type="number" {{ 'data-nullable' if nullable }} value="{{ value if value is not none else '' }}" placeholder="{{ 'no limit' if nullable else '' }}">{%- endmacro %}
+{% macro number(path, value, nullable=false, min=0, width='9rem', id='', desc='', label='') -%}<input type="number"{% if id %} id="{{ id }}"{% endif %}{% if desc %} aria-describedby="{{ desc }}"{% endif %}{% if label %} aria-label="{{ label }}"{% endif %} min="{{ min }}" style="width:{{ width }}" data-cfg="{{ path }}" data-type="number" {{ 'data-nullable' if nullable }} value="{{ value if value is not none else '' }}" placeholder="{{ t('set.no_limit') if nullable else '' }}">{%- endmacro %}
 {% macro select(path, value, options, id='', desc='', type='text') -%}<select{% if id %} id="{{ id }}"{% endif %}{% if desc %} aria-describedby="{{ desc }}"{% endif %} data-cfg="{{ path }}" data-type="{{ type }}">{% for v, label in options %}<option value="{{ v }}" {{ 'selected' if value == v }}>{{ label }}</option>{% endfor %}</select>{%- endmacro %}
 {% macro langs(path, value) -%}<div class="langs" data-cfg="{{ path }}" data-type="langs" data-names='{{ LANGUAGE_NAMES|tojson|forceescape }}' data-value='{{ value|tojson|forceescape }}'></div>{%- endmacro %}
-{% macro checks(path, value, options, kind='') -%}<div class="checks" data-cfg="{{ path }}" data-type="checks">{% for v in options %}<label class="check"><input type="checkbox" value="{{ v }}" {{ 'checked' if v in value }}> {{ v|mode_label if kind == 'plain' else source_label(v) if kind == 'source' else v }}</label>{% endfor %}</div>{%- endmacro %}
+{% macro checks(path, value, options, kind='') -%}<div class="checks" data-cfg="{{ path }}" data-type="checks">{% for v in options %}<label class="check"><input type="checkbox" value="{{ v }}" {{ 'checked' if v in value }}> {{ v|mode_label if kind == 'plain' else t('set.sen.' ~ v) if kind == 'seniority' else source_label(v) if kind == 'source' else v }}</label>{% endfor %}</div>{%- endmacro %}
 {% macro text(path, value, width='100%', id='', desc='') -%}<input type="text"{% if id %} id="{{ id }}"{% endif %}{% if desc %} aria-describedby="{{ desc }}"{% endif %} style="width:{{ width }}" data-cfg="{{ path }}" data-type="text" value="{{ value or '' }}">{%- endmacro %}
 {% macro area(path, value, rows=4, id='', desc='') -%}<textarea{% if id %} id="{{ id }}"{% endif %}{% if desc %} aria-describedby="{{ desc }}"{% endif %} rows="{{ rows }}" data-cfg="{{ path }}" data-type="text">{{ value or '' }}</textarea>{%- endmacro %}
 
 {% block content %}
 {% set s = config.search %}
-<header class="page-head"><div><h1>Settings</h1>
-  <p class="muted">Saved to <code>{{ config_path }}</code>: your comments are kept and the previous version stays as <code>.bak</code>. No restart needed.</p></div></header>
+<header class="page-head"><div><h1>{{ t('nav.settings') }}</h1>
+  <p class="muted">{{ t('set.lede', path=config_path|e)|safe }}</p></div></header>
 
 <div class="settings-ws">
-<nav class="tabs" id="settings-tabs" aria-label="Settings sections">
-  <a href="#looking" class="on">What you're looking for</a><a href="#ai">AI &amp; documents</a><a href="#sources">Sources</a><a href="#files">Your CV &amp; letter</a><a href="#system">System</a>
+<nav class="tabs" id="settings-tabs" aria-label="{{ t('set.sections') }}">
+  <a href="#looking" class="on">{{ t('set.tab.looking')|safe }}</a><a href="#ai">{{ t('set.tab.ai')|safe }}</a><a href="#sources">{{ t('set.tab.sources') }}</a><a href="#files">{{ t('set.tab.files')|safe }}</a><a href="#system">{{ t('set.tab.system') }}</a>
 </nav>
 <div class="settings-panels">
 
 <section class="card" id="looking" data-card tabindex="-1">
-  <h2>{{ m.icon('target') }} What you're looking for</h2>
-  <p class="muted">A posting is kept only if it passes all of these. <b>Save &amp; re-filter</b> applies them to everything already downloaded.</p>
+  <h2>{{ m.icon('target') }} {{ t('set.tab.looking')|safe }}</h2>
+  <p class="muted">{{ t('set.looking.lede')|safe }}</p>
   <div class="form-grid">
-    {% call(fid, hid, lbl) field('Roles you want', 'The title must contain at least one of these words or phrases (case-insensitive, whole words).') %}{{ tags('search.titles_include', s.titles_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Words you do not want in the title', 'Any match drops the posting, e.g. frontend, mobile, qa, junior.') %}{{ tags('search.titles_exclude', s.titles_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field_group('Seniority', 'Guessed from the title: staff/principal/lead = lead, senior/sr = senior, junior/intern = junior, otherwise mid.') %}{{ checks('search.seniority', s.seniority, ['junior', 'mid', 'senior', 'lead'], 'plain') }}{% endcall %}
-    {% call(fid, hid, lbl) field_group('Work mode') %}{{ checks('search.work_mode', s.work_mode, ['remote', 'hybrid', 'onsite'], 'plain') }}{% endcall %}
-    {% call(fid, hid, lbl) field('Where you can work', 'A posting that names a place must name one of these (LATAM also matches “Latin America”). Empty accepts anywhere.') %}{{ tags('search.locations_allowed', s.locations_allowed, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Where you hold work rights', 'Countries or regions where you may work (Colombia, LATAM, EU...). Postings that ask for citizenship, residency, clearance or work authorization elsewhere get checked. Empty turns this check off.') %}{{ tags('search.eligibility.can_work_in', s.eligibility.can_work_in, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('When a posting asks for rights you do not have', 'It only reads what the posting says; a posting that says nothing is never marked as eligible.') %}{{ select('search.eligibility.mode', s.eligibility.mode, [('flag', 'Flag it and keep it'), ('reject', 'Filter it out')], id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Security clearance') %}{{ select('search.eligibility.clearance', 'true' if s.eligibility.clearance else 'false', [('false', 'I do not hold one'), ('true', 'I hold one')], id=fid, desc=hid, type='bool') }}{% endcall %}
-    {% call(fid, hid, lbl) field_group('Languages you speak', 'Add each language with your level. Postings that require another language, or a higher level, get checked. Empty turns this check off.') %}{{ langs('search.languages', s.languages) }}{% endcall %}
-    {% call(fid, hid, lbl) field('When a posting requires a language you do not list', 'A higher level than yours is always only flagged.') %}{{ select('search.language_mode', s.language_mode, [('flag', 'Flag it and keep it'), ('reject', 'Filter it out')], id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Companies you never want to see', 'Whole company names: “Meta” never blocks “Metamask”. You can also block one from its posting page.') %}{{ tags('search.companies_exclude', s.companies_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Technologies you want to see', 'At least one must appear in the title or description.') %}{{ tags('search.keywords_include', s.keywords_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Things that rule a posting out', 'e.g. security clearance, US citizen.') %}{{ tags('search.keywords_exclude', s.keywords_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Minimum yearly pay (USD)', 'Compared with the top of the published range. Monthly pay × 12. 0 turns it off.') %}{{ number('search.salary.min_usd', s.salary.min_usd, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Postings without a published salary') %}{{ select('search.salary.on_missing', s.salary.on_missing, [('pass', 'Keep them'), ('reject', 'Drop them')], id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Freshness (days)', 'Older aggregator postings are dropped. A company-board posting that is still listed is open, so leave that empty unless you want a limit.') %}
-      <div class="row">{{ number('search.max_age_days', s.max_age_days, min=1, width='7rem', id=fid, desc=hid, label='Freshness for aggregators, in days') }} <span class="muted small">aggregators</span>
-      {{ number('search.max_age_days_ats', s.max_age_days_ats, nullable=true, min=1, width='7rem', id=fid ~ '-ats', label='Freshness for company boards, in days') }} <span class="muted small">company boards</span></div>
-      <p class="hint">To narrow only what you see, open <b>More filters</b> in <a href="/jobs">Matches</a> and use the <b>Posted</b> filter.</p>{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.roles_you_want'), t('set.roles_you_want.hint')) %}{{ tags('search.titles_include', s.titles_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.words_you_do_not'), t('set.words_you_do_not.hint')) %}{{ tags('search.titles_exclude', s.titles_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field_group(t('set.seniority'), t('set.seniority.hint')) %}{{ checks('search.seniority', s.seniority, ['junior', 'mid', 'senior', 'lead'], 'seniority') }}{% endcall %}
+    {% call(fid, hid, lbl) field_group(t('set.work_mode')) %}{{ checks('search.work_mode', s.work_mode, ['remote', 'hybrid', 'onsite'], 'plain') }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.where_you_can_work'), t('set.where_you_can_work.hint')) %}{{ tags('search.locations_allowed', s.locations_allowed, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.where_you_hold_work'), t('set.where_you_hold_work.hint')) %}{{ tags('search.eligibility.can_work_in', s.eligibility.can_work_in, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.when_a_posting_asks'), t('set.when_a_posting_asks.hint')) %}{{ select('search.eligibility.mode', s.eligibility.mode, [('flag', t('set.opt.flag')), ('reject', t('set.opt.reject'))], id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.security_clearance')) %}{{ select('search.eligibility.clearance', 'true' if s.eligibility.clearance else 'false', [('false', t('set.opt.clearance_no')), ('true', t('set.opt.clearance_yes'))], id=fid, desc=hid, type='bool') }}{% endcall %}
+    {% call(fid, hid, lbl) field_group(t('set.languages_you_speak'), t('set.languages_you_speak.hint')) %}{{ langs('search.languages', s.languages) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.when_a_posting_requires'), t('set.when_a_posting_requires.hint')) %}{{ select('search.language_mode', s.language_mode, [('flag', t('set.opt.flag')), ('reject', t('set.opt.reject'))], id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.companies_you_never_want'), t('set.companies_you_never_want.hint')) %}{{ tags('search.companies_exclude', s.companies_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.technologies_you_want_to'), t('set.technologies_you_want_to.hint')) %}{{ tags('search.keywords_include', s.keywords_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.things_that_rule_a'), t('set.things_that_rule_a.hint')) %}{{ tags('search.keywords_exclude', s.keywords_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.minimum_yearly_pay_usd'), t('set.minimum_yearly_pay_usd.hint')) %}{{ number('search.salary.min_usd', s.salary.min_usd, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.postings_without_a_published')) %}{{ select('search.salary.on_missing', s.salary.on_missing, [('pass', t('set.opt.keep')), ('reject', t('set.opt.drop'))], id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.freshness_days'), t('set.freshness_days.hint')) %}
+      <div class="row">{{ number('search.max_age_days', s.max_age_days, min=1, width='7rem', id=fid, desc=hid, label=t('set.fresh.agg_label')) }} <span class="muted small">{{ t('set.fresh.agg') }}</span>
+      {{ number('search.max_age_days_ats', s.max_age_days_ats, nullable=true, min=1, width='7rem', id=fid ~ '-ats', label=t('set.fresh.ats_label')) }} <span class="muted small">{{ t('set.fresh.ats') }}</span></div>
+      <p class="hint">{{ t('set.fresh.tip', filters='<b>' ~ t('jobs.more_filters') ~ '</b>', matches='<a href="/jobs">' ~ t('nav.jobs') ~ '</a>', posted='<b>' ~ t('jobs.posted') ~ '</b>')|safe }}</p>{% endcall %}
   </div>
 </section>
 
 <section class="card" id="ai" data-card tabindex="-1">
-  <h2>{{ m.icon('doc') }} AI &amp; documents</h2>
+  <h2>{{ m.icon('doc') }} {{ t('set.tab.ai')|safe }}</h2>
   <div class="form-grid">
-    {% call(fid, hid, lbl) field('AI engine', 'Your Claude subscription (run “claude auth login” once) or an Anthropic API key.') %}{{ select('llm.backend', config.llm.backend, [('claude_cli', 'Your Claude subscription'), ('anthropic_api', 'Anthropic API key')], id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('What the AI should know about you', 'Where you live and what is a deal-breaker. The AI reads this when scoring and writing.') %}{{ area('scoring.candidate_context', config.scoring.candidate_context, 5, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Best-match threshold', 'Postings scoring at or above this (0-100) become best matches.') %}{{ number('scoring.score_threshold', config.scoring.score_threshold, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Top matches to always show', 'The Top matches board tries to keep this many (1-20). When fewer are scored you are offered to score replacements.') %}{{ number('scoring.top_matches_count', config.scoring.top_matches_count, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Packages per run', 'At most this many best matches are marked ready for packaging at once.') %}{{ number('tailoring.max_packages_per_day', config.tailoring.max_packages_per_day, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Letter tone') %}{{ text('tailoring.tone', config.tailoring.tone, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Languages', 'Letter and CV follow the posting\'s language when it is in this list; otherwise English. Codes like en, es.') %}{{ tags('tailoring.languages', config.tailoring.languages, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('CV length (pages)') %}{{ number('tailoring.max_cv_pages', config.tailoring.max_cv_pages, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('AI calls per run', 'A safety cap: a run stops cleanly when it is reached.') %}{{ number('budget.max_llm_calls_per_run', config.budget.max_llm_calls_per_run, min=1, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.ai_engine'), t('set.ai_engine.hint')) %}{{ select('llm.backend', config.llm.backend, [('claude_cli', t('set.backend.claude_cli')), ('anthropic_api', t('set.backend.anthropic_api'))], id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.what_the_ai_should'), t('set.what_the_ai_should.hint')) %}{{ area('scoring.candidate_context', config.scoring.candidate_context, 5, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.best_match_threshold'), t('set.best_match_threshold.hint')) %}{{ number('scoring.score_threshold', config.scoring.score_threshold, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.top_matches_to_always'), t('set.top_matches_to_always.hint')) %}{{ number('scoring.top_matches_count', config.scoring.top_matches_count, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.packages_per_run'), t('set.packages_per_run.hint')) %}{{ number('tailoring.max_packages_per_day', config.tailoring.max_packages_per_day, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.letter_tone')) %}{{ text('tailoring.tone', config.tailoring.tone, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.languages'), t('set.languages.hint')) %}{{ tags('tailoring.languages', config.tailoring.languages, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.cv_length_pages')) %}{{ number('tailoring.max_cv_pages', config.tailoring.max_cv_pages, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.ai_calls_per_run'), t('set.ai_calls_per_run.hint')) %}{{ number('budget.max_llm_calls_per_run', config.budget.max_llm_calls_per_run, min=1, id=fid, desc=hid) }}{% endcall %}
   </div>
-  <details class="advanced"><summary>Advanced</summary>
+  <details class="advanced"><summary>{{ t('set.advanced') }}</summary>
   <div class="form-grid">
-    {% call(fid, hid, lbl) field('Scoring model') %}{{ text('scoring.model', config.scoring.model, '14rem', id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Writing model') %}{{ text('tailoring.model', config.tailoring.model, '14rem', id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Postings per scoring call') %}{{ number('scoring.batch_size', config.scoring.batch_size, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Tailoring mode', 'select = reorders your own bullets (safe). rewrite is not available yet.') %}{{ select('tailoring.mode', config.tailoring.mode, [('select', 'select (safe)'), ('rewrite', 'rewrite')], id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Seconds before an AI call times out') %}{{ number('llm.timeout_seconds', config.llm.timeout_seconds, min=10, width='7rem', id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('LaTeX engine') %}{{ select('latex.engine', config.latex.engine, [('auto', 'automatic'), ('tectonic', 'tectonic'), ('latexmk', 'latexmk')], id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.scoring_model')) %}{{ text('scoring.model', config.scoring.model, '14rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.writing_model')) %}{{ text('tailoring.model', config.tailoring.model, '14rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.postings_per_scoring_call')) %}{{ number('scoring.batch_size', config.scoring.batch_size, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.tailoring_mode'), t('set.tailoring_mode.hint')) %}{{ select('tailoring.mode', config.tailoring.mode, [('select', t('set.opt.select_safe')), ('rewrite', 'rewrite')], id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.seconds_before_an_ai')) %}{{ number('llm.timeout_seconds', config.llm.timeout_seconds, min=10, width='7rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.latex_engine')) %}{{ select('latex.engine', config.latex.engine, [('auto', t('set.opt.automatic')), ('tectonic', 'tectonic'), ('latexmk', 'latexmk')], id=fid, desc=hid) }}{% endcall %}
   </div></details>
 </section>
 
 <section class="card" id="sources" data-card tabindex="-1">
-  <h2>{{ m.icon('search') }} Sources</h2>
+  <h2>{{ m.icon('search') }} {{ t('set.tab.sources') }}</h2>
   <div class="form-grid">
-    {% call(fid, hid, lbl) field_group('Job boards to search', 'Company boards (Greenhouse, Lever, Ashby…) come from your company list below.') %}{{ checks('sources.aggregators', config.sources.aggregators, AGGREGATORS, 'source') }}{% endcall %}
-    {% if source_keys %}<p class="hint">Keys read from your environment (only “set / not set” is shown, never the value):
-      {% for name, env, is_set, optional in source_keys %}<code>{{ env }}</code> for {{ name }}: <b>{{ 'set' if is_set else 'not set' }}</b>{{ ' (optional)' if optional and not is_set }}{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
-    {% call(fid, hid, lbl) field('We Work Remotely categories') %}{{ tags('sources.wwr_categories', config.sources.wwr_categories, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field('Close a posting after it disappears for (days)') %}{{ number('sources.stale_days', config.sources.stale_days, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field_group(t('set.job_boards_to_search'), t('set.job_boards_to_search.hint')) %}{{ checks('sources.aggregators', config.sources.aggregators, AGGREGATORS, 'source') }}{% endcall %}
+    {% if source_keys %}<p class="hint">{{ t('set.keys.lede') }}
+      {% for name, env, is_set, optional in source_keys %}{{ t('set.keys.item', env=env|e, name=name|e, state=t('set.keys.set') if is_set else t('set.keys.not_set'), optional=t('set.keys.optional') if optional and not is_set else '')|safe }}{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+    {% call(fid, hid, lbl) field(t('set.we_work_remotely_categories')) %}{{ tags('sources.wwr_categories', config.sources.wwr_categories, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.close_a_posting_after')) %}{{ number('sources.stale_days', config.sources.stale_days, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
   </div>
-  <h3>Companies to look at</h3>
-  <p class="muted small">One company name per line. “Find their job boards” checks which of them publish on Greenhouse, Lever or Ashby and adds the ones found to your list. The company is only a way to discover boards: filtering ignores it.</p>
-  <textarea class="code" rows="8" aria-label="Company candidates list" data-file="candidates" spellcheck="false"></textarea>
+  <h3>{{ t('set.cand.title') }}</h3>
+  <p class="muted small">{{ t('set.cand.help') }}</p>
+  <textarea class="code" rows="8" aria-label="{{ t('set.cand.label') }}" data-file="candidates" spellcheck="false"></textarea>
   <div class="form-actions">
-    <button class="btn" data-save-file="candidates">Save list</button>
-    <button class="btn" data-run='{"id":"companies-discover"}' data-label="Finding company job boards">Find their job boards</button>
+    <button class="btn" data-save-file="candidates">{{ t('set.cand.save') }}</button>
+    <button class="btn" data-run='{"id":"companies-discover"}' data-label="{{ t('set.cand.finding') }}">{{ t('set.cand.find') }}</button>
     <span class="save-state muted small" role="status" aria-live="polite"></span>
   </div>
 </section>
 
 <section class="card" id="files" tabindex="-1">
-  <h2>{{ m.icon('doc') }} Your CV and cover letter</h2>
-  <p class="muted">The LaTeX files the tool reads. Your header (name, contact) is never sent to the AI.</p>
-  <h3>CV <code>{{ config.paths.cv_master }}</code></h3>
-  <textarea class="code" rows="16" aria-label="Master CV (LaTeX)" data-file="cv" spellcheck="false"></textarea>
-  <div class="form-actions"><button class="btn primary" data-save-file="cv">Save CV</button>
-    <button class="btn" data-run='{"id":"cv-check"}' data-label="Checking and compiling your CV">Check &amp; compile</button><span class="save-state muted small" role="status" aria-live="polite"></span></div>
-  <h3>Cover letter template <code>{{ config.paths.letter_template }}</code></h3>
-  <textarea class="code" rows="14" aria-label="Cover letter template (LaTeX)" data-file="letter" spellcheck="false"></textarea>
-  <div class="form-actions"><button class="btn primary" data-save-file="letter">Save template</button><span class="save-state muted small" role="status" aria-live="polite"></span></div>
+  <h2>{{ m.icon('doc') }} {{ t('set.files.title') }}</h2>
+  <p class="muted">{{ t('set.files.lede') }}</p>
+  <h3>{{ t('set.files.cv') }} <code>{{ config.paths.cv_master }}</code></h3>
+  <textarea class="code" rows="16" aria-label="{{ t('set.files.cv_label') }}" data-file="cv" spellcheck="false"></textarea>
+  <div class="form-actions"><button class="btn primary" data-save-file="cv">{{ t('set.files.cv_save') }}</button>
+    <button class="btn" data-run='{"id":"cv-check"}' data-label="{{ t('set.files.checking') }}">{{ t('set.files.check')|safe }}</button><span class="save-state muted small" role="status" aria-live="polite"></span></div>
+  <h3>{{ t('set.files.letter') }} <code>{{ config.paths.letter_template }}</code></h3>
+  <textarea class="code" rows="14" aria-label="{{ t('set.files.letter_label') }}" data-file="letter" spellcheck="false"></textarea>
+  <div class="form-actions"><button class="btn primary" data-save-file="letter">{{ t('set.files.letter_save') }}</button><span class="save-state muted small" role="status" aria-live="polite"></span></div>
   {% if cv is not none and cv is not string %}
-  <details class="advanced"><summary>CV structure the tool sees ({{ cv.sections|length }} sections)</summary>
+  <details class="advanced"><summary>{{ t('set.files.structure', count=cv.sections|length) }}</summary>
     <div class="tree-grid">{% for section in cv.sections %}<div><h3>{{ section.name }}</h3><ul class="tree">
-      {% for child in section.children %}<li><code>{{ child.id }}</code>{% if child.required is defined and child.required %} <span class="badge">required</span>{% endif %}
+      {% for child in section.children %}<li><code>{{ child.id }}</code>{% if child.required is defined and child.required %} <span class="badge">{{ t('set.files.required') }}</span>{% endif %}
         {% if child.items is defined %}<ul>{% for it in child.items %}<li><code>{{ it.id }}</code></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}
     </ul></div>{% endfor %}</div></details>
-  {% elif cv is string %}<p><span class="badge bad">Invalid markers</span> {{ cv }}</p>{% endif %}
+  {% elif cv is string %}<p><span class="badge bad">{{ t('set.files.invalid') }}</span> {{ cv }}</p>{% endif %}
 </section>
 
 <section class="card" id="system" tabindex="-1">
-  <h2>System check</h2>
-  <ul id="health" class="health"><li class="muted">Checking…</li></ul>
+  <h2>{{ t('set.system.title') }}</h2>
+  <ul id="health" class="health"><li class="muted">{{ t('set.system.checking') }}</li></ul>
 </section>
 <div class="savebar" id="savebar" hidden>
   <span class="save-state muted small" role="status" aria-live="polite"></span>
-  <button class="btn primary" data-save-cfg disabled>Save</button>
-  <button class="btn" data-save-cfg data-then="refilter" disabled>Save &amp; re-filter</button>
+  <button class="btn primary" data-save-cfg disabled>{{ t('set.save') }}</button>
+  <button class="btn" data-save-cfg data-then="refilter" disabled>{{ t('set.save_refilter')|safe }}</button>
 </div>
 </div>
 </div>

@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
+from jobhunter import i18n
 from jobhunter.config import Config
 from jobhunter.filters import to_usd
 
@@ -166,11 +168,15 @@ def reason_counts(conn: sqlite3.Connection) -> dict[str, int]:
     return counts
 
 
-def suggestions(conn: sqlite3.Connection) -> list[str]:
-    """Plain-language hints from repeated dismissals. Suggestions only; nothing is changed."""
+def suggestions(conn: sqlite3.Connection, tr: Callable[..., str] | None = None) -> list[str]:
+    """Plain-language hints from repeated dismissals. Suggestions only; nothing is changed.
+
+    ``tr`` is the translator of the person's language (English when omitted).
+    """
+    tr = tr or i18n.translator(i18n.DEFAULT)
     out = []
     for reason, n in sorted(reason_counts(conn).items(), key=lambda kv: -kv[1]):
         if n >= SUGGESTION_MIN and reason in REASON_HINTS:
-            label = REASONS[reason].lower()
-            out.append(f"You marked {n} postings as “{label}”: consider to {REASON_HINTS[reason]}.")
+            label = tr(f"py.nfm.{reason}").lower()
+            out.append(tr("py.nfm.suggestion", n=n, label=label, hint=tr(f"py.nfm_hint.{reason}")))
     return out

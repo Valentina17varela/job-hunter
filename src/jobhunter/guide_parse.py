@@ -8,23 +8,29 @@ saved: guessing a setting is worse than asking again.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 from jobhunter.config import LANGUAGE_CODES
+from jobhunter.i18n import translator
+
+Tr = Callable[..., str]
+_EN: Tr = translator("en")
 
 MAX_CONTEXT = 2000
 YEAR_HOURS, YEAR_DAYS, YEAR_WEEKS, YEAR_MONTHS = 2080, 260, 52, 12
 
 
 class Unreadable(ValueError):
-    """The answer could not be understood; the message says why."""
+    """The answer could not be understood; the message (already in the person's language) says
+    why."""
 
 
 @dataclass
 class Parsed:
     updates: dict[str, Any]
-    chips: list[str] = field(default_factory=list)
+    chips: list[dict[str, str]] = field(default_factory=list)  # {label shown, value stored}
     reply: str = ""
     # True when the answer is "nothing": the question counts as answered although the field
     # stays at its default.
@@ -49,36 +55,42 @@ def _is_nothing(text: str) -> bool:
     return text.strip().strip(".").casefold() in _NOTHING
 
 
-def _got(chips: list[str]) -> str:
-    return "Got it! " + ", ".join(chips) + "."
+def _chips(values: list[str], label: Callable[[str], str] | None = None) -> list[dict[str, str]]:
+    return [{"label": label(v) if label else v, "value": v} for v in values]
 
 
-def parse_titles(text: str) -> Parsed:
+def _got(chips: list[dict[str, str]], tr: Tr) -> str:
+    return tr("parse.got", items=", ".join(c["label"] for c in chips))
+
+
+def parse_titles(text: str, tr: Tr = _EN) -> Parsed:
     items = split_list(text)
     if not items or _is_nothing(text):
-        raise Unreadable("I need at least one role")
-    return Parsed({"search": {"titles_include": items}}, items, _got(items))
+        raise Unreadable(tr("parse.titles.need"))
+    chips = _chips(items)
+    return Parsed({"search": {"titles_include": items}}, chips, _got(chips, tr))
 
 
-def parse_avoid(text: str) -> Parsed:
+def parse_avoid(text: str, tr: Tr = _EN) -> Parsed:
     if _is_nothing(text):
-        return Parsed({"search": {"titles_exclude": []}}, [], "Got it! no words to avoid.", True)
+        return Parsed({"search": {"titles_exclude": []}}, [], tr("parse.avoid.none"), True)
     items = split_list(text)
     if not items:
-        raise Unreadable("I did not find any word")
-    return Parsed({"search": {"titles_exclude": items}}, items, _got(items))
+        raise Unreadable(tr("parse.avoid.need"))
+    chips = _chips(items)
+    return Parsed({"search": {"titles_exclude": items}}, chips, _got(chips, tr))
 
 
-def _choices(text: str, table: dict[str, str], what: str) -> list[str]:
+def _choices(text: str, table: dict[str, str], what: str, tr: Tr) -> list[str]:
     out: list[str] = []
     for item in split_list(text):
         key = re.sub(r"[\s_-]+", "", item.casefold())
         if key not in table:
-            raise Unreadable(f"I do not know the {what} {item!r}")
+            raise Unreadable(tr(f"parse.{what}.unknown", item=item))
         if table[key] not in out:
             out.append(table[key])
     if not out:
-        raise Unreadable(f"I did not find a {what}")
+        raise Unreadable(tr(f"parse.{what}.none"))
     return out
 
 
@@ -86,7 +98,8 @@ SENIORITY = {
     "junior": "junior", "jr": "junior", "entry": "junior", "entrylevel": "junior",
     "mid": "mid", "midlevel": "mid", "middle": "mid", "intermediate": "mid",
     "senior": "senior", "sr": "senior",
-    "lead": "lead", "principal": "lead",
+    "lead": "lead", "principal": "lead", "lider": "lead", "líder": "lead",
+    "semisenior": "mid", "ssr": "mid",
 }  # fmt: skip
 WORK_MODE = {
     "remote": "remote", "remoto": "remote",
@@ -95,24 +108,26 @@ WORK_MODE = {
 }  # fmt: skip
 
 
-def parse_seniority(text: str) -> Parsed:
-    levels = _choices(text, SENIORITY, "level")
-    return Parsed({"search": {"seniority": levels}}, levels, _got(levels))
+def parse_seniority(text: str, tr: Tr = _EN) -> Parsed:
+    levels = _choices(text, SENIORITY, "level", tr)
+    chips = _chips(levels, lambda v: tr(f"seniority.{v}"))
+    return Parsed({"search": {"seniority": levels}}, chips, _got(chips, tr))
 
 
-def parse_mode(text: str) -> Parsed:
-    modes = _choices(text, WORK_MODE, "work mode")
-    labels = ["on-site" if m == "onsite" else m for m in modes]
-    return Parsed({"search": {"work_mode": modes}}, labels, _got(labels))
+def parse_mode(text: str, tr: Tr = _EN) -> Parsed:
+    modes = _choices(text, WORK_MODE, "mode", tr)
+    chips = _chips(modes, lambda v: tr(f"mode.{v}"))
+    return Parsed({"search": {"work_mode": modes}}, chips, _got(chips, tr))
 
 
-def parse_where(text: str) -> Parsed:
+def parse_where(text: str, tr: Tr = _EN) -> Parsed:
     """Places are kept as typed: the filters match them against the posting's own words."""
     places = split_list(text)
     if not places or _is_nothing(text):
-        raise Unreadable("I need at least one country or region")
+        raise Unreadable(tr("parse.where.need"))
     updates = {"search": {"locations_allowed": places, "eligibility": {"can_work_in": places}}}
-    return Parsed(updates, places, _got(places))
+    chips = _chips(places)
+    return Parsed(updates, chips, _got(chips, tr))
 
 
 LANGUAGE_NAMES = {
@@ -130,39 +145,38 @@ _PAIR = re.compile(
 )
 
 
-# Code -> the English name shown back to the person (the first plain-ASCII name for each code).
-LANGUAGE_LABELS: dict[str, str] = {}
-for _name, _code in LANGUAGE_NAMES.items():
-    if _name.isascii():
-        LANGUAGE_LABELS.setdefault(_code, _name.title())
+def _level(level: str, tr: Tr) -> str:
+    return tr("level.native") if level == "native" else level.upper()
 
 
-def _level_label(level: str) -> str:
-    return level if level == "native" else level.upper()
-
-
-def parse_languages(text: str) -> Parsed:
+def parse_languages(text: str, tr: Tr = _EN) -> Parsed:
     found: dict[str, str] = {}
     for item in split_list(text):
         match = _PAIR.match(item)
         if not match:
             bare = item.casefold()
             if bare in LANGUAGE_NAMES or bare in LANGUAGE_CODES:
-                raise Unreadable(f"how well do you speak {item}? Add A1 to C2, or native")
-            raise Unreadable(f"I could not read {item!r}; write the language and then its level")
+                raise Unreadable(tr("parse.lang.how_well", item=item))
+            raise Unreadable(tr("parse.lang.unreadable", item=item))
         name = match["lang"].casefold()
         code = LANGUAGE_NAMES.get(name, name if name in LANGUAGE_CODES else "")
         if not code:
-            raise Unreadable(f"I do not know the language {match['lang']!r}")
+            raise Unreadable(tr("parse.lang.unknown", item=match["lang"]))
         raw = match["level"].casefold()
         level = LEVEL_WORDS.get(raw, raw)
         if level not in {"a1", "a2", "b1", "b2", "c1", "c2", "native"}:
-            raise Unreadable(f"the level {match['level']!r} must be A1 to C2 or native")
+            raise Unreadable(tr("parse.lang.bad_level", item=match["level"]))
         found[code] = level
     if not found:
-        raise Unreadable("I need at least one language with its level")
-    chips = [f"{LANGUAGE_LABELS.get(c, c)} {_level_label(lv)}" for c, lv in found.items()]
-    return Parsed({"search": {"languages": found}}, chips, _got(chips))
+        raise Unreadable(tr("parse.lang.need"))
+    chips = [
+        {
+            "label": f"{tr(f'language.{code}')} {_level(lv, tr)}",
+            "value": code,
+        }
+        for code, lv in found.items()
+    ]
+    return Parsed({"search": {"languages": found}}, chips, _got(chips, tr))
 
 
 CURRENCY_WORDS = {
@@ -178,11 +192,11 @@ PERIODS = {
     "día": YEAR_DAYS, "hour": YEAR_HOURS, "hourly": YEAR_HOURS, "hora": YEAR_HOURS,
     "hr": YEAR_HOURS,
 }  # fmt: skip
-PAY_FILLER = {"per", "por", "net", "una", "the", "del", "year", "mes", "usd"}
+PAY_FILLER = {"per", "por", "net", "una", "the", "del", "year", "mes", "usd", "los", "sin"}
 _AMOUNT = re.compile(r"(?<![\w.])(\d[\d,. ]*\d|\d)\s*(k\b)?", re.IGNORECASE)
 
 
-def _number(raw: str) -> float:
+def _number(raw: str, tr: Tr) -> float:
     cleaned = raw.strip().replace(" ", "")
     if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", cleaned):
         cleaned = cleaned.replace(",", "")
@@ -193,15 +207,15 @@ def _number(raw: str) -> float:
     try:
         return float(cleaned)
     except ValueError as exc:
-        raise Unreadable("I could not read the amount") from exc
+        raise Unreadable(tr("parse.pay.unreadable")) from exc
 
 
-def parse_pay(text: str, fx_rates: dict[str, float]) -> Parsed:
+def parse_pay(text: str, fx_rates: dict[str, float], tr: Tr = _EN) -> Parsed:
     """Yearly USD from an amount, an optional currency and an optional period."""
     match = _AMOUNT.search(text)
     if not match:
-        raise Unreadable("I did not find an amount")
-    amount = _number(match.group(1)) * (1000 if match.group(2) else 1)
+        raise Unreadable(tr("parse.pay.no_amount"))
+    amount = _number(match.group(1), tr) * (1000 if match.group(2) else 1)
     words = re.findall(r"[€£$]|[^\W\d_]+", text[: match.start()] + " " + text[match.end() :])
     currency, factor = "USD", None
     for word in (w.casefold() for w in words):
@@ -215,7 +229,7 @@ def parse_pay(text: str, fx_rates: dict[str, float]) -> Parsed:
     if currency != "USD":
         by_code = {k.upper(): v for k, v in fx_rates.items()}
         if currency not in by_code:
-            raise Unreadable(f"there is no exchange rate for {currency}; add one in Settings")
+            raise Unreadable(tr("parse.pay.no_rate", currency=currency))
         rate = float(by_code[currency])
     periods = factor or 1.0
     yearly = round(amount * rate * periods)
@@ -227,27 +241,30 @@ def parse_pay(text: str, fx_rates: dict[str, float]) -> Parsed:
         parts.append(f"{periods:g}")
     arithmetic = " × ".join(parts)
     shown = f"{yearly:,}".replace(",", " ")
+    chip = tr("parse.pay.chip", shown=shown)
     reply = (
-        f"Got it! {arithmetic} = {shown} USD a year."
+        tr("parse.pay.reply", arithmetic=arithmetic, shown=shown)
         if len(parts) > 1
-        else (f"Got it! {shown} USD a year.")
+        else tr("parse.pay.reply_simple", shown=shown)
     )
-    return Parsed({"search": {"salary": {"min_usd": yearly}}}, [f"{shown} USD/yr"], reply)
+    updates = {"search": {"salary": {"min_usd": yearly}}}
+    return Parsed(updates, [{"label": chip, "value": str(yearly)}], reply)
 
 
-def parse_keywords(text: str) -> Parsed:
+def parse_keywords(text: str, tr: Tr = _EN) -> Parsed:
     items = split_list(text)
     if _is_nothing(text):
-        return Parsed({"search": {"keywords_include": []}}, [], "Got it! no technologies.", True)
+        return Parsed({"search": {"keywords_include": []}}, [], tr("parse.keywords.none"), True)
     if not items:
-        raise Unreadable("I did not find any technology")
-    return Parsed({"search": {"keywords_include": items}}, items, _got(items))
+        raise Unreadable(tr("parse.keywords.need"))
+    chips = _chips(items)
+    return Parsed({"search": {"keywords_include": items}}, chips, _got(chips, tr))
 
 
-def parse_context(text: str) -> Parsed:
+def parse_context(text: str, tr: Tr = _EN) -> Parsed:
     value = text.strip()
     if not value:
-        raise Unreadable("write something, or skip this one")
+        raise Unreadable(tr("parse.context.need"))
     if len(value) > MAX_CONTEXT:
-        raise Unreadable(f"that is {len(value)} characters; the limit is {MAX_CONTEXT}")
-    return Parsed({"scoring": {"candidate_context": value}}, [], "Got it! saved as you wrote it.")
+        raise Unreadable(tr("parse.context.long", n=len(value), limit=MAX_CONTEXT))
+    return Parsed({"scoring": {"candidate_context": value}}, [], tr("parse.context.saved"))

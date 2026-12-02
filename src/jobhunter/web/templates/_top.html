@@ -1,4 +1,4 @@
-{% import "_macros.html" as m %}
+{% import "_macros.html" as m with context %}
 {% macro job_card(r, blocked, below=False) %}
 <article class="job-card">
   {{ m.avatar(r.company) }}
@@ -7,33 +7,33 @@
     <a class="job-title" href="/jobs/{{ r.id }}">{{ r.title }}</a>
     <div class="job-sub">{{ r.company }} · {{ source_label(r.source) }}</div>
     <div class="chips">
-      <span class="chip">{{ r.location or 'Location not stated' }}</span>
+      <span class="chip">{{ r.location or t("board.loc_none") }}</span>
       {% if r.remote not in (r.location or '')|lower %}<span class="chip">{{ r.remote|mode_label }}</span>{% endif %}
-      {% if r.salary_max %}<span class="chip pay">{{ r.salary_max|money(r.salary_currency) }}/yr</span>{% endif %}
+      {% if r.salary_max %}<span class="chip pay">{{ t("board.per_year", amount=r.salary_max|money(r.salary_currency)) }}</span>{% endif %}
       {% if r.status not in ('scored', 'selected') %}<span class="badge st-{{ r.status }}">{{ STATUS_LABELS.get(r.status, r.status) }}</span>{% endif %}
-      {% if below and r.status != 'below_threshold' %}<span class="badge warn">below your threshold</span>{% endif %}
-      {% if r.source == 'manual' %}<span class="chip">Manual</span>{% endif %}
+      {% if below and r.status != 'below_threshold' %}<span class="badge warn">{{ t("board.below") }}</span>{% endif %}
+      {% if r.source == 'manual' %}<span class="chip">{{ t("board.manual") }}</span>{% endif %}
       {% for g in r.filter_flags|gate_flags %}<span class="chip warn">{{ g|flag_label }}</span>{% endfor %}
-      {% if r.is_favorite and r.status == 'closed' %}<span class="badge bad">Closed</span>{% endif %}
-      {% if r.is_favorite and (r.company|norm_company) in blocked %}<span class="badge bad">Blocked company</span>{% endif %}
+      {% if r.is_favorite and r.status == 'closed' %}<span class="badge bad">{{ t("board.closed") }}</span>{% endif %}
+      {% if r.is_favorite and (r.company|norm_company) in blocked %}<span class="badge bad">{{ t("board.blocked") }}</span>{% endif %}
       {% if r.stage and STAGE_LABELS[r.stage] != STATUS_LABELS.get(r.status, r.status) %}<span class="chip stage-{{ r.stage }}">{{ STAGE_LABELS[r.stage] }}</span>{% endif %}
     </div>
     {% if r.favorite_note %}<p class="muted small">{{ m.icon('star-fill') }} {{ r.favorite_note }}</p>{% endif %}
-    {% if r.status == 'filtered' and r.filter_reason %}<p class="warn-line">{{ m.icon('alert') }} Filtered out: {{ r.filter_reason|reason_text }}</p>{% endif %}
+    {% if r.status == 'filtered' and r.filter_reason %}<p class="warn-line">{{ m.icon('alert') }} {{ t("board.filtered", reason=r.filter_reason|reason_text) }}</p>{% endif %}
     {% if r.reason %}<p class="job-reason">{% if r.verdict %}<b class="verdict v-{{ r.verdict }}">{{ r.verdict }}</b>{% endif %} {{ r.reason }}</p>{% endif %}
-    {% if r.flags %}<p class="warn-line">{{ m.icon('alert') }} {{ r.flags }} thing{{ 's' if r.flags > 1 }} to verify before applying</p>{% endif %}
+    {% if r.flags %}<p class="warn-line">{{ m.icon('alert') }} {{ t("board.verify", count=r.flags) }}</p>{% endif %}
   </div>
   {{ m.ring(r.score, 52) }}
   <div class="job-actions">
     {% set visible = r.has_package or r.status in ('scored', 'selected', 'packaged', 'below_threshold') %}
-    {% if r.has_package %}<a class="btn small" href="/jobs/{{ r.id }}#package">View package</a>
-    {% elif visible %}<button class="btn small" data-run='{{ {"id": "tailor", "jobs": [r.id]}|tojson|forceescape }}' data-label="Building the package for “{{ r.title|truncate(40) }}”" data-reload>Build package</button>{% endif %}
+    {% if r.has_package %}<a class="btn small" href="/jobs/{{ r.id }}#package">{{ t("board.view_pkg") }}</a>
+    {% elif visible %}<button class="btn small" data-run='{{ {"id": "tailor", "jobs": [r.id]}|tojson|forceescape }}' data-label="{{ t('board.pkg_label', title=r.title|truncate(40)) }}" data-reload>{{ t("board.build_pkg") }}</button>{% endif %}
     <details class="more">
-      <summary class="icon-btn" aria-label="More actions for {{ r.title }}">{{ m.icon('more') }}</summary>
+      <summary class="icon-btn" aria-label="{{ t('board.more', title=r.title) }}">{{ m.icon('more') }}</summary>
       <div class="menu">
-        {% if not r.has_package and not visible %}<button type="button" data-run='{{ {"id": "tailor", "jobs": [r.id]}|tojson|forceescape }}' data-label="Building the package for “{{ r.title|truncate(40) }}”" data-reload>Build package</button>{% endif %}
-        {% if not r.stage %}<button type="button" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}' data-top-check>Mark as applied</button>
-        {% if r.status != 'ignored' %}<button type="button" data-not-for-me="{{ r.id }}" data-title="{{ r.title }}" data-company="{{ r.company }}">Not for me</button>{% endif %}{% endif %}
+        {% if not r.has_package and not visible %}<button type="button" data-run='{{ {"id": "tailor", "jobs": [r.id]}|tojson|forceescape }}' data-label="{{ t('board.pkg_label', title=r.title|truncate(40)) }}" data-reload>{{ t("board.build_pkg") }}</button>{% endif %}
+        {% if not r.stage %}<button type="button" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}' data-top-check>{{ t("board.mark_applied") }}</button>
+        {% if r.status != 'ignored' %}<button type="button" data-not-for-me="{{ r.id }}" data-title="{{ r.title }}" data-company="{{ r.company }}">{{ t("board.not_for_me") }}</button>{% endif %}{% endif %}
       </div>
     </details>
   </div>
@@ -44,11 +44,11 @@
 {% if plan.need %}
 <div class="top-fill" data-top-fill>
   {% if plan.fill_ids %}
-  <p><b>Only {{ plan.board|length }} of {{ plan.target }} matches so far.</b> {{ plan.unscored_left }} posting{{ 's' if plan.unscored_left != 1 }} met your criteria but {{ 'have' if plan.unscored_left != 1 else 'has' }} no AI score yet. Score the {{ plan.fill_ids|length }} most promising to refill your top {{ plan.target }}.</p>
-  <button class="btn{{ ' primary' if primary }}" data-run='{{ {"id": "score", "jobs": plan.fill_ids}|tojson|forceescape }}' data-label="Scoring {{ plan.fill_ids|length }} replacements" data-reload>{{ m.icon('spark') }} Score {{ plan.fill_ids|length }} replacements</button>
+  <p><b>{{ t("board.fill_head", have=plan.board|length, target=plan.target) }}</b> {{ t("board.fill_body", count=plan.unscored_left, n=plan.fill_ids|length, target=plan.target) }}</p>
+  <button class="btn{{ ' primary' if primary }}" data-run='{{ {"id": "score", "jobs": plan.fill_ids}|tojson|forceescape }}' data-label="{{ t('board.score_repl_label', n=plan.fill_ids|length) }}" data-reload>{{ m.icon('spark') }} {{ t("board.score_repl", n=plan.fill_ids|length) }}</button>
   {% else %}
-  <p><b>Only {{ plan.board|length }} of {{ plan.target }} matches.</b> There are no unscored postings left to evaluate. Search for new jobs, or loosen a rule (Home shows which rule rejected the most).</p>
-  <div class="actions"><button class="btn{{ ' primary' if primary }}" data-run='{"id":"search"}' data-label="Searching for new jobs" data-reload>{{ m.icon('search') }} Search for new jobs</button><a class="btn" href="/dashboard">See why postings were left out</a></div>
+  <p><b>{{ t("board.none_head", have=plan.board|length, target=plan.target) }}</b> {{ t("board.none_body") }}</p>
+  <div class="actions"><button class="btn{{ ' primary' if primary }}" data-run='{"id":"search"}' data-label="{{ t('dash.search_label') }}" data-reload>{{ m.icon('search') }} {{ t("dash.search_btn") }}</button><a class="btn" href="/dashboard">{{ t("board.why_left") }}</a></div>
   {% endif %}
 </div>
 {% endif %}
@@ -56,23 +56,23 @@
 
 {% macro top_board(plan, blocked, suggestions) %}
 <section class="card top-board" id="top-board" data-top-target="{{ plan.target }}">
-  <div class="card-head"><h2>{{ m.icon('target') }} Your top {{ plan.target }}</h2>
-    <p class="muted small">The best fits you have not dismissed. Hide one, or say it is not for you, and the next best takes its place.</p></div>
+  <div class="card-head"><h2>{{ m.icon('target') }} {{ t("board.top_h", target=plan.target) }}</h2>
+    <p class="muted small">{{ t("board.top_sub") }}</p></div>
   {% set todo = plan.board|rejectattr('has_package')|list %}
-  {% if todo %}<div class="board-head-action"><button class="btn primary" data-run='{{ {"id": "tailor", "jobs": todo|map(attribute="id")|list}|tojson|forceescape }}' data-label="Building {{ todo|length }} package{{ 's' if todo|length != 1 }}" data-reload>{{ m.icon('spark') }} Build {{ todo|length }} package{{ 's' if todo|length != 1 }} for your top {{ plan.target }}</button></div>{% endif %}
+  {% if todo %}<div class="board-head-action"><button class="btn primary" data-run='{{ {"id": "tailor", "jobs": todo|map(attribute="id")|list}|tojson|forceescape }}' data-label="{{ t('board.build_label', count=todo|length) }}" data-reload>{{ m.icon('spark') }} {{ t("board.build_top", count=todo|length, target=plan.target) }}</button></div>{% endif %}
   {{ top_fill(plan, not todo) }}
-  {% if plan.below %}<p class="callout warn"><b>{{ m.icon('alert') }} {{ plan.below }} of these {{ 'is' if plan.below == 1 else 'are' }} below your score threshold.</b> They are the best of what is scored, not strong matches.</p>{% endif %}
-  {% for r in plan.board %}{{ job_card(r, blocked, r.below_threshold) }}{% else %}<p class="muted">Nothing scored yet. Score your matches from Home.</p>{% endfor %}
+  {% if plan.below %}<p class="callout warn"><b>{{ m.icon('alert') }} {{ t("board.below_callout", count=plan.below) }}</b> {{ t("board.below_tail") }}</p>{% endif %}
+  {% for r in plan.board %}{{ job_card(r, blocked, r.below_threshold) }}{% else %}<p class="muted">{{ t("board.empty_top") }}</p>{% endfor %}
   {% for text in suggestions %}<p class="hint">{{ m.icon('info') }} {{ text }}</p>{% endfor %}
 </section>
 {% endmacro %}
 
 {% macro top_compact(plan) %}
 <section class="card">
-  <div class="card-head"><h2>{{ m.icon('target') }} Top matches</h2><a href="/jobs?status=best">All matches →</a></div>
+  <div class="card-head"><h2>{{ m.icon('target') }} {{ t("board.compact_h") }}</h2><a href="/jobs?status=best">{{ t("board.all") }}</a></div>
   {{ top_fill(plan, false) }}
   {% for r in plan.board %}
-  <a class="todo plain" href="/jobs/{{ r.id }}">{{ m.avatar(r.company, 34) }}<p><b>{{ r.title }}</b><br><span class="muted small">{{ r.company }}{% if r.below_threshold %} · <span class="badge warn">below your threshold</span>{% endif %}</span></p>{{ m.ring(r.score, 40) }}</a>
-  {% else %}<p class="muted">Nothing scored yet.</p>{% endfor %}
+  <a class="todo plain" href="/jobs/{{ r.id }}">{{ m.avatar(r.company, 34) }}<p><b>{{ r.title }}</b><br><span class="muted small">{{ r.company }}{% if r.below_threshold %} · <span class="badge warn">{{ t("board.below") }}</span>{% endif %}</span></p>{{ m.ring(r.score, 40) }}</a>
+  {% else %}<p class="muted">{{ t("board.empty_compact") }}</p>{% endfor %}
 </section>
 {% endmacro %}

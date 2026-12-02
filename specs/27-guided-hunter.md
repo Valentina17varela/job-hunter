@@ -1,6 +1,6 @@
 # 27 — Seeker, the guide: an assisted way to use the app
 
-**Status:** IN PROGRESS (slices 1 and 3 are built; slice 4 is built; 2, 5, 6 and 7 are not)
+**Status:** IN PROGRESS (slices 1 and 3 are built; slice 4 is built; slices 2 and 6 are built; 7 is not (5 was dropped))
 
 Supersedes the first-run wizard (old spec 15): the setup questions are asked by the mascot, in a conversation, instead of a form wizard. The CV importer ([16](16-cv-importer.md)) stays as the path for people without a LaTeX CV.
 
@@ -55,10 +55,10 @@ After the last answer he proposes the first search (a button).
 - All writes go through `POST /api/config` / `POST /api/files/…` (same validation, `.bak`, atomic write). There is no second place where answers live: **`config.yaml` stays the single source of truth**, and Settings always shows exactly what the guide saved.
 - Contact details in the CV never go to an LLM (spec 06).
 
-## 6. Voice: the guide reads aloud (listening is dropped)
+## 6. Voice: dropped
 
 - **No voice input.** Speech recognition would send audio to a cloud service, so it is out; answers are typed.
-- **Reading aloud:** the guide can read his lines with the browser's `speechSynthesis` (local to the browser, no network), **off by default** behind a small speaker switch, in the page language. It starts with the **context only** (greeting, the question, the confirmation) and iterates from there; reading never delays or blocks the conversation.
+- **No reading aloud either:** dropped from the plan by the author (not scheduled; the stage is text and animation only).
 
 ## 7. The guide's animation
 
@@ -76,9 +76,9 @@ After the last answer he proposes the first search (a button).
 
 1. **Assets and stage (done).** Cut and optimize the frames from the sprite sheets; the sprite component and its states; the stage at `/` with greeting, option chips and the wing-raise reveal; `/dashboard` with today's Home. English only at this point.
 2. **Language infrastructure.** `ES | EN` switch (cookie `jh_lang`, default English), string catalogs, `t()` for templates and the same dictionary for scripts, a test that every key exists in both languages. The stage, the top bar and the guide are translated first.
-3. **Setup conversation (done; the author moved language to the end, so the order is 3, 4, 5, 2, 6, 7).** `app_state`, the checklist, questions 2–10 with the rule-based parsers, "Got it" chips, skip and resume, writes through the existing endpoints.
+3. **Setup conversation (done; the author moved language to the end, so the order is 3, 4, 2, 6, 7).** `app_state`, the checklist, questions 2–10 with the rule-based parsers, "Got it" chips, skip and resume, writes through the existing endpoints.
 4. **CV step.** Paste or upload LaTeX, validate and compile with the existing checks, clear errors with the offending line; link to the importer path.
-5. **Reading aloud.** The speaker switch and the context lines.
+5. *(Reading aloud was here; dropped from the plan, the number stays so references hold.)*
 6. **The rest of the UI in Spanish.** Page by page (Matches, posting, Applications, Documents, Actions, Settings, dialogs, toasts, errors, filter reasons), each page translated and tested before the next.
 7. **Close.** README and screenshots (both languages), `DESIGN.md` for the stage and the sprite, roadmap and index.
 
@@ -96,7 +96,7 @@ After the last answer he proposes the first search (a button).
 
 1. **Voice listening: dropped.** Typed answers only.
 2. **Language:** `ES | EN` translates the **whole page**, English by default (slices 2 and 6).
-3. **Reading aloud: yes**, off by default, starting with the context lines and iterating.
+3. **Reading aloud: dropped for now** (was: yes, opt-in). Not scheduled.
 4. **Dashboard:** today's Home moves to `/dashboard`; the stage replaces `/`.
 5. **Free text: rules only**, no LLM (the slice with LLM interpretation is gone).
 6. **Sprites:** the author provides the full motion sprite sheets and the code animates them. **The character is named Seeker** (the app calls *you* "Hunter"); the name is one constant, `guide.GUIDE_NAME`.
@@ -240,3 +240,62 @@ README (Home bullet), `DESIGN.md` (CV box), roadmap, `specs/09-web-ui.md` (endpo
 1. **Contact details (decided):** warn after saving, not before.
 2. **Compile (decided):** non-blocking, because a person without LaTeX installed can still use the rest of the app. The result is shown with a *Continue* button when there is something to read, and the page continues by itself when everything is fine.
 3. **Built as specified,** with one addition: an error never locks the box, so the next try can be sent while Seeker is still confused. A returning person whose only gap is the CV gets just the CV question, never the criteria questions.
+
+## 15. Slice 2: language infrastructure (built)
+
+Goal: an `ES | EN` switch that works on every page, English by default, with the stage, the top bar and everything Seeker says translated. The remaining pages are slice 6, one page at a time on top of this.
+
+### 15.1 What the person sees
+
+A small **ES | EN** control (two buttons, the active one marked) next to the theme toggle in the top bar, and in the corner of the stage where the top bar is reduced to the theme toggle. Choosing a language reloads the page in it. The choice is remembered by the browser. Until slice 6 a page that is not translated yet shows its English text in a Spanish session; the switch never breaks a page.
+
+### 15.2 How it works
+
+- **Catalogs.** `src/jobhunter/web/i18n/en.json` and `es.json`: flat `"area.name": "text"` maps, `{name}` placeholders, no logic. English is the source and the fallback: a key missing in Spanish renders the English text, never the raw key.
+- **Language of a request.** The cookie `jh_lang` (`en` or `es`; anything else is ignored); default `en`. The cookie holds only that, is set by the page's script (`SameSite=Lax`, one year, no server endpoint) and never leaves the machine.
+- **Templates.** A `t("key", name=value)` Jinja global bound to the request's language; `<html lang>` follows it.
+- **Scripts.** The page embeds the strings its script needs as one JSON block (`<script type="application/json" id="i18n">`), read by `window.t(key, vars)` (a few lines in a shared script). No fetch, no CDN.
+- **Server-side texts.** `guide.STRINGS`, the option labels, the questions with their examples, the parsers' replies and errors (`Unreadable` carries a key and values instead of an English sentence), the CV step messages and `FLAG_LABELS`-style tables that the stage uses move to the catalogs and are rendered with the request's language.
+- **Spanish input is already understood.** The parsers accept Spanish words regardless of the UI language (*remoto, híbrido, presencial, español, nativo*, "4000 usd al mes" is added with the periods *mes, semana, día, hora, año*).
+- **Not translated, by design.** Posting text, company names, the AI's reasons and the prompts (data, not interface), config keys, file paths and command names.
+- **Voice of the Spanish text.** Second person, informal *tú* (the same rule as the English text: no first-person labels), Seeker calls the person *Hunter* in both languages. Neutral Latin-American Spanish.
+
+### 15.3 Tests
+
+- Both catalogs have exactly the same keys and the same `{placeholders}` for each key; no empty text.
+- Every key used by a template, `app.py`, `guide.py` or a script exists in the English catalog (a scan of `t("…")` literals).
+- Default is English; the cookie switches the stage, the top bar and Seeker's questions to Spanish; `<html lang>` follows; a bad cookie value falls back to English.
+- A key missing in Spanish renders English (tested with a temporary catalog), and no page renders a raw key such as `guide.greet` in either language.
+- The parsers still return the same config updates in both languages, and their errors are rendered in the request's language; Spanish words are accepted with an English UI and the other way round.
+- Existing tests keep passing in English (nothing changes for someone who never touches the switch).
+
+### 15.4 Files
+
+`i18n.py` (loading, lookup, fallback, language from cookie), `web/i18n/{en,es}.json`, `web/app.py` (the `t` global and `lang` in `render`), `templates/base.html` and `stage.html`, `static/i18n.js` plus `seeker.js`, `guide.py` and `guide_parse.py` (keys instead of sentences), `tests/test_i18n.py`.
+
+### 15.5 Docs in the same change
+
+README (the language switch and what is translated), `DESIGN.md` (the switch control), roadmap, `specs/09-web-ui.md`, CHANGELOG.
+
+### 15.6 Open points for the author
+
+1. **Register (decided):** informal *tú*.
+2. **Where it is remembered (decided):** only the browser cookie; nothing in `config.yaml` or the database.
+3. **Pages not yet translated (decided):** keep their English text in a Spanish session until slice 6.
+
+### 15.7 What was built, and where it differs
+
+- `i18n.py`, `web/i18n/{en,es}.json` (150 keys), `static/i18n.js` (`window.t`, the ES | EN buttons), the `t` global and `lang` for every page, errors included (a Jinja context processor).
+- Translated: the top bar, the stage, Seeker's greetings, the ten questions with their examples, the options, the parsers' replies and errors, the chips (language names and levels, work modes, seniority), the CV step messages and the script texts, including the theme toggle's labels.
+- Chips are now `{label, value}`: the label is shown in the page language and the value is what is stored and what *remove* sends, so removing a chip works in either language.
+- **Still in English on purpose:** the marker errors of `latex.parse` (shared with the CLI and they quote `% jh:` markers), the contact-detail warnings of `latex.sensitive_warnings`, the LaTeX engine's own output and the config model's field errors. They belong to slice 6 if they are wanted in Spanish.
+- Also fixed on the way: the CV hint was captured at load, so the box showed the wrong hint after the questions turned into the CV step.
+
+## 16. Slice 6: the rest of the interface in Spanish (built)
+
+Done in one pass at the author's request (no per-page review), by area: the backend labels and messages (`web/i18n/*/py.json`, `web/localize.py`), the dashboard and shared partials (`dash.json`), the main pages and Settings (`pages.json`), and the browser script (`js_app.json`). The catalogs are now `en.json`/`es.json` plus one fragment per area in `web/i18n/en/` and `web/i18n/es/`; `i18n.catalog` merges them.
+
+- **Macros and filters.** Macros imported without context cannot see the page's `t`, so `t` is also a Jinja global that reads the request language from a context variable set by the same context processor that supplies `lang`.
+- **Placeholders** may not be called `lang` or `key` (they would override the translator's own parameters); a test guards it.
+- **Stays in English on purpose:** posting text, company names, the AI's reasons and prompts, config keys and commands, the detail part of a stored filter reason (`title matches none of the wanted ...`), pydantic's field messages, the CLI log lines of runs and the LaTeX engine's output.
+- **Tests:** `test_i18n.py` (parity, usage, cookie, no raw keys), `test_i18n_py.py`, `test_i18n_dash.py`, `test_i18n_pages.py`, `test_i18n_js.py`.

@@ -84,7 +84,8 @@ def test_languages_read_names_codes_and_levels():
         "languages"
     ] == {"en": "c1", "es": "native"}
     shown = guide_parse.parse_languages("español nativo, english c1")
-    assert shown.chips == ["Spanish native", "English C1"]
+    assert [c["label"] for c in shown.chips] == ["Spanish native", "English C1"]
+    assert [c["value"] for c in shown.chips] == ["es", "en"]
     assert shown.reply == "Got it! Spanish native, English C1."
     with pytest.raises(guide_parse.Unreadable, match="how well"):
         guide_parse.parse_languages("Spanish")  # a bare name is not split into name + level
@@ -134,7 +135,7 @@ def test_context_is_kept_exactly_and_capped():
 def test_an_answer_is_saved_keeps_comments_and_asks_the_next_question(env):
     client, cfg, _ = env
     r = say(client, "titles", "backend engineer, platform engineer")
-    assert r["ok"] and r["chips"] == ["backend engineer", "platform engineer"]
+    assert r["ok"] and [c["label"] for c in r["chips"]] == ["backend engineer", "platform engineer"]
     assert r["next"]["key"] == "avoid" and r["reply"].startswith("Got it")
     text = cfg.read_text()
     assert "# my notes" in text and (cfg.parent / "config.yaml.bak").exists()
@@ -177,7 +178,7 @@ def test_a_chip_can_be_removed_but_the_last_role_stays(env):
     ).json()
     assert not r["ok"] and load_config(cfg).search.titles_include == ["backend"]
     say(client, "mode", "on-site, hybrid")
-    client.post("/api/guide/chip", json={"question": "mode", "remove": "on-site"}, headers=HOST)
+    client.post("/api/guide/chip", json={"question": "mode", "remove": "onsite"}, headers=HOST)
     assert load_config(cfg).search.work_mode == ["hybrid"]
 
 
@@ -238,17 +239,17 @@ def test_the_script_maps_the_four_moods_to_clips_and_the_endpoints_reject_foreig
 def test_the_long_hello_is_only_for_the_first_visit_and_then_follows_the_flow(env):
     client, cfg, _ = env
     first = client.get("/", headers=HOST).text
-    assert "I&#39;m Seeker, and I&#39;ll help you with the hunt" in first
+    assert "I&#39;m Seeker, and I&#39;ll help you with your job hunt" in first
     assert "Which roles do you want?" in first
     again = client.get("/", headers=HOST).text
-    assert "help you with the hunt" not in again
+    assert "help you with your job hunt" not in again
     assert "Welcome back, Hunter! Let&#39;s pick up where we left off." in again
     say(client, "titles", "backend")
     for q in guide.QUESTIONS[1:]:
         client.post("/api/guide/skip", json={"question": q.key}, headers=HOST)
     cv = client.get("/", headers=HOST).text  # roles done, CV still missing
     assert "That&#39;s the search side done, Hunter!" in cv and "Now I need your CV." in cv
-    assert "help you with the hunt" not in cv
+    assert "help you with your job hunt" not in cv
 
 
 # --- the CV step (spec 27 §14) ----------------------------------------------------------------

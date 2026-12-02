@@ -37,7 +37,7 @@ A spec is **approved** when the author says so in the conversation or the PR; ag
 | 20 | [OpenAI-compatible backend](20-openai-compatible-backend.md) | PLANNED | — | — |
 | 21 | [Posting quality signals](21-posting-quality.md) | PLANNED | — | — |
 | 26 | [Eligibility and language gates, skill gaps, package checks, archive and follow-ups](26-eligibility-gaps-followups.md) | IN PROGRESS | `gates.py`, `filters.py`, `config.py`, `config_edit.py`, `web/templates/settings.html` | `test_gates` |
-| 27 | [Seeker, the guide](27-guided-hunter.md): the mascot leads setup and what to do next | IN PROGRESS | `guide.py`, `guide_parse.py`, `scripts/build_sprites.py`, `web/templates/stage.html`, `web/static/seeker.js` | `test_web`, `test_guide` |
+| 27 | [Seeker, the guide](27-guided-hunter.md): the mascot leads setup and what to do next | IN PROGRESS | `guide.py`, `guide_parse.py`, `i18n.py`, `scripts/build_sprites.py`, `web/templates/stage.html`, `web/static/seeker.js` | `test_web`, `test_guide`, `test_i18n` |
 
 Keep this table current when a spec is added or changes status.
 

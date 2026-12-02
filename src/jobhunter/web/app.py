@@ -7,6 +7,9 @@ import json
 import math
 import sqlite3
 import time
+from collections.abc import Callable, Iterator, Mapping
+from contextvars import ContextVar
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -26,6 +29,7 @@ from jobhunter import (
     favorites,
     fetch_url,
     guide,
+    i18n,
     latex,
     postings,
     tailoring,
@@ -37,7 +41,19 @@ from jobhunter.doctor import run_checks, source_keys
 from jobhunter.filters import JobFilter, job_from_row, normalize_company
 from jobhunter.gates import LANGUAGE_NAMES
 from jobhunter.sources import registry as sources_registry
-from jobhunter.web.runner import RUN_SPECS, RUN_VERBS, Busy, RunError, RunManager
+from jobhunter.web.localize import (
+    localize_check_detail,
+    localize_check_name,
+    localize_error,
+)
+from jobhunter.web.runner import (
+    RUN_SPECS,
+    RUN_VERBS,
+    SPECS_BY_ID,
+    Busy,
+    RunError,
+    RunManager,
+)
 
 HERE = Path(__file__).parent
 SEEKER = json.loads((HERE / "static" / "img" / "seeker" / "manifest.json").read_text())
@@ -74,30 +90,68 @@ SOURCE_LABELS = {
     "ashby": "Ashby", "manual": "Added by hand",
 }  # fmt: skip
 
+Translator = Callable[..., str]
+# The language of the page being rendered, so filters and globals that templates call without
+# a request (also from imported macros) answer in it. Python callers pass `tr` instead.
+_LANG: ContextVar[str] = ContextVar("jh_lang", default=i18n.DEFAULT)
 
-def score_options(current: int | None, threshold: int) -> list[dict[str, Any]]:
+
+def _tr(tr: Translator | None = None) -> Translator:
+    return tr or i18n.translator(_LANG.get())
+
+
+class LocalizedLabels(Mapping[str, str]):
+    """A label table (`STATUS_LABELS`...) that answers in the language being rendered."""
+
+    def __init__(self, prefix: str, ids: Mapping[str, str]) -> None:
+        self._prefix = prefix
+        self._ids = tuple(ids)
+
+    def __getitem__(self, key: str) -> str:
+        if key not in self._ids:
+            raise KeyError(key)
+        return _tr()(f"{self._prefix}.{key}")
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._ids)
+
+    def __len__(self) -> int:
+        return len(self._ids)
+
+
+def score_options(
+    current: int | None, threshold: int, tr: Translator | None = None
+) -> list[dict[str, Any]]:
+    tr = _tr(tr)
     values = sorted({*SCORE_FLOORS, threshold, *([current] if current is not None else [])})
-    return [{"value": v, "label": f"{v}+" + (" (your threshold)" if v == threshold else "")}
-            for v in values]  # fmt: skip
+    return [
+        {"value": v, "label": tr("py.score_option.threshold" if v == threshold else
+                                 "py.score_option", value=v)}
+        for v in values
+    ]  # fmt: skip
 
 
 def active_filters(
-    q: str, source: str, mode: str, days: int | None, score: int | None
-) -> list[dict[str, str]]:
+    q: str, source: str, mode: str, days: int | None, score: int | None,
+    tr: Translator | None = None,
+) -> list[dict[str, str]]:  # fmt: skip
     """What the person has narrowed the list by, as removable chips (name = form control)."""
+    tr = _tr(tr)
     chips = []
     if q:
         chips.append({"name": "q", "label": f"“{q}”"})
     if source:
-        chips.append({"name": "source", "label": f"Source: {source_label(source)}"})
-    if days is not None:
         chips.append(
-            {"name": "fresh", "label": f"Posted: last {days} day{'s' if days != 1 else ''}"}
+            {"name": "source", "label": tr("py.chip.source", name=source_label(source, tr))}
         )
+    if days is not None:
+        chips.append({"name": "fresh", "label": tr("py.chip.fresh", count=days)})
     if score is not None:
-        chips.append({"name": "min_score", "label": f"Score {score}+"})
+        chips.append({"name": "min_score", "label": tr("py.chip.score", score=score)})
     if mode:
-        chips.append({"name": "mode", "label": f"Mode: {MODE_LABELS.get(mode, mode)}"})
+        chips.append(
+            {"name": "mode", "label": tr("py.chip.mode", mode=mode_label(mode, tr, fallback=mode))}
+        )
     return chips
 
 
@@ -138,18 +192,60 @@ FRESH_DAYS = (1, 3, 7, 14, 30, 60, 90)
 SCORE_FLOORS = (50, 60, 70, 75, 80, 90)
 
 
-def fresh_options(rule_days: int) -> list[dict[str, Any]]:
+def fresh_options(rule_days: int, tr: Translator | None = None) -> list[dict[str, Any]]:
     """Choices for the *Posted* filter; the configured rule is included and marked."""
+    tr = _tr(tr)
     days = sorted({*FRESH_DAYS, rule_days})
-    return [
-        {"days": d, "label": f"last {d} day{'s' if d != 1 else ''}"
-         + (" (your rule)" if d == rule_days else "")}
-        for d in days
-    ]  # fmt: skip
+    out = []
+    for d in days:
+        label = tr("py.fresh.option", count=d)
+        out.append(
+            {"days": d, "label": tr("py.fresh.rule", label=label) if d == rule_days else label}
+        )
+    return out
 
 
-def source_label(name: str) -> str:
+def source_label(name: str, tr: Translator | None = None) -> str:
+    """Brand names stay as they are; only the manual source has words to translate."""
+    if name == "manual":
+        return _tr(tr)("py.source.manual")
     return SOURCE_LABELS.get(name, name)
+
+
+def mode_label(value: Any, tr: Translator | None = None, fallback: str | None = None) -> str:
+    if value in MODE_LABELS:
+        return _tr(tr)(f"py.mode.{value}")
+    return fallback if fallback is not None else str(value).capitalize()
+
+
+def flag_label(value: str, tr: Translator | None = None) -> str:
+    return _tr(tr)(f"py.flag.{value}") if value in FLAG_LABELS else value
+
+
+def run_label(spec_id: str, tr: Translator | None = None) -> str:
+    return _tr(tr)(f"py.run.{spec_id}.label") if spec_id in SPECS_BY_ID else spec_id
+
+
+def run_verb(spec_id: str, tr: Translator | None = None) -> str:
+    tr = _tr(tr)
+    return tr(f"py.run.{spec_id}.verb") if spec_id in RUN_VERBS else tr("py.run.verb.default")
+
+
+def state_label(value: Any, tr: Translator | None = None) -> str:
+    tr = _tr(tr)
+    if value in STATUS_LABELS:
+        return tr(f"py.status.{value}")
+    if value in STAGE_LABELS:
+        return tr(f"py.stage.{value}")
+    return value or "—"
+
+
+def localized_specs(tr: Translator) -> list[Any]:
+    """The run cards in the person's language (the specs themselves stay in English)."""
+    return [
+        replace(s, label=tr(f"py.run.{s.id}.label"), description=tr(f"py.run.{s.id}.description"))
+        for s in RUN_SPECS
+    ]
 
 
 JOB_TABS = (
@@ -176,14 +272,18 @@ RULE_LABELS = {
 }
 
 
-def reason_text(reason: str | None) -> str:
-    """'locations_allowed: location "X" is not in the allowed list' -> plain words + the detail."""
+def reason_text(reason: str | None, tr: Translator | None = None) -> str:
+    """'locations_allowed: location "X" is not in the allowed list' -> plain words + the detail.
+
+    The detail is stored data (the posting's own words) and stays as it is.
+    """
     if not reason:
         return ""
     rule, _, detail = reason.partition(":")
-    label = RULE_LABELS.get(rule.strip())
-    if label is None:
+    rule = rule.strip()
+    if rule not in RULE_LABELS:
         return reason
+    label = _tr(tr)(f"py.rule.{rule}")
     return f"{label}. {detail.strip()}" if detail.strip() else label
 
 
@@ -212,9 +312,10 @@ def kpis(conn: sqlite3.Connection, data: dict[str, Any]) -> dict[str, int]:
 
 
 def pipeline_steps(
-    data: dict[str, Any], counts: dict[str, int], next_id: str
+    data: dict[str, Any], counts: dict[str, int], next_id: str, tr: Translator | None = None
 ) -> list[dict[str, Any]]:
     """The four pipeline stages (strip on every page, steps on Home); `current` is the next one."""
+    tr = _tr(tr)
     by = data["by_status"]
     funnel = data["funnel"]
     fetched = funnel["fetched"]
@@ -222,71 +323,63 @@ def pipeline_steps(
     unpackaged = by.get("selected", 0)
     ready = counts["ready"]
     if not fetched:
-        search = "No postings yet. Run your first search to see what is out there. Free, no AI."
+        search = tr("py.step.search.none")
     elif data["last_fetch"]:
-        search = (
-            f"{fetched:,} postings found, last search {fmt_dt(data['last_fetch'][0]['at'])}. "
-            "Free, no AI."
+        search = tr(
+            "py.step.search.dated", n=f"{fetched:,}", when=fmt_dt(data["last_fetch"][0]["at"], tr)
         )
     else:
-        search = f"{fetched:,} postings found. Free, no AI."
+        search = tr("py.step.search.found", n=f"{fetched:,}")
     if unscored:
-        review = (
-            f"{plural(unscored, 'posting matches', 'postings match')} your criteria "
-            f"and {'is' if unscored == 1 else 'are'} waiting for AI scoring."
-        )
+        review = tr("py.step.score.waiting", count=unscored)
     elif counts["matches"]:
-        review = f"{plural(counts['matches'], 'match', 'matches')} worth a look."
+        review = tr("py.step.score.matches", count=counts["matches"])
     else:
-        review = "The AI rates each posting against your CV and flags blockers."
+        review = tr("py.step.score.idle")
     if unpackaged:
-        package = (
-            f"{plural(unpackaged, 'top match has', 'top matches have')} no tailored CV "
-            "and cover letter yet."
-        )
+        package = tr("py.step.package.todo", count=unpackaged)
     else:
-        package = "A tailored CV, a cover letter and a recruiter message for each top match."
+        package = tr("py.step.package.idle")
     apply_parts = []
     if ready:
-        apply_parts.append(f"{plural(ready, 'package is', 'packages are')} ready to review.")
+        apply_parts.append(tr("py.step.apply.ready", count=ready))
         if not unpackaged:
-            apply_parts.append(
-                f"Apply on the company site, then mark {'it' if ready == 1 else 'them'} "
-                "as applied here."
-            )
+            apply_parts.append(tr("py.step.apply.mark", count=ready))
     if not apply_parts:
-        apply_parts.append("You apply on the company site and record it here. Nothing is sent.")
+        apply_parts.append(tr("py.step.apply.idle"))
     current = {"search": 1, "score": 2, "tailor": 3}.get(next_id, 4 if ready else 1)
     stages = (
-        (1, "Search", search, fetched, "found", "/jobs?status=all"),
-        (2, "Score", review, funnel["scored"], "scored", "/jobs?status=best"),
-        (3, "Package", package, funnel["packaged"], "packages", "/packages"),
-        (4, "Apply", " ".join(apply_parts), funnel["applied"], "applied", "/pipeline"),
+        (1, "search", search, fetched, "found", "/jobs?status=all"),
+        (2, "score", review, funnel["scored"], "scored", "/jobs?status=best"),
+        (3, "package", package, funnel["packaged"], "packages", "/packages"),
+        (4, "apply", " ".join(apply_parts), funnel["applied"], "applied", "/pipeline"),
     )
     return [
         {
-            "n": n, "title": title, "state": state, "count": count, "unit": unit,
-            "href": href, "current": current == n,
+            "n": n, "title": tr(f"py.step.{step}"), "state": state, "count": count,
+            "unit": tr(f"py.unit.{unit}"), "href": href, "current": current == n,
         }
-        for n, title, state, count, unit, href in stages
+        for n, step, state, count, unit, href in stages
     ]  # fmt: skip
 
 
 def build_suggestions(
-    conn: sqlite3.Connection, data: dict[str, Any], config: Config | None = None
-) -> list[dict[str, Any]]:
+    conn: sqlite3.Connection, data: dict[str, Any], config: Config | None = None,
+    tr: Translator | None = None,
+) -> list[dict[str, Any]]:  # fmt: skip
     """The Home header action (`run`) first, then side notes (`note`) the steps do not cover."""
+    tr = _tr(tr)
     by = data["by_status"]
     out: list[dict[str, Any]] = []
     if data["total"] == 0:
-        return [{"run": {"id": "search", "label": "Search for new jobs"}}]
+        return [{"run": {"id": "search", "label": tr("py.sugg.search")}}]
     unscored = by.get("passed", 0) + by.get("score_failed", 0)
     if unscored:
         out.append(
             {
                 "run": {
                     "id": "score",
-                    "label": f"Score {plural(unscored, 'posting', 'postings')}",
+                    "label": tr("py.sugg.score", count=unscored),
                     "llm": True,
                 }
             }
@@ -297,7 +390,7 @@ def build_suggestions(
             {
                 "run": {
                     "id": "tailor",
-                    "label": f"Build {plural(unpackaged, 'package', 'packages')}",
+                    "label": tr("py.sugg.package", count=unpackaged),
                     "llm": True,
                 }
             }
@@ -312,27 +405,25 @@ def build_suggestions(
             {
                 "note": True,
                 "tone": "warn",
-                "text": f"{plural(stale, 'application has', 'applications have')} had no update "
-                "for a week. Time to follow up?",
-                "link": {"href": "/pipeline", "label": "Open pipeline"},
+                "text": tr("py.sugg.stale", count=stale),
+                "link": {"href": "/pipeline", "label": tr("py.sugg.stale.link")},
             }
         )
     if config is not None:
         off = [n for n in sources_registry.aggregators() if n not in config.sources.aggregators]
         if off:
-            names = ", ".join(source_label(n) for n in off)
+            names = ", ".join(source_label(n, tr) for n in off)
             out.append(
                 {
                     "note": True,
                     "tone": "info",
-                    "text": f"{plural(len(off), 'source is', 'sources are')} available but not "
-                    f"enabled: {names}. Turn them on to see their postings.",
-                    "link": {"href": "/settings#sources", "label": "Open Settings → Sources"},
+                    "text": tr("py.sugg.sources", count=len(off), names=names),
+                    "link": {"href": "/settings#sources", "label": tr("py.sugg.sources.link")},
                 }
             )
     last = conn.execute("SELECT MAX(created_at) FROM fetch_log").fetchone()[0]
     if last and datetime.fromisoformat(last) < datetime.now(UTC) - timedelta(days=2):
-        out.append({"run": {"id": "search", "label": "Search again"}})
+        out.append({"run": {"id": "search", "label": tr("py.sugg.search_again")}})
     return out
 
 
@@ -365,35 +456,49 @@ def create_app(
     app = FastAPI(title="Job Hunter", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(LocalOnlyMiddleware, allowed_hosts=hosts)
     app.mount("/static", CachedStatic(directory=HERE / "static"), name="static")
-    templates = Jinja2Templates(directory=HERE / "templates")
+
+    def language_context(request: Request) -> dict[str, Any]:
+        """`t`, `lang` and the script strings for every page, errors included."""
+        lang = i18n.pick(request.cookies.get("jh_lang"))
+        _LANG.set(lang)
+        return {
+            "lang": lang,
+            "t": i18n.translator(lang),
+            "i18n_strings": i18n.script_strings(lang),
+        }
+
+    def request_tr(request: Request) -> Translator:
+        return i18n.translator(i18n.pick(request.cookies.get("jh_lang")))
+
+    templates = Jinja2Templates(directory=HERE / "templates", context_processors=[language_context])
     manager = runner or RunManager(config_path, Path.cwd(), log_dir=None)
-    templates.env.filters["dt"] = fmt_dt
-    templates.env.filters["ago"] = ago
-    templates.env.filters["flag_label"] = lambda v: FLAG_LABELS.get(v, v)
-    templates.env.filters["reason_text"] = reason_text
+    # Filters and globals answer in the language of the page being rendered (`_LANG`).
+    templates.env.filters["dt"] = lambda v: fmt_dt(v)
+    templates.env.filters["ago"] = lambda v: ago(v)
+    templates.env.filters["flag_label"] = lambda v: flag_label(v)
+    templates.env.filters["reason_text"] = lambda v: reason_text(v)
     templates.env.filters["gate_flags"] = lambda v: [
         f for f in (v or "").split(",") if f in ("eligibility", "language")
     ]
-    templates.env.filters["mode_label"] = lambda v: MODE_LABELS.get(v, str(v).capitalize())
-    templates.env.filters["run_label"] = lambda v: next(
-        (s.label for s in RUN_SPECS if s.id == v), v
-    )
-    templates.env.filters["state_label"] = lambda v: (
-        STATUS_LABELS.get(v) or STAGE_LABELS.get(v) or v or "—"
-    )
+    templates.env.filters["mode_label"] = lambda v: mode_label(v)
+    templates.env.filters["run_label"] = lambda v: run_label(v)
+    templates.env.filters["state_label"] = lambda v: state_label(v)
     templates.env.filters["money"] = money
     templates.env.filters["bar_width"] = bar_width
     templates.env.filters["norm_company"] = normalize_company
+    # `t` also as a global: macros imported without context still translate
+    templates.env.globals["t"] = lambda key, **values: _tr()(key, **values)
     templates.env.globals.update(
         AGGREGATORS=list(sources_registry.aggregators()),
         LANGUAGE_NAMES={c: n[0] for c, n in LANGUAGE_NAMES.items()},
-        NOT_FOR_ME_REASONS=top_board.REASONS,
+        NOT_FOR_ME_REASONS=LocalizedLabels("py.nfm", top_board.REASONS),
         asset=asset_url,
         SEEKER=SEEKER,
-        run_verb=lambda i: RUN_VERBS.get(i, "Run"),
-        MODE_LABELS=MODE_LABELS,
-        source_label=lambda n: SOURCE_LABELS.get(n, n),
-        STATUS_LABELS=STATUS_LABELS, STAGE_LABELS=STAGE_LABELS,
+        run_verb=lambda i: run_verb(i),
+        MODE_LABELS=LocalizedLabels("py.mode", MODE_LABELS),
+        source_label=lambda n: source_label(n),
+        STATUS_LABELS=LocalizedLabels("py.status", STATUS_LABELS),
+        STAGE_LABELS=LocalizedLabels("py.stage", STAGE_LABELS),
         STAGES=applications.STAGES, KINDS=applications.INTERVIEW_KINDS,
         OUTCOMES=applications.INTERVIEW_OUTCOMES,
     )  # fmt: skip
@@ -411,9 +516,10 @@ def create_app(
         config = cfg()
         conn = db(config)
         data = applications.stats(conn)
-        suggestions = build_suggestions(conn, data, config)
+        tr = request_tr(request)
+        suggestions = build_suggestions(conn, data, config, tr)
         nxt = next((x["run"] for x in suggestions if "run" in x), None)
-        strip = pipeline_steps(data, kpis(conn, data), nxt["id"] if nxt else "search")
+        strip = pipeline_steps(data, kpis(conn, data), nxt["id"] if nxt else "search", tr)
         return templates.TemplateResponse(
             request, name, {"active": ctx.pop("active", ""), "strip": strip, **ctx}
         )
@@ -428,22 +534,18 @@ def create_app(
         path = request.url.path
         if path.startswith(("/api/", "/static/", "/files/")) or request.method != "GET":
             return JSONResponse({"error": str(exc.detail)}, status_code=exc.status_code)
-        titles = {404: "Page not found", 405: "Not allowed"}
-        message = (
-            "That page does not exist. Check the address, or go back to where you were."
-            if exc.status_code == 404
-            else str(exc.detail)
-        )
+        tr = request_tr(request)
+        known = exc.status_code in (404, 405)
+        message = tr(f"py.err_page.{exc.status_code}.message") if known else str(exc.detail)
+        title = tr(f"py.err_page.{exc.status_code}.title" if known else "py.err_page.default.title")
         return templates.TemplateResponse(
-            request,
-            "error.html",
-            {"message": message, "title": titles.get(exc.status_code, "Something went wrong")},
-            exc.status_code,
+            request, "error.html", {"message": message, "title": title}, exc.status_code
         )
 
     @app.exception_handler(applications.TrackingError)
     async def tracking_error(request: Request, exc: applications.TrackingError) -> Any:
-        return JSONResponse({"error": str(exc)}, status_code=400)
+        message = localize_error(str(exc), request_tr(request))
+        return JSONResponse({"error": message}, status_code=400)
 
     # -- pages -----------------------------------------------------------------------------
 
@@ -455,11 +557,11 @@ def create_app(
         setup = guide.setup_status(config)
         first = not guide.get_state(conn, "guide_greeted", False)
         guide.set_state(conn, "guide_greeted", True)
-        texts = guide.STRINGS["en"]
-        line, ask = guide.opening(texts, first, question, setup)
+        lang = i18n.pick(request.cookies.get("jh_lang"))
+        line, ask = guide.opening(i18n.translator(lang), first, question, setup)
         return render(
             request, "stage.html", active="home", setup=setup, line=line, ask=ask,
-            texts=texts, guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
+ guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
             question=question, can_resume=bool(guide.skipped(conn)),
             sprite_v=sprite_version(),
         )  # fmt: skip
@@ -472,20 +574,21 @@ def create_app(
             return JSONResponse({"error": "unknown request"}, status_code=400)
         question = str(body.get("question", ""))
         conn = db(cfg())
+        tr = i18n.translator(i18n.pick(request.cookies.get("jh_lang")))
         if action == "answer":
-            result = guide.answer(conn, config_path, question, str(body.get("text", "")))
+            result = guide.answer(conn, config_path, question, str(body.get("text", "")), tr)
         elif action == "chip":
-            result = guide.remove_chip(conn, config_path, question, str(body.get("remove", "")))
+            result = guide.remove_chip(conn, config_path, question, str(body.get("remove", "")), tr)
         elif action == "cv":
-            result = guide.answer_cv(config_path, str(body.get("content", "")))
+            result = guide.answer_cv(config_path, str(body.get("content", "")), tr)
         elif action == "cvcompile":
-            result = await asyncio.to_thread(guide.compile_cv, config_path, doctor.compile_tex)
+            result = await asyncio.to_thread(guide.compile_cv, config_path, doctor.compile_tex, tr)
         elif action == "cvpropose":
-            result = guide.propose_cv(str(body.get("content", "")))
+            result = guide.propose_cv(str(body.get("content", "")), tr)
         elif action == "skip":
-            result = guide.skip(conn, config_path, question)
+            result = guide.skip(conn, config_path, question, tr)
         else:
-            result = guide.resume(conn, config_path)
+            result = guide.resume(conn, config_path, tr)
         return result
 
     @app.get("/dashboard")
@@ -493,13 +596,13 @@ def create_app(
         config = cfg()
         conn = db(config)
         data = applications.stats(conn)
-        suggestions = build_suggestions(conn, data, config)
+        suggestions = build_suggestions(conn, data, config, request_tr(request))
         nxt = next((x["run"] for x in suggestions if "run" in x), None)
         return render(
             request, "dashboard.html", active="dashboard", stats=data,
             notes=[x for x in suggestions if x.get("note")], nxt=nxt,
             upcoming=applications.upcoming_interviews(conn),
-            rule_labels=RULE_LABELS,
+            rule_labels=LocalizedLabels("py.rule", RULE_LABELS),
             max_calls=config.budget.max_llm_calls_per_run, backend=config.llm.backend,
             running=manager.active(), favorites_open=favorites.count_without_application(conn),
             plan=top_board.plan(conn, config),
@@ -576,18 +679,19 @@ def create_app(
         ).fetchall()
         counts = {r["status"]: r["n"] for r in conn.execute(
             "SELECT status, COUNT(*) AS n FROM jobs GROUP BY status")}  # fmt: skip
+        tr = request_tr(request)
         tabs = [
-            {"key": key, "label": label,
+            {"key": key, "label": tr(f"py.tab.{key}"),
              "n": sum(counts.values()) if sts is None else sum(counts.get(x, 0) for x in sts)}
             for key, label, sts in JOB_TABS
         ]  # fmt: skip
         fav_total = conn.execute("SELECT COUNT(*) FROM favorites").fetchone()[0]
-        tabs.append({"key": "favorites", "label": "Favorites", "n": fav_total})
+        tabs.append({"key": "favorites", "label": tr("py.tab.favorites"), "n": fav_total})
         per_source = {r[0]: r[1] for r in conn.execute(
             "SELECT source, COUNT(*) FROM jobs GROUP BY source")}  # fmt: skip
         enabled = [*config.sources.aggregators, *sources_registry.company_boards()]
         sources = [
-            {"name": n, "label": source_label(n), "count": per_source.get(n, 0)}
+            {"name": n, "label": source_label(n, tr), "count": per_source.get(n, 0)}
             for n in dict.fromkeys([*enabled, *sorted(per_source)])
         ]
         plan = None
@@ -602,7 +706,7 @@ def create_app(
             rows = [r for r in rows if r["id"] not in board_ids]
         return render(
             request, "jobs.html", active="jobs", rows=rows, total=total, page=page,
-            plan=plan, board_suggestions=top_board.suggestions(conn) if plan else [],
+            plan=plan, board_suggestions=top_board.suggestions(conn, tr) if plan else [],
             pages=max(1, -(-total // PAGE_SIZE)), counts=counts, sources=sources, tabs=tabs,
             qs=urlencode({k: v for k, v in {"status": status, "source": source, "q": q,
                           "mode": mode, "sort": sort, "min_score": score_floor,
@@ -610,9 +714,9 @@ def create_app(
                           if v not in ("", None)}),
             f={"status": status, "source": source, "q": q, "min_score": score_floor,
                "mode": mode, "sort": sort, "fresh": days},
-            fresh_options=fresh_options(config.search.max_age_days),
-            score_options=score_options(score_floor, config.scoring.score_threshold),
-            active_filters=active_filters(q, source, mode, days, score_floor),
+            fresh_options=fresh_options(config.search.max_age_days, tr),
+            score_options=score_options(score_floor, config.scoring.score_threshold, tr),
+            active_filters=active_filters(q, source, mode, days, score_floor, tr),
             blocked=blocked_set(config),
         )  # fmt: skip
 
@@ -625,7 +729,10 @@ def create_app(
             return templates.TemplateResponse(
                 request,
                 "error.html",
-                {"message": f"No posting with id {job_id}.", "title": "Posting not found"},
+                {
+                    "message": request_tr(request)("py.err_page.no_posting.message", id=job_id),
+                    "title": request_tr(request)("py.err_page.no_posting.title"),
+                },
                 404,
             )
         score = conn.execute(
@@ -645,7 +752,7 @@ def create_app(
             request, "job.html", active="jobs", job=row, verdict=verdict,
             threshold=config.scoring.score_threshold,
             score=score, info=json.loads(score["reasons"]) if score else None,
-            package=package_view(config, package), application=application,
+            package=package_view(config, package, request_tr(request)), application=application,
             interviews=applications.list_interviews(conn, job_id), events=events,
             favorite=conn.execute(
                 "SELECT * FROM favorites WHERE job_id = ?", (job_id,)
@@ -680,14 +787,16 @@ def create_app(
             "AS score FROM packages p JOIN jobs j ON j.id = p.job_id AND p.created_at = "
             "(SELECT MAX(created_at) FROM packages WHERE job_id = j.id) ORDER BY p.created_at DESC"
         ).fetchall()
-        items = [{"row": r, "pkg": package_view(config, r)} for r in rows]
+        tr = request_tr(request)
+        items = [{"row": r, "pkg": package_view(config, r, tr)} for r in rows]
         return render(request, "packages.html", active="packages", items=items)
 
     @app.get("/run")
     def run_page(request: Request) -> Any:
         config = cfg()
         return render(
-            request, "run.html", active="run", specs=RUN_SPECS, history=manager.history(),
+            request, "run.html", active="run", specs=localized_specs(request_tr(request)),
+            history=manager.history(),
             max_calls=config.budget.max_llm_calls_per_run, backend=config.llm.backend,
         )  # fmt: skip
 
@@ -699,7 +808,7 @@ def create_app(
             try:
                 cv = latex.parse(config.paths.cv_master.read_text())
             except latex.CvError as exc:
-                cv = str(exc)
+                cv = localize_error(str(exc), request_tr(request))
         return render(
             request, "settings.html", active="settings", config=config.model_dump(mode="json"),
             config_path=str(config_path), cv=cv, source_keys=source_keys(config),
@@ -725,7 +834,7 @@ def create_app(
     health_cache: dict[str, Any] = {"at": 0.0, "data": []}
 
     @app.get("/api/health")
-    def health() -> Any:
+    def health(request: Request) -> Any:
         """Doctor checks, cached for a minute (they spawn `claude` and compile LaTeX)."""
         if time.monotonic() - health_cache["at"] > 60 or not health_cache["data"]:
             checks = run_checks(config_path)
@@ -734,7 +843,15 @@ def create_app(
                 for c in checks
             ]
             health_cache["at"] = time.monotonic()
-        return health_cache["data"]
+        tr = request_tr(request)
+        return [
+            {
+                **c,
+                "name": localize_check_name(c["name"], tr),
+                "detail": localize_check_detail(c["detail"], tr),
+            }
+            for c in health_cache["data"]
+        ]
 
     async def read_json(request: Request) -> Any:
         try:
@@ -755,7 +872,9 @@ def create_app(
         try:
             config_edit.save_updates(config_path, updates)
         except config_edit.ConfigUpdateError as exc:
-            return JSONResponse({"error": str(exc), "errors": exc.errors}, status_code=422)
+            tr = request_tr(request)
+            errors = [{**e, "message": localize_error(e["message"], tr)} for e in exc.errors]
+            return JSONResponse({"error": str(exc), "errors": errors}, status_code=422)
         return {"ok": True}
 
     def editable_file(name: str) -> Path | None:
@@ -767,14 +886,15 @@ def create_app(
         }.get(name)
 
     @app.get("/api/files/{name}")
-    def api_get_file(name: str) -> Any:
+    def api_get_file(request: Request, name: str) -> Any:
         path = editable_file(name)
         if path is None:
             return JSONResponse({"error": "unknown file"}, status_code=404)
         try:
             content = path.read_text(encoding="utf-8") if path.exists() else ""
         except UnicodeDecodeError:
-            return JSONResponse({"error": "the file is not valid UTF-8 text"}, status_code=422)
+            message = localize_error("the file is not valid UTF-8 text", request_tr(request))
+            return JSONResponse({"error": message}, status_code=422)
         return {"path": str(path), "exists": path.exists(), "content": content}
 
     @app.post("/api/files/{name}")
@@ -793,7 +913,8 @@ def create_app(
             elif name == "letter":
                 config_edit.validate_letter_template(content)
         except (ValueError, latex.CvError) as exc:
-            return JSONResponse({"error": str(exc)}, status_code=422)
+            message = localize_error(str(exc), request_tr(request))
+            return JSONResponse({"error": message}, status_code=422)
         config_edit.write_atomic(path, content if content.endswith("\n") else content + "\n")
         return {"ok": True}
 
@@ -828,11 +949,13 @@ def create_app(
         body = await read_json(request)
         url = body.get("url") if isinstance(body, dict) else None
         if not isinstance(url, str) or not url.strip() or len(url) > postings.MAX_URL:
-            return JSONResponse({"error": "a link is required"}, status_code=400)
+            message = localize_error("a link is required", request_tr(request))
+            return JSONResponse({"error": message}, status_code=400)
         try:
             page = fetch_url.fetch_page(url)
         except fetch_url.FetchPageError as exc:
-            return JSONResponse({"error": str(exc)}, status_code=422)
+            message = localize_error(str(exc), request_tr(request))
+            return JSONResponse({"error": message}, status_code=422)
         fields = fetch_url.extract_posting(page.html, page.url)
         company = fields.get("company") or ""
         fields["blocked"] = bool(company) and normalize_company(company) in blocked_set(cfg())
@@ -847,7 +970,8 @@ def create_app(
         try:
             job_id, created = postings.add_manual(db(config), body)
         except postings.PostingError as exc:
-            return JSONResponse({"error": str(exc)}, status_code=422)
+            message = localize_error(str(exc), request_tr(request))
+            return JSONResponse({"error": message}, status_code=422)
         blocked = normalize_company(str(body.get("company", ""))) in blocked_set(config)
         return {"ok": True, "id": job_id, "created": created, "blocked": blocked,
                 "url": f"/jobs/{job_id}"}  # fmt: skip
@@ -920,8 +1044,8 @@ def create_app(
                 limit=int(body["limit"]) if body.get("limit") else None,
                 force=bool(body.get("force")),
             )  # fmt: skip
-        except Busy as exc:
-            return JSONResponse({"error": str(exc)}, status_code=409)
+        except Busy:
+            return JSONResponse({"error": request_tr(request)("py.run.busy")}, status_code=409)
         except (RunError, ValueError, TypeError) as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
         return run.to_dict()
@@ -933,7 +1057,9 @@ def create_app(
             return JSONResponse({"error": "unknown run"}, status_code=404)
         return run.to_dict(since)
 
-    def package_view(config: Config, pkg: sqlite3.Row | None) -> dict[str, Any] | None:
+    def package_view(
+        config: Config, pkg: sqlite3.Row | None, tr: Translator | None = None
+    ) -> dict[str, Any] | None:
         """Files of a package as links under /files, plus the verification result."""
         if pkg is None:
             return None
@@ -947,7 +1073,7 @@ def create_app(
             try:
                 meta = json.loads(meta_path.read_text())
             except ValueError:
-                meta = {"problems": ["meta.json is unreadable"]}
+                meta = {"problems": [_tr(tr)("py.err.meta_unreadable")]}
         files = [
             {"name": f.name, "url": f"/files/{f.relative_to(root).as_posix()}"}
             for f in sorted(folder.iterdir())
@@ -963,7 +1089,7 @@ def create_app(
     return app
 
 
-def ago(value: str | None) -> str:
+def ago(value: str | None, tr: Translator | None = None) -> str:
     """ISO timestamp → 'today', 'yesterday' or '5 days ago' (UTC calendar days)."""
     if not value:
         return "—"
@@ -974,24 +1100,32 @@ def ago(value: str | None) -> str:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     days = (datetime.now(UTC).date() - parsed.astimezone(UTC).date()).days
+    tr = _tr(tr)
     if days <= 0:
-        return "today"
-    return "yesterday" if days == 1 else f"{days} days ago"
+        return tr("py.ago.today")
+    return tr("py.ago.yesterday") if days == 1 else tr("py.ago.days", count=days)
 
 
-def fmt_dt(value: str | float | None) -> str:
+def fmt_dt(value: str | float | None, tr: Translator | None = None) -> str:
     """ISO timestamp (or epoch seconds) → 'Oct 11, 2026 14:05' (UTC)."""
     if not value:
         return "—"
     if isinstance(value, int | float):
-        return datetime.fromtimestamp(value, UTC).strftime("%b %d, %Y %H:%M")
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return value
-    if parsed.tzinfo:
-        parsed = parsed.astimezone(UTC)
-    return parsed.strftime("%b %d, %Y %H:%M")
+        parsed = datetime.fromtimestamp(value, UTC)
+    else:
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError:
+            return value
+        if parsed.tzinfo:
+            parsed = parsed.astimezone(UTC)
+    return _tr(tr)(
+        "py.dt",
+        month=_tr(tr)(f"py.month.{parsed.month}"),
+        day=f"{parsed.day:02d}",
+        year=parsed.year,
+        time=parsed.strftime("%H:%M"),
+    )
 
 
 def money(amount: int | None, currency: str | None = "USD") -> str:

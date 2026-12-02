@@ -152,6 +152,10 @@ b, strong { font-weight: var(--weight-bold); }
 .local-note { font-family: var(--font-mono); font-size: var(--text-xs); opacity: .6; white-space: nowrap; }
 .topbar .theme-toggle { color: var(--on-slate); font-size: var(--text-md); }
 .topbar .theme-toggle:hover { background: var(--muted-surface); color: var(--ink); }
+.lang-switch { display: inline-flex; border: 1px solid currentColor; border-radius: var(--r-full); overflow: hidden; flex: none; }
+.lang-switch button { background: transparent; border: 0; color: inherit; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--weight-semibold); padding: .2rem .6rem; cursor: pointer; opacity: .75; }
+.lang-switch button:hover { opacity: 1; }
+.lang-switch button[aria-pressed="true"] { background: var(--on-slate); color: var(--slate); opacity: 1; }
 .strip { background: var(--panel); border-bottom: 1px solid var(--border); }
 .strip ol { list-style: none; margin: 0 auto; padding: 0 var(--space-5); max-width: var(--page); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stage a {
@@ -1062,7 +1066,8 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 .guide-page .topbar { position: absolute; inset: 0 0 auto 0; background: transparent; }
 .guide-page .topbar .brand, .guide-page .topbar nav, .guide-page .topbar .local-note { display: none; }
 .guide-page .topbar-in { justify-content: flex-end; }
-.guide-page .topbar .theme-toggle { color: var(--muted); }
+.guide-page .topbar .theme-toggle, .guide-page .topbar .lang-switch { color: var(--muted); }
+.guide-page .topbar .lang-switch button[aria-pressed="true"] { background: var(--muted); color: var(--panel); }
 .guide { min-height: 100dvh; padding: 3rem 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 2.6rem; }
 .guide-row { display: flex; align-items: center; gap: 2rem; max-width: 58rem; }
 .guide[data-mode="ask"] { align-content: start; padding-top: max(3rem, 14dvh); }

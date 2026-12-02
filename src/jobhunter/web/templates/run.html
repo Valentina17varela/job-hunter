@@ -1,42 +1,42 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
-{% block title %}Actions{% endblock %}
+{% block title %}{{ t('nav.run') }}{% endblock %}
 {% macro runcard(s) %}
   <section class="runcard" data-spec="{{ s.id }}">
-    <h3 class="plain">{{ s.label }} {% if s.llm %}<span class="badge warn">uses AI</span>{% endif %}</h3>
-    <p class="muted">{{ s.description }}</p>
+    <h3 class="plain">{{ t('run.spec.' ~ s.id ~ '.label') }} {% if s.llm %}<span class="badge warn">{{ t('run.uses_ai') }}</span>{% endif %}</h3>
+    <p class="muted">{{ t('run.spec.' ~ s.id ~ '.desc') }}</p>
     {% if s.supports_dry_run or s.supports_jobs or s.supports_job_ids %}
     <div class="opts">
-      {% if s.supports_dry_run %}<label class="opt-check"><input type="checkbox" data-opt="dry_run"> Preview only (dry run)</label>{% endif %}
+      {% if s.supports_dry_run %}<label class="opt-check"><input type="checkbox" data-opt="dry_run"> {{ t('run.dry') }}</label>{% endif %}
       {% if s.supports_jobs or s.supports_job_ids %}
       <details class="opt-adv">
-        <summary>Only some postings</summary>
-        <label class="opt-field"><span>Posting ids</span><input type="text" data-opt="jobs" placeholder="e.g. 1163, 9478"></label>
-        {% if s.supports_jobs %}<label class="opt-field"><span>Limit</span><input type="number" data-opt="limit" min="1" placeholder="no limit"></label>
-        <label class="opt-check"><input type="checkbox" data-opt="force"> Rebuild ones already done</label>{% endif %}
+        <summary>{{ t('run.some') }}</summary>
+        <label class="opt-field"><span>{{ t('run.ids') }}</span><input type="text" data-opt="jobs" placeholder="{{ t('run.ids_ph') }}"></label>
+        {% if s.supports_jobs %}<label class="opt-field"><span>{{ t('run.limit') }}</span><input type="number" data-opt="limit" min="1" placeholder="{{ t('set.no_limit') }}"></label>
+        <label class="opt-check"><input type="checkbox" data-opt="force"> {{ t('run.force') }}</label>{% endif %}
       </details>
       {% endif %}
     </div>
     {% endif %}
-    <button class="btn" data-runcard="{{ s.id }}" data-label="{{ s.label }}">{{ m.icon('play') }} {{ run_verb(s.id) }}</button>
-    {% if s.llm %}<p class="muted small">{{ 'Your Claude subscription' if backend == 'claude_cli' else 'Your Anthropic API key' }} · up to {{ max_calls }} AI calls per run</p>{% endif %}
+    <button class="btn" data-runcard="{{ s.id }}" data-label="{{ t('run.spec.' ~ s.id ~ '.label') }}">{{ m.icon('play') }} {{ run_verb(s.id) }}</button>
+    {% if s.llm %}<p class="muted small">{{ t('run.llm_note', source=t('run.source.claude_cli') if backend == 'claude_cli' else t('run.source.anthropic_api'), max=max_calls) }}</p>{% endif %}
   </section>
 {% endmacro %}
 {% block content %}
-<header class="page-head"><div><h1>Actions</h1>
-  <p class="muted">Everything the tool can do, one button each. Nothing runs by itself: you decide when. Output appears in the panel at the bottom right, and only one action runs at a time.</p></div></header>
+<header class="page-head"><div><h1>{{ t('nav.run') }}</h1>
+  <p class="muted">{{ t('run.lede') }}</p></div></header>
 
-{% for title, ids in [('Search', ['search', 'refilter']), ('Score', ['score']), ('Package', ['tailor']), ('Everything in order', ['all'])] %}
-<h2 class="group">{% if loop.index < 4 %}<span class="stage-n" aria-hidden="true">{{ loop.index }}</span>{% endif %}{{ title }}</h2>
+{% for group, ids in [('search', ['search', 'refilter']), ('score', ['score']), ('package', ['tailor']), ('all', ['all'])] %}
+<h2 class="group">{% if loop.index < 4 %}<span class="stage-n" aria-hidden="true">{{ loop.index }}</span>{% endif %}{{ t('run.group.' ~ group) }}</h2>
 <div class="run-list">
   {% for s in specs if s.id in ids %}{{ runcard(s) }}{% endfor %}
 </div>
 {% endfor %}
 
 <details class="more-tools">
-  <summary>More tools</summary>
-  {% for title, ids in [('Single steps', ['fetch', 'filter']), ('Maintenance', ['companies-discover', 'companies-check', 'cv-check', 'doctor', 'stats'])] %}
-  <h2 class="group">{{ title }}</h2>
+  <summary>{{ t('run.more') }}</summary>
+  {% for group, ids in [('single', ['fetch', 'filter']), ('maintenance', ['companies-discover', 'companies-check', 'cv-check', 'doctor', 'stats'])] %}
+  <h2 class="group">{{ t('run.group.' ~ group) }}</h2>
   <div class="run-list">
     {% for s in specs if s.id in ids %}{{ runcard(s) }}{% endfor %}
   </div>
@@ -44,12 +44,12 @@
 </details>
 
 <section class="card">
-  <div class="card-head"><h2>Recent actions</h2></div>
-  <table class="compact"><thead><tr><th scope="col">Action</th><th scope="col">Result</th><th scope="col">Started</th></tr></thead><tbody>
+  <div class="card-head"><h2>{{ t('run.recent') }}</h2></div>
+  <table class="compact"><thead><tr><th scope="col">{{ t('run.col_action') }}</th><th scope="col">{{ t('run.col_result') }}</th><th scope="col">{{ t('run.col_started') }}</th></tr></thead><tbody>
   {% for r in history %}
-    <tr><td>{{ r.spec_id|run_label }}</td><td><span class="badge {{ 'good' if r.status == 'ok' else ('bad' if r.status == 'failed' else '') }}">{{ {'ok': 'Done', 'failed': 'Failed', 'running': 'Running'}.get(r.status, r.status) }}</span></td>
+    <tr><td>{{ r.spec_id|run_label }}</td><td><span class="badge {{ 'good' if r.status == 'ok' else ('bad' if r.status == 'failed' else '') }}">{{ t('run.status.' ~ r.status) if r.status in ('ok', 'failed', 'running') else r.status }}</span></td>
         <td class="muted">{{ r.started_at|dt }}</td></tr>
-  {% else %}<tr><td colspan="3" class="muted">Nothing run since the UI started.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="3" class="muted">{{ t('run.none') }}</td></tr>{% endfor %}
   </tbody></table>
 </section>
 {% endblock %}

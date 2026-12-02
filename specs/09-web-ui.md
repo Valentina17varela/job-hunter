@@ -13,7 +13,7 @@ Goal: one place, on `http://127.0.0.1:<port>`, to **see** the whole flow (funnel
 
 ## 2. Pages
 
-A navy top bar (mascot, the six pages, theme toggle) and, on every page but Home, a four-stage pipeline strip (Search, Score, Package, Apply) with a live count per stage and the next step marked.
+A navy top bar (mascot, the pages, language switch, theme toggle) and, on every page but Home, a four-stage pipeline strip (Search, Score, Package, Apply) with a live count per stage and the next step marked.
 
 | Page | What it shows / does |
 |---|---|

@@ -59,7 +59,7 @@
   async function post(url, body) {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const err = new Error(data.error || 'Request failed (' + res.status + ')'); err.data = data; throw err; }
+    if (!res.ok) { const err = new Error(data.error || window.t('js.app.request_failed', { status: res.status })); err.data = data; throw err; }
     return data;
   }
 
@@ -81,7 +81,7 @@
     const undo = document.createElement('button');
     undo.type = 'button';
     undo.className = 'toast-undo';
-    undo.textContent = 'Undo';
+    undo.textContent = window.t('js.app.undo');
     undo.addEventListener('click', () => act(() => post('/api/jobs/' + u.job + '/stage', { stage: u.prev })));
     el.append(undo);
     el.hidden = false;
@@ -108,20 +108,20 @@
       sessionStorage.removeItem(KEY);
       $$('[data-run],[data-runcard]').forEach((b) => (b.disabled = false));
       const ok = s.status === 'ok';
-      setDock(ok ? 'ok' : 'bad', ok ? 'done' : 'failed');
-      $('#dock-result').textContent = ok ? 'Finished.' : 'Exited with code ' + s.exit_code + '. Read the log above.';
+      setDock(ok ? 'ok' : 'bad', ok ? window.t('js.app.dock.done') : window.t('js.app.dock.failed'));
+      $('#dock-result').textContent = ok ? window.t('js.app.dock.finished') : window.t('js.app.dock.exited', { code: s.exit_code });
       $('#dock-foot').hidden = false;
-      if (ok && run.reload) { $('#dock-result').textContent = 'Finished. Updating this page…'; setTimeout(() => reloadHere(), 1200); }
-    }).catch(() => setDock('bad', 'lost connection'));
+      if (ok && run.reload) { $('#dock-result').textContent = window.t('js.app.dock.updating'); setTimeout(() => reloadHere(), 1200); }
+    }).catch(() => setDock('bad', window.t('js.app.dock.lost')));
   }
 
   function openDock(run, resumed) {
     dock.hidden = false;
     dock.classList.remove('min');
-    $('#dock-title').textContent = run.label || 'Working…';
+    $('#dock-title').textContent = run.label || window.t('js.app.dock.working');
     $('#dock-foot').hidden = true;
     if (!resumed) $('#dock-log').textContent = '';
-    setDock('run', 'running');
+    setDock('run', window.t('js.app.dock.running'));
     $$('[data-run],[data-runcard]').forEach((b) => (b.disabled = true));
     clearTimeout(timer);
     poll(run, 0);
@@ -162,7 +162,7 @@
       if (opt('limit') && opt('limit').value) body.limit = parseInt(opt('limit').value, 10);
       if (opt('jobs') && opt('jobs').value.trim()) {
         body.jobs = opt('jobs').value.split(/[\s,]+/).filter(Boolean).map((v) => parseInt(v, 10));
-        if (body.jobs.some(Number.isNaN)) return toast('Posting ids must be numbers');
+        if (body.jobs.some(Number.isNaN)) return toast(window.t('js.app.posting_ids'));
       }
       startRun(body, card.dataset.label, false);
       return;
@@ -174,10 +174,10 @@
       return;
     }
     const copy = ev.target.closest('[data-copy]');
-    if (copy) { navigator.clipboard.writeText($(copy.dataset.copy).textContent).then(() => toast('Copied')); return; }
+    if (copy) { navigator.clipboard.writeText($(copy.dataset.copy).textContent).then(() => toast(window.t('js.app.copied'))); return; }
     const notes = ev.target.closest('[data-notes-job]');
     if (notes) {
-      act(() => post('/api/jobs/' + notes.dataset.notesJob + '/notes', { notes: $('#notes').value }), false).then((ok) => ok && toast('Notes saved'));
+      act(() => post('/api/jobs/' + notes.dataset.notesJob + '/notes', { notes: $('#notes').value }), false).then((ok) => ok && toast(window.t('js.app.notes_saved')));
       return;
     }
     const save = ev.target.closest('[data-save-interview]');
@@ -185,7 +185,7 @@
       const box = save.closest('[data-interview]');
       const body = {};
       $$('[data-field]', box).forEach((f) => (body[f.dataset.field] = f.value));
-      act(() => post('/api/interviews/' + box.dataset.interview, body), false).then((ok) => ok && toast('Interview saved'));
+      act(() => post('/api/interviews/' + box.dataset.interview, body), false).then((ok) => ok && toast(window.t('js.app.interview_saved')));
     }
   });
 
@@ -194,11 +194,11 @@
     if (!sel) return;
     const prev = sel.dataset.prev;
     const label = sel.selectedOptions[0].textContent;
-    const said = { applied: 'Marked as applied. Good luck.', offer: 'Moved to Offer. Congratulations.' };
+    const said = { applied: window.t('js.app.stage.applied'), offer: window.t('js.app.stage.offer') };
     act(async () => {
       await post('/api/jobs/' + sel.dataset.stageJob + '/stage', { stage: sel.value });
       try {
-        if (prev) sessionStorage.setItem(UNDO_KEY, JSON.stringify({ job: sel.dataset.stageJob, prev, text: said[sel.value] || 'Moved to ' + label + '.' }));
+        if (prev) sessionStorage.setItem(UNDO_KEY, JSON.stringify({ job: sel.dataset.stageJob, prev, text: said[sel.value] || window.t('js.app.stage.moved', { stage: label }) }));
       } catch (e) { /* no undo without storage */ }
     });
   });
@@ -216,10 +216,10 @@
     try { values = JSON.parse(box.dataset.value || '[]'); } catch (e) { values = []; }
     const input = document.createElement('input');
     input.type = 'text';
-    input.placeholder = 'Type and press Enter';
+    input.placeholder = window.t('js.app.tags.placeholder');
     if (box.dataset.inputId) input.id = box.dataset.inputId;
     if (box.dataset.desc) input.setAttribute('aria-describedby', box.dataset.desc);
-    input.setAttribute('aria-label', box.dataset.label || 'Add an item');
+    input.setAttribute('aria-label', box.dataset.label || window.t('js.app.tags.add_item'));
     function render() {
       $$('.tag', box).forEach((t) => t.remove());
       values.forEach((v, i) => {
@@ -228,7 +228,7 @@
         tag.append(document.createTextNode(v));
         const x = document.createElement('button');
         x.type = 'button';
-        x.setAttribute('aria-label', 'Remove ' + v);
+        x.setAttribute('aria-label', window.t('js.app.remove', { name: v }));
         x.append(svgIcon('x'));
         x.addEventListener('click', () => { values.splice(i, 1); render(); });
         tag.append(x);
@@ -257,7 +257,7 @@
   function initLangs(box) {
     const names = JSON.parse(box.dataset.names);
     const values = JSON.parse(box.dataset.value || '{}');
-    const levelLabel = (l) => (l === 'native' ? 'Native' : l.toUpperCase());
+    const levelLabel = (l) => (l === 'native' ? window.t('js.app.level.native') : l.toUpperCase());
     const render = () => {
       box.textContent = '';
       Object.keys(values).forEach((code) => {
@@ -267,7 +267,7 @@
         name.className = 'lang-name';
         name.textContent = names[code] || code;
         const level = document.createElement('select');
-        level.setAttribute('aria-label', 'Your level of ' + (names[code] || code));
+        level.setAttribute('aria-label', window.t('js.app.lang.level_of', { name: names[code] || code }));
         LEVELS.forEach((l) => {
           const o = new Option(levelLabel(l), l);
           o.selected = values[code] === l;
@@ -277,7 +277,7 @@
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'icon-btn';
-        remove.setAttribute('aria-label', 'Remove ' + (names[code] || code));
+        remove.setAttribute('aria-label', window.t('js.app.remove', { name: names[code] || code }));
         remove.append(svgIcon('x'));
         remove.addEventListener('click', () => { delete values[code]; render(); });
         row.append(name, level, remove);
@@ -286,8 +286,8 @@
       const free = Object.keys(names).filter((c) => !(c in values));
       if (free.length) {
         const add = document.createElement('select');
-        add.setAttribute('aria-label', 'Add a language');
-        add.append(new Option('Add a language…', ''));
+        add.setAttribute('aria-label', window.t('js.app.lang.add'));
+        add.append(new Option(window.t('js.app.lang.add_option'), ''));
         free.forEach((c) => add.append(new Option(names[c], c)));
         add.addEventListener('change', () => { if (add.value) { values[add.value] = 'b2'; render(); } });
         box.append(add);
@@ -352,9 +352,9 @@
         $$('[data-card]').forEach((card) => showErrors(card, []));
         baseline = JSON.stringify(collectConfig(true));
         refreshDirty();
-        state.textContent = 'Saved';
+        state.textContent = window.t('js.app.saved');
         state.className = 'save-state ok small';
-        if (saveCfg.dataset.then === 'refilter') startRun({ id: 'refilter' }, 'Re-filtering with your new criteria', true);
+        if (saveCfg.dataset.then === 'refilter') startRun({ id: 'refilter' }, window.t('js.app.refilter'), true);
       } catch (err) {
         let detail = err.message;
         if (err.data && err.data.errors) {
@@ -364,7 +364,7 @@
           if (bad) showPanel(bad.closest('[data-card]').id);
         }
         refreshDirty();
-        state.textContent = 'Not saved: ' + detail;
+        state.textContent = window.t('js.app.not_saved', { detail });
         state.className = 'save-state bad small';
       }
       return;
@@ -374,13 +374,13 @@
       const name = saveFile.dataset.saveFile;
       const area = $('[data-file="' + name + '"]');
       const state = $('.save-state', saveFile.closest('.form-actions'));
-      if (area.dataset.loaded !== '1') { state.textContent = 'The file has not loaded; nothing was saved.'; state.className = 'save-state bad small'; return; }
+      if (area.dataset.loaded !== '1') { state.textContent = window.t('js.app.file.not_loaded'); state.className = 'save-state bad small'; return; }
       try {
         await post('/api/files/' + name, { content: area.value });
-        state.textContent = 'Saved ✓ (previous version kept as .bak)';
+        state.textContent = window.t('js.app.file.saved');
         state.className = 'save-state ok small';
       } catch (err) {
-        state.textContent = 'Not saved: ' + err.message;
+        state.textContent = window.t('js.app.not_saved', { detail: err.message });
         state.className = 'save-state bad small';
       }
     }
@@ -391,8 +391,8 @@
       if (f.error) { area.placeholder = f.error; area.disabled = true; return; }
       area.value = f.content || '';
       area.dataset.loaded = '1';
-      if (!f.exists) area.placeholder = 'File not found: ' + f.path + ' (saving creates it)';
-    }).catch(() => { area.placeholder = 'Could not load the file'; area.disabled = true; });
+      if (!f.exists) area.placeholder = window.t('js.app.file.not_found', { path: f.path });
+    }).catch(() => { area.placeholder = window.t('js.app.file.load_failed'); area.disabled = true; });
   });
 
   const settingsTabs = $('#settings-tabs');
@@ -426,7 +426,7 @@
       saveBtn.disabled = !dirty;
       refilterBtn.disabled = !dirty;
       const state = $('.save-state', bar);
-      if (dirty) { state.textContent = 'Unsaved changes'; state.className = 'save-state muted small'; }
+      if (dirty) { state.textContent = window.t('js.app.unsaved'); state.className = 'save-state muted small'; }
       else if (state.className.includes('muted')) state.textContent = '';
     };
     refreshDirty();
@@ -523,7 +523,7 @@
     }
     const close = document.createElement('button');
     close.className = 'icon-btn';
-    close.setAttribute('aria-label', 'Dismiss');
+    close.setAttribute('aria-label', window.t('js.app.dismiss'));
     close.append(svgIcon('x'));
     close.addEventListener('click', () => { notice.hidden = true; });
     notice.appendChild(close);
@@ -540,15 +540,15 @@
       if (plan.fill_ids.length) {
         const n = plan.fill_ids.length;
         showNotice(
-          'Your top ' + plan.target + ' has ' + (plan.target - plan.need) + ' now.',
-          'Score ' + n + ' replacement' + (n === 1 ? '' : 's'),
-          () => startRun({ id: 'score', jobs: plan.fill_ids }, 'Scoring ' + n + ' replacements', true)
+          window.t('js.app.top.has', { target: plan.target, have: plan.target - plan.need }),
+          window.t('js.app.top.score', { count: n }),
+          () => startRun({ id: 'score', jobs: plan.fill_ids }, window.t('js.app.top.scoring', { count: n }), true)
         );
       } else {
         showNotice(
-          'Your top ' + plan.target + ' has ' + (plan.target - plan.need) + '. No unscored postings left.',
-          'Search for new jobs',
-          () => startRun({ id: 'search' }, 'Searching for new jobs', true)
+          window.t('js.app.top.none_left', { target: plan.target, have: plan.target - plan.need }),
+          window.t('js.app.top.search'),
+          () => startRun({ id: 'search' }, window.t('js.app.top.searching'), true)
         );
       }
     } catch (e) { /* the board card still shows the same offer */ }
@@ -601,8 +601,9 @@
       const useEl = themeBtn.querySelector('use');
       if (useEl) useEl.setAttribute('href', dark ? '#i-sun' : '#i-moon');
       themeBtn.setAttribute('aria-pressed', String(dark));
-      themeBtn.setAttribute('aria-label', dark ? 'Light theme' : 'Dark theme');
-      themeBtn.title = dark ? 'Light theme' : 'Dark theme';
+      const label = window.t(dark ? 'js.theme.light' : 'js.theme.dark');
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.title = label;
     }
   };
   let savedTheme = null;
@@ -629,9 +630,9 @@
     q('#add-fetch').addEventListener('click', async () => {
       const url = field('url').value.trim();
       const msg = q('#add-fetch-msg');
-      if (!url) { msg.className = 'error-text'; showText(msg, 'Paste a link first.'); return; }
+      if (!url) { msg.className = 'error-text'; showText(msg, window.t('js.app.add.paste_link')); return; }
       const btn = q('#add-fetch');
-      btn.disabled = true; btn.textContent = 'Fetching…'; showText(msg, '');
+      btn.disabled = true; btn.textContent = window.t('js.app.add.fetching'); showText(msg, '');
       try {
         const f = await post('/api/postings/fetch', { url });
         ['title', 'company', 'location', 'salary_min', 'salary_max', 'salary_currency', 'description'].forEach((n) => { if (f[n]) field(n).value = f[n]; });
@@ -639,9 +640,9 @@
         if (f.url) field('url').value = f.url;
         q('#add-blocked').hidden = !f.blocked;
         msg.className = 'hint';
-        showText(msg, f.title ? 'Filled from the page. Check every field before saving.' : 'The page had little to read: fill in the fields by hand.');
-      } catch (err) { msg.className = 'error-text'; showText(msg, err.message + ' You can paste the text instead.'); }
-      finally { btn.disabled = false; btn.textContent = 'Fetch details'; }
+        showText(msg, f.title ? window.t('js.app.add.filled') : window.t('js.app.add.little'));
+      } catch (err) { msg.className = 'error-text'; showText(msg, window.t('js.app.add.paste_text', { error: err.message })); }
+      finally { btn.disabled = false; btn.textContent = window.t('js.app.add.fetch'); }
     });
     q('#add-save').addEventListener('click', async () => {
       const err = q('#add-error');
@@ -698,7 +699,7 @@
       if (!bad.length) {
         const li = document.createElement('li');
         li.innerHTML = '<span class="dot"></span>';
-        li.append(document.createTextNode('Everything looks good: ' + checks.map((c) => c.name).join(', ') + '.'));
+        li.append(document.createTextNode(window.t('js.app.health.ok', { checks: checks.map((c) => c.name).join(', ') })));
         health.append(li);
         return;
       }
@@ -709,7 +710,7 @@
         li.append(dot, document.createTextNode(c.name + ': ' + c.detail));
         health.append(li);
       });
-    }).catch(() => (health.textContent = 'Could not run the checks.'));
+    }).catch(() => (health.textContent = window.t('js.app.health.failed')));
   }
   // ---------- favorites and company block list ----------
   document.addEventListener('click', async (ev) => {
@@ -730,17 +731,17 @@
     const noteBtn = ev.target.closest('[data-fav-note]');
     if (noteBtn) {
       const ok = await act(() => post('/api/jobs/' + noteBtn.dataset.favNote + '/favorite', { on: true, note: $('#fav-note').value }), false);
-      if (ok) toast('Note saved');
+      if (ok) toast(window.t('js.app.fav.note_saved'));
       return;
     }
     const block = ev.target.closest('[data-block-company]');
     if (block) {
       const company = block.dataset.blockCompany;
-      if (!confirm('Block ' + company + '? Its postings will be filtered out from now on. You can undo this in Settings.')) return;
+      if (!confirm(window.t('js.app.block.confirm', { company }))) return;
       const list = JSON.parse(block.dataset.blocked || '[]').concat([company]);
       const ok = await act(() => post('/api/config', { updates: { search: { companies_exclude: list } } }), false);
       if (!ok) return;
-      if (confirm(company + ' is blocked. Re-filter now so its current postings leave your matches?')) startRun({ id: 'refilter' }, 'Re-filtering with your new criteria', true);
+      if (confirm(window.t('js.app.block.refilter', { company }))) startRun({ id: 'refilter' }, window.t('js.app.refilter'), true);
       else reloadHere();
     }
   });

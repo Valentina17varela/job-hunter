@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Home{% endblock %} · Job Hunter</title>
+  <title>{% block title %}{{ t('nav.home') }}{% endblock %} · Job Hunter</title>
   <link rel="icon" href="/static/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/img/icon-32.png">
   <link rel="apple-touch-icon" href="/static/img/icon-180.png">
@@ -14,7 +14,7 @@
   <script src="{{ asset('theme.js') }}"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{{ t("nav.skip") }}</a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -50,16 +50,19 @@
         <span class="logo"><img src="/static/img/logo.png" alt="" width="44" height="44"></span>
         <b>Job<i>Hunter</i></b>
       </a>
-      <nav aria-label="Main">
-        {% for key, label, href, icon in [
-          ('home', 'Home', '/', 'home'), ('dashboard', 'Dashboard', '/dashboard', 'grid'), ('jobs', 'Matches', '/jobs', 'target'),
-          ('pipeline', 'Applications', '/pipeline', 'board'), ('packages', 'Documents', '/packages', 'doc'),
-          ('run', 'Actions', '/run', 'play'), ('settings', 'Settings', '/settings', 'gear')] %}
-        <a href="{{ href }}" class="{{ 'on' if active == key else '' }}"{% if active == key %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
+      <nav aria-label="{{ t('nav.main') }}">
+        {% for key, href, icon in [
+          ('home', '/', 'home'), ('dashboard', '/dashboard', 'grid'), ('jobs', '/jobs', 'target'),
+          ('pipeline', '/pipeline', 'board'), ('packages', '/packages', 'doc'),
+          ('run', '/run', 'play'), ('settings', '/settings', 'gear')] %}
+        <a href="{{ href }}" class="{{ 'on' if active == key else '' }}"{% if active == key %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-{{ icon }}"/></svg>{{ t("nav." ~ key) }}</a>
         {% endfor %}
       </nav>
-      <span class="local-note" title="Your CV and applications never leave this computer. Nothing runs or is sent unless you press the button.">100% local</span>
-      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Dark theme"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg></button>
+      <span class="local-note" title="{{ t('nav.local_tip') }}">{{ t("nav.local") }}</span>
+      <div class="lang-switch" role="group" aria-label="{{ t('top.lang') }}">
+        {% for code in ('en', 'es') %}<button type="button" data-lang="{{ code }}" aria-pressed="{{ 'true' if lang == code else 'false' }}" aria-label="{{ t('top.lang_' ~ code) }}" lang="{{ code }}">{{ code|upper }}</button>{% endfor %}
+      </div>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="{{ t('top.theme_dark') }}" aria-pressed="false" title="{{ t('top.theme_dark') }}"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg></button>
     </div>
   </header>
 
@@ -77,19 +80,21 @@
     <header>
       <img class="dock-mascot" src="/static/img/logo.png" alt="" width="28" height="28">
       <span class="dock-dot" id="dock-dot"></span>
-      <b id="dock-title">Working…</b>
-      <span id="dock-status" class="badge">running</span>
+      <b id="dock-title">{{ t('base.dock.working') }}</b>
+      <span id="dock-status" class="badge">{{ t('base.dock.running') }}</span>
       <span class="spacer"></span>
-      <button class="icon-btn" id="dock-toggle" title="Minimize" aria-label="Minimize">{{ m.icon('minus') }}</button>
-      <button class="icon-btn" id="dock-close" title="Close" aria-label="Close">{{ m.icon('x') }}</button>
+      <button class="icon-btn" id="dock-toggle" title="{{ t('base.dock.minimize') }}" aria-label="{{ t('base.dock.minimize') }}">{{ m.icon('minus') }}</button>
+      <button class="icon-btn" id="dock-close" title="{{ t('base.dock.close') }}" aria-label="{{ t('base.dock.close') }}">{{ m.icon('x') }}</button>
     </header>
     <pre id="dock-log" class="log"></pre>
     <footer id="dock-foot" hidden>
       <span id="dock-result" class="muted"></span>
-      <button class="btn small primary" id="dock-refresh">Refresh page</button>
+      <button class="btn small primary" id="dock-refresh">{{ t('base.dock.refresh') }}</button>
     </footer>
   </section>
 
+  <script type="application/json" id="i18n">{{ i18n_strings|tojson }}</script>
+  <script src="{{ asset('i18n.js') }}"></script>
   <script src="{{ asset('app.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

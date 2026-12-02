@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m %}
-{% import "_top.html" as top %}
-{% block title %}Home{% endblock %}
+{% import "_macros.html" as m with context %}
+{% import "_top.html" as top with context %}
+{% block title %}{{ t("nav.home") }}{% endblock %}
 {% block strip %}{% endblock %}
 {% block content %}
 {% set f = stats.funnel %}
@@ -10,7 +10,7 @@
   <span class="brush" aria-hidden="true"></span>
   <img src="/static/img/logo.png" alt="" width="64" height="64">
   <div>
-    <h1><span>Hundreds of postings in.</span> <span>The few that fit you,</span> <span>ready to send.</span></h1>
+    <h1><span>{{ t("dash.h1_a") }}</span> <span>{{ t("dash.h1_b") }}</span> <span>{{ t("dash.h1_c") }}</span></h1>
   </div>
   <svg class="cv-art" viewBox="0 0 220 150" aria-hidden="true" focusable="false">
     <rect class="sheet back" x="76" y="14" width="100" height="124" rx="8" transform="rotate(7 126 76)"/>
@@ -29,32 +29,32 @@
   </svg>
 </header>
 
-{% if running %}<div class="notice">{{ m.icon('play') }} A run is in progress: <b>{{ running.spec_id|run_label }}</b>. Its log is in the panel at the bottom right.</div>{% endif %}
+{% if running %}<div class="notice">{{ m.icon('play') }} {{ t("dash.run_a") }} <b>{{ running.spec_id|run_label }}</b>. {{ t("dash.run_b") }}</div>{% endif %}
 
 <section class="flight" aria-labelledby="pipeline-h">
-  <h2 id="pipeline-h" class="eyebrow">Your pipeline</h2>
+  <h2 id="pipeline-h" class="eyebrow">{{ t("dash.pipeline") }}</h2>
   <ol class="pipeline">
     {% for s in strip %}
     <li class="pipe-row{{ ' now' if s.current }}">
       <div class="pipe-top">
-        <span class="pipe-n{{ ' on' if s.current }}"{% if s.current %} aria-label="Step {{ s.n }}, next"{% endif %}>{{ s.n }}</span>
-        <h3>{{ s.title }}</h3>
-        {% if s.current %}<span class="badge">Next</span>{% endif %}
+        <span class="pipe-n{{ ' on' if s.current }}"{% if s.current %} aria-label="{{ t('dash.step_next', n=s.n) }}"{% endif %}>{{ s.n }}</span>
+        <h3>{{ t("strip.title." ~ s.n) }}</h3>
+        {% if s.current %}<span class="badge">{{ t("dash.next") }}</span>{% endif %}
       </div>
-      <p class="pipe-count"><a href="{{ s.href }}">{{ "{:,}".format(s.count) }}</a> <small>{{ s.unit }}</small></p>
+      <p class="pipe-count"><a href="{{ s.href }}">{{ "{:,}".format(s.count) }}</a> <small>{{ t("strip.unit." ~ s.n) }}</small></p>
       <p class="pipe-state">{{ s.state }}</p>
       <div class="pipe-actions">
         {% if s.n == 1 %}
-          <button class="btn{{ ' primary' if s.current }}" data-run='{"id":"search"}' data-label="Searching for new jobs" data-reload>{{ m.icon('search') }} Search for new jobs</button>
-          <button class="btn" data-open-add>{{ m.icon('doc') }} Add a posting</button>
+          <button class="btn{{ ' primary' if s.current }}" data-run='{"id":"search"}' data-label="{{ t('dash.search_label') }}" data-reload>{{ m.icon('search') }} {{ t("dash.search_btn") }}</button>
+          <button class="btn" data-open-add>{{ m.icon('doc') }} {{ t("dash.add") }}</button>
         {% elif s.n == 2 %}
-          {% if unscored %}<button class="btn{{ ' primary' if s.current }}" data-run='{"id":"score"}' data-label="Scoring postings with AI" data-reload>{{ m.icon('spark') }} Score {{ unscored }} posting{{ 's' if unscored != 1 }}</button>{% endif %}
-          <a class="link" href="/jobs?status=best">See best matches →</a>
+          {% if unscored %}<button class="btn{{ ' primary' if s.current }}" data-run='{"id":"score"}' data-label="{{ t('dash.score_label') }}" data-reload>{{ m.icon('spark') }} {{ t("dash.score_btn", count=unscored) }}</button>{% endif %}
+          <a class="link" href="/jobs?status=best">{{ t("dash.best") }}</a>
         {% elif s.n == 3 %}
-          {% if unpackaged %}<button class="btn{{ ' primary' if s.current }}" data-run='{"id":"tailor"}' data-label="Building application packages" data-reload>{{ m.icon('spark') }} Build {{ unpackaged }} package{{ 's' if unpackaged != 1 }}</button>{% endif %}
-          <a class="link" href="/packages">Open documents →</a>
+          {% if unpackaged %}<button class="btn{{ ' primary' if s.current }}" data-run='{"id":"tailor"}' data-label="{{ t('dash.build_label') }}" data-reload>{{ m.icon('spark') }} {{ t("dash.build_btn", count=unpackaged) }}</button>{% endif %}
+          <a class="link" href="/packages">{{ t("dash.open_docs") }}</a>
         {% else %}
-          <a class="link" href="/pipeline">Open applications →</a>
+          <a class="link" href="/pipeline">{{ t("dash.open_apps") }}</a>
         {% endif %}
       </div>
     </li>
@@ -71,20 +71,20 @@
 {% endif %}
 
 {{ top.top_compact(plan) }}
-{% if favorites_open %}<p class="muted small"><a href="/jobs?status=favorites">{{ m.icon('star-fill') }} {{ favorites_open }} favorite{{ 's' if favorites_open != 1 }} without an application yet</a></p>{% endif %}
+{% if favorites_open %}<p class="muted small"><a href="/jobs?status=favorites">{{ m.icon('star-fill') }} {{ t("dash.favorites", count=favorites_open) }}</a></p>{% endif %}
 
 {% if upcoming or stats.stages %}
 <section class="card">
-  <div class="card-head"><h2>Your applications</h2><a class="link" href="/pipeline">Open applications →</a></div>
+  <div class="card-head"><h2>{{ t("dash.apps_h") }}</h2><a class="link" href="/pipeline">{{ t("dash.open_apps") }}</a></div>
   {% if stats.stages %}
   <div class="chips">{% for stage, n in stats.stages.items() %}<a class="chip stage-{{ stage }}" href="/pipeline">{{ STAGE_LABELS[stage] }} <b>{{ n }}</b></a>{% endfor %}</div>
   {% endif %}
   {% if upcoming %}
-  <h3 class="mt">Upcoming interviews</h3>
+  <h3 class="mt">{{ t("dash.upcoming") }}</h3>
   {% for i in upcoming %}
   <a class="todo plain" href="/jobs/{{ i.job_id }}">
     <span class="todo-ic cal">{{ m.icon('cal') }}</span>
-    <p><b>{{ i.kind.replace('_', ' ')|capitalize }}</b> · {{ i.title }}<br><span class="muted">{{ i.company }} · {{ i.scheduled_at|dt if i.scheduled_at else 'date not set' }}</span></p>
+    <p><b>{{ t("dash.kind." ~ i.kind) }}</b> · {{ i.title }}<br><span class="muted">{{ i.company }} · {{ i.scheduled_at|dt if i.scheduled_at else t("dash.date_unset") }}</span></p>
   </a>
   {% endfor %}
   {% endif %}
@@ -93,19 +93,19 @@
 
 {% if f.fetched %}
 <details class="more-tools">
-<summary>See where postings dropped out ({{ "{:,}".format(f.fetched) }} found, {{ "{:,}".format(f.applied) }} applied)</summary>
+<summary>{{ t("dash.funnel_summary", found="{:,}".format(f.fetched), applied="{:,}".format(f.applied)) }}</summary>
 <div class="grid-2">
   <section class="card">
-    <div class="card-head"><h2>From postings to offers</h2></div>
+    <div class="card-head"><h2>{{ t("dash.funnel_h") }}</h2></div>
     {% set funnel = [
-      ('Postings found', f.fetched, 'Everything downloaded from all sources'),
-      ('Match your criteria', f.passed_filter, 'Right role, seniority, remote and location'),
-      ('Rated by AI', f.scored, 'Compared against your CV'),
-      ('Best matches', f.selected, 'Above your score threshold'),
-      ('Packages built', f.packaged, 'CV + cover letter ready'),
-      ('Applications sent', f.applied, 'Marked as applied by you'),
-      ('Interviews', f.interviewing, 'Reached an interview stage'),
-      ('Offers', f.offer, '')] %}
+      (t('dash.f.found'), f.fetched, t('dash.f.found_hint')),
+      (t('dash.f.criteria'), f.passed_filter, t('dash.f.criteria_hint')),
+      (t('dash.f.rated'), f.scored, t('dash.f.rated_hint')),
+      (t('dash.f.best'), f.selected, t('dash.f.best_hint')),
+      (t('dash.f.packages'), f.packaged, t('dash.f.packages_hint')),
+      (t('dash.f.sent'), f.applied, t('dash.f.sent_hint')),
+      (t('dash.f.interviews'), f.interviewing, t('dash.f.interviews_hint')),
+      (t('dash.f.offers'), f.offer, '')] %}
     {% for label, n, hint in funnel %}
     <div class="funnel-row" title="{{ hint }}">
       <span class="funnel-label">{{ label }}</span>
@@ -117,7 +117,7 @@
 
   {% if stats.rejected_by_rule %}
   <section class="card">
-    <div class="card-head"><h2>Why postings were left out</h2></div>
+    <div class="card-head"><h2>{{ t("dash.left_out_h") }}</h2></div>
     {% set peak = stats.rejected_by_rule.values()|max %}
     {% for rule, n in stats.rejected_by_rule.items() %}
     <div class="funnel-row">
@@ -126,7 +126,7 @@
       <span class="funnel-n">{{ "{:,}".format(n) }}</span>
     </div>
     {% endfor %}
-    <p class="muted mt">Too few matches? Loosen the rule with the biggest bar in <a href="/settings">Settings</a>.</p>
+    <p class="muted mt">{{ t("dash.loosen") }} <a href="/settings">{{ t("nav.settings") }}</a>.</p>
   </section>
   {% endif %}
 </div>
@@ -134,7 +134,7 @@
 {% endif %}
 
 <section class="card" id="health-card" hidden>
-  <div class="card-head"><h2>System check</h2><span class="muted small">Last search: {{ stats.last_fetch[0].at|dt if stats.last_fetch else 'never' }}</span></div>
-  <ul id="health" class="health"><li class="muted">Checking…</li></ul>
+  <div class="card-head"><h2>{{ t("dash.health_h") }}</h2><span class="muted small">{{ t("dash.last_search", when=(stats.last_fetch[0].at|dt if stats.last_fetch else t("dash.never"))) }}</span></div>
+  <ul id="health" class="health"><li class="muted">{{ t("dash.checking") }}</li></ul>
 </section>
 {% endblock %}

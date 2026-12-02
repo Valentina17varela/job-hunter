@@ -1,63 +1,63 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
-{% block title %}Home{% endblock %}
+{% block title %}{{ t("nav.home") }}{% endblock %}
 {% block body_class %}guide-page{% endblock %}
 {% block strip %}{% endblock %}
 {% block content %}
 <section class="guide" aria-labelledby="guide-h" data-setup="{{ 'done' if setup.done else 'todo' }}" data-mode="{{ 'ask' if question else 'menu' }}">
-  <h1 class="sr-only" id="guide-h">Home</h1>
+  <h1 class="sr-only" id="guide-h">{{ t("nav.home") }}</h1>
   <div class="guide-row">
     <div class="seeker-wrap" id="seeker-wrap">
-      <div class="seeker" id="seeker" role="img" aria-label="{{ guide_name }}, your guide"
+      <div class="seeker" id="seeker" role="img" aria-label="{{ t('guide.alt', guide=guide_name) }}"
            style="aspect-ratio: {{ SEEKER.width }} / {{ SEEKER.height }}"
            data-base="/static/img/seeker/" data-v="{{ sprite_v }}" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
     </div>
     <div class="bubble" id="bubble" role="status" aria-live="polite">
       <p class="bubble-line" id="say-greet">{{ line }}</p>
       {% if question %}
-      <p class="bubble-ask" id="say-ask">{{ question.ask }}</p>
+      <p class="bubble-ask" id="say-ask">{{ t(question.ask_key) }}</p>
       {% else %}
       <p class="bubble-ask" id="say-ask">{{ ask }}</p>
       {% endif %}
-      <ul class="said" id="said" aria-label="What I understood"></ul>
+      <ul class="said" id="said" aria-label="{{ t('guide.understood') }}"></ul>
     </div>
   </div>
 
   {% if question %}
   <form class="answer guide-options" id="answer" data-question="{{ question.key }}" data-kind="{{ question.kind }}"
         data-skippable="{{ 'yes' if question.skippable else 'no' }}">
-    <label class="sr-only" for="answer-text">{{ texts.your_cv if question.kind == 'cv' else texts.your_answer }}</label>
+    <label class="sr-only" for="answer-text">{{ t('guide.your_cv') if question.kind == 'cv' else t('guide.your_answer') }}</label>
     <textarea id="answer-text" rows="{{ 10 if question.kind == 'cv' else 2 }}" autocomplete="off" spellcheck="false"
-              placeholder="{{ question.example }}"></textarea>
+              placeholder="{{ t(question.example_key) }}"></textarea>
     <div class="answer-row">
-      <p class="answer-hint" id="answer-hint">{% if question.kind == 'cv' %}{{ texts.cv_hint }}{% else %}Example: {{ question.example }}{% endif %}</p>
+      <p class="answer-hint" id="answer-hint">{% if question.kind == 'cv' %}{{ t("guide.cv_hint") }}{% else %}{{ t("js.example", example=t(question.example_key)) }}{% endif %}</p>
       <input type="file" id="cv-file" accept=".tex,text/plain,application/x-tex" hidden>
-      <button class="btn" type="button" id="cv-pick"{% if question.kind != 'cv' %} hidden{% endif %}>{{ texts.pick_file }}</button>
-      <button class="btn" type="button" id="cv-propose" hidden>{{ texts.add_markers }}</button>
-      <button class="btn" type="button" id="answer-skip"{% if not question.skippable %} hidden{% endif %}>{{ texts.skip_cv if question.kind == 'cv' else texts.skip }}</button>
-      <button class="btn primary" type="submit" id="answer-send">{{ texts.send }}</button>
-      <button class="btn primary" type="button" id="cv-continue" hidden>{{ texts.continue }}</button>
+      <button class="btn" type="button" id="cv-pick"{% if question.kind != 'cv' %} hidden{% endif %}>{{ t('guide.pick_file') }}</button>
+      <button class="btn" type="button" id="cv-propose" hidden>{{ t('guide.add_markers') }}</button>
+      <button class="btn" type="button" id="answer-skip"{% if not question.skippable %} hidden{% endif %}>{{ t('guide.skip_cv') if question.kind == 'cv' else t('guide.skip') }}</button>
+      <button class="btn primary" type="submit" id="answer-send">{{ t('guide.send') }}</button>
+      <button class="btn primary" type="button" id="cv-continue" hidden>{{ t('guide.continue') }}</button>
     </div>
   </form>
   {% elif setup.done %}
-  <div class="carousel guide-options" id="guide-options" role="region" aria-roledescription="carousel" aria-label="{{ texts.today }}">
-    <button class="car-btn prev" type="button" aria-label="{{ texts.previous }}">{{ m.icon('chevron') }}</button>
+  <div class="carousel guide-options" id="guide-options" role="region" aria-roledescription="carousel" aria-label="{{ t('guide.today') }}">
+    <button class="car-btn prev" type="button" aria-label="{{ t('guide.previous') }}">{{ m.icon('chevron') }}</button>
     <ul class="car-track" id="car-track">
-      {% for key, icon, href, label, hint in options %}
+      {% for key, icon, href, has_hint in options %}
       <li style="--i: {{ loop.index0 }}"><a class="option" href="{{ href }}" data-option="{{ key }}">
         <span class="option-n" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
-        <span class="option-tx"><b>{{ label }}</b><small>{{ hint }}</small></span>
+        <span class="option-tx"><b>{{ t('opt.' ~ key ~ '.label') }}</b>{% if has_hint %}<small>{{ t('opt.' ~ key ~ '.hint') }}</small>{% endif %}</span>
         <span class="option-go" aria-hidden="true">{{ m.icon('arrow') }}</span>
       </a></li>
       {% endfor %}
     </ul>
-    <button class="car-btn next" type="button" aria-label="{{ texts.next }}">{{ m.icon('chevron') }}</button>
+    <button class="car-btn next" type="button" aria-label="{{ t('guide.next') }}">{{ m.icon('chevron') }}</button>
   </div>
   {% else %}
   <div class="guide-todo guide-options" id="guide-options">
-    <a class="btn primary" href="/settings" data-option="setup">{{ texts.setup_go }}</a>
-    <a class="btn" href="/dashboard" data-option="dashboard">{{ texts.dashboard }}</a>
-    {% if can_resume %}<button class="btn" type="button" id="resume">{{ texts.resume }}</button>{% endif %}
+    <a class="btn primary" href="/settings" data-option="setup">{{ t('guide.setup_go') }}</a>
+    <a class="btn" href="/dashboard" data-option="dashboard">{{ t('guide.dashboard') }}</a>
+    {% if can_resume %}<button class="btn" type="button" id="resume">{{ t('guide.resume') }}</button>{% endif %}
   </div>
   {% endif %}
 </section>
