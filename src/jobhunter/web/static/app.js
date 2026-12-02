@@ -724,6 +724,8 @@
       star.classList.toggle('on', on);
       const use = star.querySelector('use');
       if (use) use.setAttribute('href', on ? '#i-star-fill' : '#i-star');
+      const label = star.querySelector('.save-txt');
+      if (label && star.dataset.onLabel) label.textContent = on ? star.dataset.onLabel : star.dataset.offLabel;
       const note = $('#favorite-note');
       if (note) note.hidden = !on;
       return;

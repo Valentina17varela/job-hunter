@@ -47,6 +47,10 @@
     names.forEach((name) => { const img = new Image(); img.src = url(name); });
   }
 
+  // Where he came from: the corner of another page (he is still standing in the middle) or not.
+  let cameFrom = null;
+  try { cameFrom = sessionStorage.getItem('jh_from'); sessionStorage.setItem('jh_from', 'stage'); } catch (e) { /* ignore */ }
+
   async function run() {
     const done = stage.dataset.setup === 'done' && !form;
     if (!motion) {
@@ -56,11 +60,16 @@
     }
     preload(done ? ['idle', 'walk', 'greet', 'options'] : ['idle', 'walk', 'greet', 'talk']);
     show('walk', 0);
-    wrap.classList.add('entering');
-    play('walk', { loops: 0 });
-    await wait(60);
-    wrap.classList.add('arrived');
-    await wait(1100);
+    if (cameFrom === 'companion') {
+      show('idle', 0);
+      await wait(250);
+    } else {
+      wrap.classList.add('entering');
+      play('walk', { loops: 0 });
+      await wait(60);
+      wrap.classList.add('arrived');
+      await wait(1100);
+    }
     reveal(bubble);
     await play('greet', { loops: 2 });
     reveal(ask);

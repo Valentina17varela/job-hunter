@@ -38,6 +38,7 @@ A spec is **approved** when the author says so in the conversation or the PR; ag
 | 21 | [Posting quality signals](21-posting-quality.md) | PLANNED | — | — |
 | 26 | [Eligibility and language gates, skill gaps, package checks, archive and follow-ups](26-eligibility-gaps-followups.md) | IN PROGRESS | `gates.py`, `filters.py`, `config.py`, `config_edit.py`, `web/templates/settings.html` | `test_gates` |
 | 27 | [Seeker, the guide](27-guided-hunter.md): the mascot leads setup and what to do next | IN PROGRESS | `guide.py`, `guide_parse.py`, `i18n.py`, `scripts/build_sprites.py`, `web/templates/stage.html`, `web/static/seeker.js` | `test_web`, `test_guide`, `test_i18n` |
+| 28 | [Minimal, guided pages](28-minimal-pages.md): Seeker as a companion outside Home, Matches redesigned first | IN PROGRESS | `web/templates/jobs.html`, `_match.html`, `_footer.html`, `web/static/companion.js` | `test_web`, `test_top` |
 
 Keep this table current when a spec is added or changes status.
 

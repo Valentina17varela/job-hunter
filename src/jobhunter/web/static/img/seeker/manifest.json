@@ -61,6 +61,24 @@
       "frames": 8,
       "fps": 9,
       "mode": "loop"
+    },
+    "sit-down": {
+      "file": "sit-down.webp",
+      "frames": 4,
+      "fps": 2.5,
+      "mode": "once"
+    },
+    "sit": {
+      "file": "sit.webp",
+      "frames": 6,
+      "fps": 1.2,
+      "mode": "loop"
+    },
+    "sit-up": {
+      "file": "sit-up.webp",
+      "frames": 2,
+      "fps": 2.5,
+      "mode": "once"
     }
   }
 }

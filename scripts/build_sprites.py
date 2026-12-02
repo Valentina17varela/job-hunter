@@ -32,7 +32,7 @@ OUTLINE = (24, 28, 44)  # colour under transparent pixels so resizing never drag
 BG_MIN = 232  # a pixel whose darkest channel is above this counts as white background
 
 # animation -> (sheet, frame indexes (0-based, row-major), fps, mode)
-CLIPS: dict[str, tuple[str, list[int] | None, int, str]] = {
+CLIPS: dict[str, tuple[str, list[int] | None, float, str]] = {
     "idle": ("stand", None, 5, "loop"),
     "greet": ("hi", [0, 1, 2, 3, 4, 5, 6], 8, "loop"),  # the 8th frame has the wing cut off
     "options": ("options", None, 7, "hold"),
@@ -43,6 +43,10 @@ CLIPS: dict[str, tuple[str, list[int] | None, int, str]] = {
     "notes": ("notes", None, 7, "once"),
     "search": ("search", None, 6, "loop"),
     "walk": ("walk", None, 9, "loop"),
+    # outside Home he sits on a stump and reads a map (specs/28 §1)
+    "sit-down": ("sit", [0, 1, 2, 3], 2.5, "once"),
+    "sit": ("sit", [4, 5, 6, 7, 8, 9], 1.2, "loop"),
+    "sit-up": ("sit", [10, 11], 2.5, "once"),
 }
 
 
@@ -143,7 +147,7 @@ class Frame:
 
 EXPECTED = {
     "hi": 8, "search": 8, "confused": 12, "talking": 12, "celebration": 9,
-    "options": 9, "walk": 8, "stand": 8, "notes": 12,
+    "options": 9, "walk": 8, "stand": 8, "notes": 12, "sit": 12,
 }  # fmt: skip
 
 

@@ -1,0 +1,95 @@
+# 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
+
+**Status:** IN PROGRESS (slices 1 and 2 are built: companion mode and Matches; the other pages are not)
+
+Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
+
+## 1. Seeker is a companion outside Home
+
+While the person is not on Home, Seeker **walks to the bottom-left corner and sits**, reading a map on a stump (the `sit` sheet the author added: 12 frames). He goes back to the middle of the stage only when the person returns to Home (the *Home* link or the *Job Hunter* wordmark).
+
+- **Sprite.** `scripts/build_sprites.py` gets the `sit` sheet (12 frames, same canvas and baseline rules). Clips: `sit-down` (frames 1 to 4: he opens the map), `sit` (frames 5 to 10, a slow loop: reading), `sit-up` (frames 11 and 12: he folds the map). The stump is part of the art, so the sitting canvas is its own size; the script keeps it feet-aligned inside the common manifest.
+- **Placement.** A fixed, small figure (about 130 px) at the bottom-left, behind dialogs and the run dock, never covering content (the page gets bottom padding while he is there). Decorative: `aria-hidden`, no focus.
+- **Walking between pages.** Built with `sessionStorage` and a CSS transform, not the View Transitions API (it works in every browser): the stage records that he was there, and the next page starts him at the stage position (large) and walks him to the corner while the `walk` clip plays, flipped to face left; then `sit-down`. Between two non-Home pages he is already sitting (no walk, only the slow reading loop). Back to Home he plays `sit-up`, walks to the middle (right-facing) and the stage then continues with its greeting without a second walk-in.
+- **Reduced motion.** One still sitting frame, no walking, no sway.
+- **A word from him.** Next to the figure a small speech bubble can carry **one contextual line and at most one action** per page (§3). It is the only place where the page "talks".
+
+## 2. The light frame for redesigned pages
+
+Redesigned pages use the stage's frame: the **light top bar** (wordmark; Home, Search, Matches, Applications, Settings; language switch; theme toggle) and the **footer** (Job Hunter by Valentina Varela, GitHub, LinkedIn). Pages not yet redesigned keep today's navy bar until their turn, so nothing is half-converted. Search maps to the Actions page for now.
+
+## 3. Matches, redesigned
+
+### 3.1 What stays on the page
+
+| Today | Decision |
+|---|---|
+| Title and one-line count ("N roles worth a look") | **Stays**, shorter: a title and one quiet sentence |
+| Tabs (Best matches, All evaluated, Applied, Filtered out, Favorites) | **Pills at the top right** like the reference: **Best** (default), **All scored**, **Saved** (favorites), each with its count. *Applied* and *Filtered out* move to a small **Other views** menu (they are records, not the daily work) |
+| Filter bar (search, score, sort, source, posted, mode) | One **Filters** button that opens a panel with all of them (they still apply as you choose and live in the address). Active filters show as removable chips only when something is set |
+| Top board (5 best, build packages, fill, below-threshold callout, hints) | The **grid itself is the board**: the best N you have not dismissed, same rule as today. Its explanatory texts and buttons become Seeker's line (below) |
+| Card: avatar, star, title, company · source, location chip, mode chip, pay chip, status badge, stage chip, flags, verdict, reason, "verify N", score ring, package button, ⋯ menu | See 3.2 |
+| "Add a posting" and "Search for new jobs" buttons | Two quiet text links under the grid and in Seeker's menu; not buttons in the header |
+| Count lines, pager | A single "Show more" at the end of the grid (same pages underneath) |
+
+### 3.2 The card
+
+Two columns on a laptop, one on a phone. Each card, top to bottom:
+
+1. **Title** (link to the posting) and, top right, the **score as a pill** (`91 match`; amber text on a soft amber pill when above your threshold, neutral grey below it, replacing the ring).
+2. **Company · location** (the work mode only when the location does not say it; the source name only on the posting page).
+3. **Why it fits**, one sentence, two lines at most (the AI's reason; the verdict word is dropped here, it is on the posting page).
+4. A thin divider, then **pay** on the left (when published) and on the right **Save / Saved** and the one filled button **Review role →** (the posting page, where the package, notes and interviews are).
+
+What the card shows only when it applies, as a single small line under the reason (never several chips): *Check eligibility*, *Check language*, *Verify N claims*, *Manual*, *Closed*, *Blocked company*, the application stage, and on *Filtered out* the plain-words reason. The ⋯ menu stays, quiet, with **Build package / View package**, **Mark as applied** and **Not for me** (so no function is lost, only moved). *Mark as applied* and *Not for me* keep their Undo and the board refill.
+
+### 3.3 Seeker's line on Matches
+
+One sentence and at most one button, chosen by the page state, replacing today's notices:
+
+- documents missing for some of the best: "3 of your best have no documents yet." → **Build 3 packages**;
+- fewer scored than the target: "Only 3 of 5 are scored." → **Score 4 more** (the free pre-rank, capped by the call limit, as today);
+- nothing left: "That's everything I have. Want me to look for more?" → **Search for new jobs**;
+- some below your threshold: "The last 2 are below your minimum score." (no button);
+- otherwise silent.
+
+Nothing runs by itself: every action is the person's click, as everywhere.
+
+### 3.4 Empty and error states
+
+One centred sentence and one button, in Seeker's voice, not a bordered card.
+
+## 4. Unchanged
+
+Matching, scoring, filtering and ranking logic; the URLs and query parameters (`status`, `q`, `min_score`, `sort`, `source`, `fresh`, `mode`, `page`); the endpoints; favorites, the block list, *Not for me* reasons; every action keeps working with the keyboard and a screen reader (the pills are links with `aria-current`, the filter panel is a labelled dialog, the grid is a list).
+
+## 5. Slices
+
+1. **Companion mode.** The `sit` sprite and clips, the fixed figure, the walk between pages, the light frame as a base template other pages can opt into. Tested on Matches and one other page.
+2. **Matches.** The new header, pills, filters panel, card grid, Seeker's line, empty states; both languages.
+3. Next pages in the author's order (suggested: Applications, Documents, Search/Actions, the posting page, Settings, Dashboard), each with its own short spec section.
+
+## 6. Tests
+
+- The sit sheet yields the expected frames and the three clips exist (like the other clips).
+- On a non-Home page the figure exists, is `aria-hidden`, and the page has bottom padding for it; on Home it does not exist.
+- Matches renders the pills with counts and `aria-current`, the Filters button, the cards with the score pill and `Review role`, and every old query parameter still filters.
+- Everything the old card could do is reachable: build and view package, mark applied, not for me (with Undo), save, open the posting.
+- Seeker's line picks the right sentence for each state (missing documents, fewer scored than target, nothing left, below threshold, silent) and its button runs the same command as before.
+- Spanish and English; no raw keys; reduced motion renders one still frame; CSS rules (tokens only, one declaration per selector); no outbound request.
+
+## 7. Open points for the author
+
+1. **Other views:** are *Applied* and *Filtered out* fine inside an "Other views" menu, or do you want them as pills too?
+2. **Search link:** the light bar's *Search* goes to Actions (where search runs). OK until that page is redesigned?
+3. **Seeker's line** wording and placement (a bubble beside him in the corner) as in 3.3.
+4. **Score pill** replacing the ring on cards (the ring stays on the posting page).
+5. **Order** of the next pages after Matches.
+
+## 8. What was built (slices 1 and 2)
+
+- **Sprites.** `sit` sheet → clips `sit-down` (2.5 fps), `sit` (1.2 fps, deliberately slow) and `sit-up` (2.5 fps); frame rates may be fractional. The sheet's colours are left as drawn.
+- **Light frame.** The stage's top bar and footer are the `light-frame` body class plus the `_footer.html` partial; a page opts in with `{% block body_class %}light-frame{% endblock %}` and passes `nav=LIGHT_NAV`. Pages without it keep the navy bar.
+- **Companion.** `static/companion.js` and the `companion` block in `base.html` (the stage empties it). The figure is `aria-hidden`; the page gets bottom padding while he is there. A page fills `companion_say` with one line and at most one button.
+- **Matches.** `templates/jobs.html` and `_match.html`: pills, **Other views** menu, a **Filters** popover that holds the same form as before (so live filtering, chips and the query parameters are unchanged), the card grid (the board first, then the rest; id `top-board` is the grid when the board applies), Seeker's line in priority order (documents missing, fewer scored than the target, nothing left, below threshold), a quiet empty state and the old pager. The grid is at most 84rem wide and keeps 13rem free on each side so the corner companion never covers a card on wide screens.
+- **Changes from §3 as written.** The favourite note and every applicable note share one line under the reason; the per-card package button is only in the ⋯ menu.

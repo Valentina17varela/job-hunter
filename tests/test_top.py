@@ -218,12 +218,25 @@ def client(tmp_path):
     return TestClient(create_app(cfg_path, allowed_hosts={"testserver"})), db
 
 
+def _give_packages(db):
+    """Every posting gets a package, so Seeker's line moves past the missing-documents one."""
+    for (job_id,) in db.execute("SELECT id FROM jobs").fetchall():
+        db.execute(
+            "INSERT INTO packages(job_id, path, model, created_at) VALUES (?, 'p', 'm', 'now')",
+            (job_id,),
+        )
+    db.commit()
+
+
 def test_board_is_shown_with_the_fill_card_and_below_threshold_label(client):
-    http, _ = client
+    http, db = client
     page = http.get("/jobs", headers=HOST).text
-    assert "Your top 3" in page and "Engineer 1" in page
-    assert "below your threshold" in page  # Engineer 2 scored 70 < 75
-    assert "Only 2 of 3 matches so far" in page and "Score 2 replacements" in page
+    assert 'id="top-board"' in page and "Engineer 1" in page
+    assert "score-pill low" in page  # Engineer 2 scored 70 < 75
+    assert "2 of your best have no documents yet" in page  # Seeker's first line: documents
+    _give_packages(db)
+    page = http.get("/jobs", headers=HOST).text
+    assert "Only 2 of 3 are scored" in page and "Score 2 replacements" in page
     assert "&#34;score&#34;" in page and "&#34;jobs&#34;" in page  # the offered run
     assert "Top matches" in http.get("/dashboard", headers=HOST).text
 
@@ -247,8 +260,9 @@ def test_no_unscored_postings_left_offers_search_instead(client):
     http, db = client
     db.execute("UPDATE jobs SET status = 'filtered' WHERE status = 'passed'")
     db.commit()
+    _give_packages(db)
     page = http.get("/jobs", headers=HOST).text
-    assert "no unscored postings left" in page and "Search for new jobs" in page
+    assert "That is everything I have" in page and "Search for new jobs" in page
     assert http.get("/api/top", headers=HOST).json()["fill_ids"] == []
 
 
@@ -296,10 +310,9 @@ def test_the_tabs_come_first_and_a_board_that_holds_every_match_shows_no_empty_s
     page = http.get("/jobs", headers=HOST).text
     # tabs and filters sit in the same place on every tab; the board comes right after them
     assert (
-        page.index('class="tabs"') < page.index('class="filterbar"') < page.index('id="top-board"')
+        page.index('class="pills"') < page.index('class="filterbar"') < page.index('id="top-board"')
     )
     assert "Nothing here yet" not in page
-    assert "already in your top 3 above" in page
     # other tabs have no board and keep their usual empty state
     other = http.get("/jobs?status=applied", headers=HOST).text
     assert 'id="top-board"' not in other and "Nothing here yet" in other
@@ -316,5 +329,5 @@ def test_extra_best_matches_beyond_the_board_are_listed_under_a_clear_heading(tm
     score(db, {f"Engineer {i}": 95 - i for i in range(1, 5)}, status="selected")
     http = TestClient(create_app(cfg_path, allowed_hosts={"testserver"}))
     page = http.get("/jobs", headers=HOST).text
-    assert "Browse and filter" not in page and "2 more postings" in page
-    assert page.count('class="job-card"') == 4  # 2 on the board + the 2 that did not fit
+    assert "4 postings" in page
+    assert page.count('class="match-card"') == 4  # 2 on the board + the 2 that did not fit

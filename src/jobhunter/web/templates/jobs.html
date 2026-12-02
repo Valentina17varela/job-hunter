@@ -1,22 +1,41 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m %}
-{% import "_top.html" as top %}
+{% import "_macros.html" as m with context %}
+{% import "_match.html" as mt with context %}
 {% block title %}{{ t('nav.jobs') }}{% endblock %}
+{% block body_class %}light-frame{% endblock %}
+{% block strip %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block companion_say %}{% if plan %}{% set todo = plan.board|rejectattr('has_package')|list %}
+{% if todo %}<p>{{ t('mt.say.docs', count=todo|length) }}</p><button class="btn small primary" data-run='{{ {"id": "tailor", "jobs": todo|map(attribute="id")|list}|tojson|forceescape }}' data-label="{{ t('board.build_label', count=todo|length) }}" data-reload>{{ t('mt.say.build', count=todo|length) }}</button>
+{% elif plan.need and plan.fill_ids %}<p>{{ t('mt.say.fewer', have=plan.board|length, target=plan.target) }}</p><button class="btn small primary" data-run='{{ {"id": "score", "jobs": plan.fill_ids}|tojson|forceescape }}' data-label="{{ t('board.score_repl_label', n=plan.fill_ids|length) }}" data-reload>{{ t('board.score_repl', n=plan.fill_ids|length) }}</button>
+{% elif plan.need %}<p>{{ t('mt.say.none') }}</p><button class="btn small primary" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ t('jobs.search') }}</button>
+{% elif plan.below %}<p>{{ t('mt.say.below', count=plan.below) }}</p>{% endif %}{% endif %}{% endblock %}
 {% block content %}
 {% set best_tab = tabs|selectattr('key', 'equalto', 'best')|first %}
-{% set all_tab = tabs|selectattr('key', 'equalto', 'all')|first %}
-<header class="page-head">
-  <div><h1>{{ t('nav.jobs') }}</h1>
-    <p>{% if best_tab and all_tab %}{{ t('jobs.lede', count=best_tab.n, best="{:,}".format(best_tab.n), all="{:,}".format(all_tab.n))|safe }}{% else %}{{ t('jobs.lede_plain') }}{% endif %} {{ t('jobs.lede_open') }}</p></div>
-  <div class="actions"><button class="btn" data-open-add>{{ m.icon('doc') }} {{ t('jobs.add') }}</button>
-    <button class="btn" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ m.icon('search') }} {{ t('jobs.search') }}</button></div>
+{% set all_tab = tabs|selectattr('key', 'equalto', 'evaluated')|first %}
+{% set here = tabs|selectattr('key', 'equalto', f.status)|first %}
+<section class="matches">
+<header class="m-head">
+  <div><h1>{{ t('opt.matches.label') }}</h1>
+    <p class="m-lede">{% if f.status == 'best' and best_tab and all_tab %}{{ t('mt.lede', count=best_tab.n, all="{:,}".format(all_tab.n)) }}{% elif here %}{{ t('mt.lede_view', count=here.n) }}{% endif %}</p></div>
+  <nav class="pills" aria-label="{{ t('mt.views') }}">
+    {% for key in ('best', 'evaluated', 'favorites') %}{% set tab = tabs|selectattr('key', 'equalto', key)|first %}
+    <a class="pill{{ ' on' if f.status == key }}" href="/jobs?status={{ key }}"{% if f.status == key %} aria-current="page"{% endif %}>{{ t('mt.pill.' ~ key) }} <span class="n">{{ "{:,}".format(tab.n) }}</span></a>
+    {% endfor %}
+    {% set other = f.status in ('applied', 'filtered', 'all') %}
+    <details class="more more-views">
+      <summary class="pill{{ ' on' if other }}">{{ here.label if other else t('mt.other_views') }}</summary>
+      <div class="menu">
+        {% for key in ('applied', 'filtered', 'all') %}{% set tab = tabs|selectattr('key', 'equalto', key)|first %}<a href="/jobs?status={{ key }}"{% if f.status == key %} aria-current="page"{% endif %}>{{ tab.label }} ({{ "{:,}".format(tab.n) }})</a>{% endfor %}
+      </div>
+    </details>
+  </nav>
 </header>
 
-<nav class="tabs">
-  {% for tab in tabs %}<a class="{{ 'on' if f.status == tab.key else '' }}" href="/jobs?status={{ tab.key }}">{% if tab.key == 'favorites' %}{{ m.icon('star') }} {% endif %}{{ tab.label }} <span class="count">{{ "{:,}".format(tab.n) }}</span></a>{% endfor %}
-</nav>
-
-<form class="filterbar" method="get" action="/jobs" aria-label="{{ t('jobs.filter') }}">
+<div class="m-tools">
+  <details class="filters-pop"{{ ' open' if active_filters }}>
+    <summary class="btn small">{{ m.icon('search') }} {{ t('mt.filters') }}</summary>
+    <form class="filterbar" method="get" action="/jobs" aria-label="{{ t('jobs.filter') }}">
   <input type="hidden" name="status" value="{{ f.status }}">
   <label class="fb-search">{{ m.icon('search') }}<input type="search" name="q" aria-label="{{ t('jobs.search_label') }}" value="{{ f.q }}" placeholder="{{ t('jobs.search_ph') }}"></label>
   {% if f.status not in ('filtered',) %}<label class="fb-sel {{ 'on' if f.min_score is not none }}"><span>{{ t('jobs.score') }}</span><select name="min_score" aria-label="{{ t('jobs.min_score') }}"><option value="">{{ t('jobs.any') }}</option>{% for o in score_options %}<option value="{{ o.value }}" {{ 'selected' if f.min_score == o.value }}>{{ o.label }}</option>{% endfor %}</select></label>{% endif %}
@@ -32,23 +51,23 @@
   <label class="fb-sel fb-sort"><span>{{ t('jobs.sort') }}</span><select name="sort" aria-label="{{ t('jobs.sort_by') }}">{% for k in ['score', 'recent', 'company', 'favorites'] %}<option value="{{ k }}" {{ 'selected' if f.sort == k }}>{{ t('jobs.sort.' ~ k) }}</option>{% endfor %}</select></label>
   <noscript><button class="btn" type="submit">{{ t('jobs.apply_filters') }}</button></noscript>
 </form>
+  </details>
+</div>
 
 <div id="jobs-live" class="sr-only" role="status" aria-live="polite"></div>
 <div id="jobs-results">
-
-{% if plan %}{{ top.top_board(plan, blocked, board_suggestions) }}{% endif %}
 {% if active_filters %}<div class="active-filters"><span class="muted small">{{ t('jobs.showing_only') }}</span>{% for c in active_filters %}<span class="afchip">{{ c.label }}<button type="button" data-clear="{{ c.name }}" aria-label="{{ t('jobs.remove_filter', label=c.label) }}">{{ m.icon('x') }}</button></span>{% endfor %}<button type="button" class="link-btn" data-clear-all>{{ t('jobs.clear_all') }}</button></div>{% endif %}
-{% if plan and not rows %}
-<p class="muted">{{ t('jobs.in_top', count=total, total=total, target=plan.target) }}</p>
+<p class="muted small m-count">{{ t('jobs.count', n="{:,}".format((plan.board|length + rows|length) if plan else total)) }}</p>
+{% set cards = (plan.board if plan else []) %}
+{% if cards or rows %}
+<ul class="match-grid"{% if plan %} id="top-board" data-top-target="{{ plan.target }}"{% endif %}>
+  {% for r in cards %}{{ mt.match_card(r, blocked, r.below_threshold) }}{% endfor %}
+  {% for r in rows %}{{ mt.match_card(r, blocked) }}{% endfor %}
+</ul>
 {% else %}
-<p class="muted small">{{ t('jobs.count_more' if plan else 'jobs.count', n="{:,}".format(rows|length if plan else total)) }}</p>
+<div class="m-empty"><b>{{ t('jobs.empty_title') }}</b><p>{{ t('jobs.empty_text') }}</p>
+  <button class="btn primary" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ t('jobs.search') }}</button></div>
 {% endif %}
-
-{% for r in rows %}
-{{ top.job_card(r, blocked) }}
-{% else %}
-{% if not plan %}{% call m.empty('target', t('jobs.empty_title'), t('jobs.empty_text')) %}<button class="btn primary" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ t('jobs.search') }}</button>{% endcall %}{% endif %}
-{% endfor %}
 
 {% if pages > 1 %}
 <nav class="pager">
@@ -58,4 +77,6 @@
 </nav>
 {% endif %}
 </div>
+<p class="m-foot"><button class="link-btn" type="button" data-open-add>{{ t('mt.foot.add') }}</button> <span aria-hidden="true">·</span> <button class="link-btn" type="button" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ t('mt.foot.search') }}</button></p>
+</section>
 {% endblock %}

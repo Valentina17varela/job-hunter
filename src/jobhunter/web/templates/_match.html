@@ -1,0 +1,41 @@
+{% import "_macros.html" as m with context %}
+{% macro match_card(r, blocked, below=False) %}
+{% set low = below or r.status == 'below_threshold' or (r.score is not none and r.score < threshold) %}
+{% set visible = r.has_package or r.status in ('scored', 'selected', 'packaged', 'below_threshold') %}
+{% set pkg = {"id": "tailor", "jobs": [r.id]}|tojson|forceescape %}
+<li class="match-card">
+  <div class="mc-top">
+    <a class="mc-title" href="/jobs/{{ r.id }}">{{ r.title }}</a>
+    {% if r.score is not none %}<span class="score-pill{{ ' low' if low }}" title="{{ t('mt.score_title', score=r.score) }}">{{ t("mt.score", score=r.score) }}</span>{% endif %}
+  </div>
+  <div class="mc-sub">{{ r.company }} · {{ r.location or t("board.loc_none") }}{% if r.remote not in (r.location or '')|lower %} · {{ r.remote|mode_label }}{% endif %}</div>
+  {% if r.reason %}<p class="mc-why">{{ r.reason }}</p>{% endif %}
+  {% set notes = [] %}
+  {% if r.favorite_note %}{% set _ = notes.append(r.favorite_note) %}{% endif %}
+  {% if r.status == 'filtered' and r.filter_reason %}{% set _ = notes.append(t("board.filtered", reason=r.filter_reason|reason_text)) %}{% endif %}
+  {% for g in r.filter_flags|gate_flags %}{% set _ = notes.append(g|flag_label) %}{% endfor %}
+  {% if r.flags %}{% set _ = notes.append(t("board.verify", count=r.flags)) %}{% endif %}
+  {% if r.source == 'manual' %}{% set _ = notes.append(t("board.manual")) %}{% endif %}
+  {% if r.status not in ('scored', 'selected', 'filtered', 'below_threshold', 'packaged') %}{% set _ = notes.append(STATUS_LABELS.get(r.status, r.status)) %}{% endif %}
+  {% if r.stage and STAGE_LABELS[r.stage] != STATUS_LABELS.get(r.status, r.status) %}{% set _ = notes.append(STAGE_LABELS[r.stage]) %}{% endif %}
+  {% if r.is_favorite and r.status == 'closed' %}{% set _ = notes.append(t("board.closed")) %}{% endif %}
+  {% if r.is_favorite and (r.company|norm_company) in blocked %}{% set _ = notes.append(t("board.blocked")) %}{% endif %}
+  {% if notes %}<p class="mc-note">{{ notes|join(' · ') }}</p>{% endif %}
+  <div class="mc-foot">
+    <span class="mc-pay">{% if r.salary_max %}{{ t("board.per_year", amount=r.salary_max|money(r.salary_currency)) }}{% endif %}</span>
+    <div class="mc-actions">
+      <button class="save-btn{{ ' on' if r.is_favorite }}" type="button" data-star="{{ r.id }}" data-on-label="{{ t('mt.saved') }}" data-off-label="{{ t('mt.save') }}" aria-pressed="{{ 'true' if r.is_favorite else 'false' }}" title="{{ t('macro.favorite') }}"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-{{ 'star-fill' if r.is_favorite else 'star' }}"/></svg><span class="save-txt">{{ t('mt.saved') if r.is_favorite else t('mt.save') }}</span></button>
+      <a class="mc-review" href="/jobs/{{ r.id }}">{{ t("mt.review") }} {{ m.icon('arrow') }}</a>
+      <details class="more">
+        <summary class="icon-btn" aria-label="{{ t('board.more', title=r.title) }}">{{ m.icon('more') }}</summary>
+        <div class="menu">
+          {% if r.has_package %}<a href="/jobs/{{ r.id }}#package">{{ t("board.view_pkg") }}</a>
+          {% elif visible %}<button type="button" data-run='{{ pkg }}' data-label="{{ t('board.pkg_label', title=r.title|truncate(40)) }}" data-reload>{{ t("board.build_pkg") }}</button>{% endif %}
+          {% if not r.stage %}<button type="button" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}' data-top-check>{{ t("board.mark_applied") }}</button>
+          {% if r.status != 'ignored' %}<button type="button" data-not-for-me="{{ r.id }}" data-title="{{ r.title }}" data-company="{{ r.company }}">{{ t("board.not_for_me") }}</button>{% endif %}{% endif %}
+        </div>
+      </details>
+    </div>
+  </div>
+</li>
+{% endmacro %}

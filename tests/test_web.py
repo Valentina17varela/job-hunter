@@ -439,7 +439,7 @@ def test_building_one_posting_runs_only_that_posting(env):
 def test_job_list_defaults_to_best_matches_and_shows_cards_with_reasons(env):
     client = env[0]
     html = client.get("/jobs", headers=HOST).text
-    assert "Best matches" in html and "great fit" in html  # AI reason on the card
+    assert 'aria-current="page"' in html and "Best" in html and "great fit" in html  # AI reason
     assert "Sales Manager" not in html  # filtered out is not a best match
     assert "1 thing to verify" in html  # the red flag count is surfaced
     filtered = client.get("/jobs?status=filtered", headers=HOST).text
@@ -451,7 +451,7 @@ def test_job_list_defaults_to_best_matches_and_shows_cards_with_reasons(env):
 
 def test_tabs_show_counts(env):
     html = env[0].get("/jobs", headers=HOST).text
-    for label in ("Best matches", "All evaluated", "Applied", "Filtered out", "Everything"):
+    for label in ("Best", "All scored", "Saved", "Applied", "Filtered out", "Everything"):
         assert label in html
 
 
@@ -476,7 +476,8 @@ def test_dashboard_pipeline_steps_carry_their_own_state(env):
 
 def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
     client = env[0]
-    for url in ("/jobs", "/jobs/1", "/pipeline", "/packages", "/run", "/settings"):
+    assert 'aria-label="Your pipeline"' not in client.get("/jobs", headers=HOST).text  # light frame
+    for url in ("/jobs/1", "/pipeline", "/packages", "/run", "/settings"):
         html = client.get(url, headers=HOST).text
         assert 'aria-label="Your pipeline"' in html, url
         for title in ("Search", "Score", "Package", "Apply"):
@@ -628,7 +629,7 @@ def test_below_threshold_is_explained_as_the_ai_match_score_not_salary(env):
         and "not your salary or location criteria" in html
     )
     assert "Below match score" in html
-    assert "Below match score" in client.get("/jobs?status=below_threshold", headers=HOST).text
+    assert "score-pill low" in client.get("/jobs?status=below_threshold", headers=HOST).text
 
 
 def test_add_posting_api_and_pages(env):
@@ -902,11 +903,11 @@ def test_interview_controls_have_names(env):
 
 def test_page_chrome_has_skip_link_landmarks_and_current_page(env):
     client = env[0]
-    html = client.get("/jobs", headers=HOST).text
+    html = client.get("/pipeline", headers=HOST).text
     assert 'class="skip-link" href="#main"' in html and '<main id="main"' in html
     assert '<nav aria-label="Main">' in html and 'aria-label="Job Hunter"' in html
     assert html.count('aria-current="page"') == 1
-    assert ">Matches" in html.split('aria-current="page"')[1][:300]
+    assert ">Applications" in html.split('aria-current="page"')[1][:300]
     assert 'id="theme-toggle"' in html and 'aria-pressed="false"' in html
 
 
@@ -924,9 +925,12 @@ def test_announcements_and_status_regions(env):
 def test_score_ring_star_and_icons_have_accessible_names(env):
     client = env[0]
     html = client.get("/jobs?status=all", headers=HOST).text
-    assert 'role="img" aria-label="AI match score 91 of 100"' in html
-    assert 'class="star' in html and 'aria-label="Favorite"' in html
+    assert 'title="AI match score: 91 of 100"' in html  # the pill says its meaning
+    assert "data-star" in html and 'aria-pressed="false"' in html and "Save</span>" in html
     assert '<svg class="ic" aria-hidden="true" focusable="false">' in html
+    page = client.get("/jobs/1", headers=HOST).text
+    assert 'role="img" aria-label="AI match score 91 of 100"' in page
+    assert 'class="star' in page and 'aria-label="Favorite"' in page
     assert 'rel="noopener"' in client.get("/packages", headers=HOST).text
 
 
@@ -981,7 +985,8 @@ def test_job_cards_are_quiet_and_dismissal_is_one_action(env):
     html = env[0].get("/jobs?status=best", headers=HOST).text
     assert ">Hide<" not in html and "data-not-for-me" in html  # Hide merged into Not for me
     assert 'class="more"' in html  # secondary actions live in an overflow menu
-    assert len(re.findall(r'btn small primary" (?:data-run|href)', html)) == 0  # none per card
+    grid = html.split('<ul class="match-grid"')[1].split("</ul>")[0]
+    assert len(re.findall(r'btn small primary" (?:data-run|href)', grid)) == 0  # none per card
 
 
 def test_posting_page_has_one_primary_and_a_workspace(env):
@@ -1020,7 +1025,7 @@ def test_applications_board_starts_with_the_ready_column(env):
 def test_matches_and_settings_are_composed_pages(env):
     client = env[0]
     jobs = client.get("/jobs", headers=HOST).text
-    assert "ranked by how well" in jobs and 'class="page-head"' in jobs
+    assert 'class="m-head"' in jobs and 'class="match-grid"' in jobs and 'class="pills"' in jobs
     settings = client.get("/settings", headers=HOST).text
     assert 'class="settings-ws"' in settings and 'class="settings-panels"' in settings
     assert settings.index('id="settings-tabs"') < settings.index('class="settings-panels"')
@@ -1212,7 +1217,7 @@ def test_the_guide_page_hides_the_menu_and_shows_the_options_as_a_carousel(tmp_p
     )
     client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
     html = client.get("/", headers=HOST).text
-    assert '<body class="guide-page">' in html  # the stylesheet hides the bar's menu on this page
+    assert '<body class="light-frame guide-page">' in html  # the light frame of the stage
     assert 'role="region" aria-roledescription="carousel"' in html
     assert html.count('class="option"') == 6 and "Previous option" in html and "Next option" in html
     assert '<body class="">' in client.get("/dashboard", headers=HOST).text  # other pages keep it

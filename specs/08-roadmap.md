@@ -27,18 +27,19 @@ One flat, numbered list in build order: finished tasks are checked, the rest fol
 19. [x] Agent-ready repository: `CLAUDE.md` (commands, definition of done, code map), `AGENTS.md`, `specs/README.md` (index, statuses, template); specs 00-09 brought up to date
 20. [x] Demo workspace (`scripts/seed_demo.py`) and README
 21. [ ] **The guide** (the mascot): leads setup with a typed conversation and then asks what to do today; sprite animation, ES | EN for the whole page, Home becomes a minimal stage — [27](27-guided-hunter.md) · seven slices; slices 1 (sprites and the stage), 3 (setup conversation) and 4 (CV step) done; 2 (language infrastructure) and 6 (every page in Spanish) done; only 7 (close) is left (replaces the old setup-wizard idea)
-22. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; slice 1 (gates) done, 2 to 5 pending
-23. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
-24. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
-25. [ ] **Market insights**: skills demand, gaps vs your CV, what a single rule discards, pay — [13](13-market-insights.md) · gains from The Muse and some weeks of data
-26. [ ] **Offer negotiation helper** — [17](17-offer-negotiation.md) · needs the pay percentiles of the insights task
-27. [ ] **Interview preparation kit**, on demand once a company answers — [12](12-interview-prep.md)
-28. [ ] **More keyless sources**, one task each: Landing.jobs, JustJoin.it, 4 Day Week, Jobspresso, CryptocurrencyJobs, Hacker News "Who is hiring?" — [14 §7](14-new-sources-api-keys.md)
-29. [ ] **More company-board ATS**: Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite — [14 §7](14-new-sources-api-keys.md)
-30. [ ] **Interview story bank** (reusable STAR+R stories traceable to the CV) — [12 §12](12-interview-prep.md) · after the interview kit
-31. [ ] **Funnel patterns**: which sources and companies advance or ghost you — [13 §12](13-market-insights.md) · needs weeks of real data
-32. [ ] **Adzuna and Jooble sources**, once there are keys — [14](14-new-sources-api-keys.md)
-33. [ ] **OpenAI-compatible LLM backend** (Ollama, LM Studio, OpenRouter, OpenAI, Groq, Gemini) — [20](20-openai-compatible-backend.md) · deliberately last: the project stays on Claude (subscription or API) until everything else is done, then opens to other models
+22. [ ] **Minimal, guided pages**: Seeker sits in a corner outside Home and the pages follow the stage's style, starting with Matches — [28](28-minimal-pages.md)
+23. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; slice 1 (gates) done, 2 to 5 pending
+24. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
+25. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
+26. [ ] **Market insights**: skills demand, gaps vs your CV, what a single rule discards, pay — [13](13-market-insights.md) · gains from The Muse and some weeks of data
+27. [ ] **Offer negotiation helper** — [17](17-offer-negotiation.md) · needs the pay percentiles of the insights task
+28. [ ] **Interview preparation kit**, on demand once a company answers — [12](12-interview-prep.md)
+29. [ ] **More keyless sources**, one task each: Landing.jobs, JustJoin.it, 4 Day Week, Jobspresso, CryptocurrencyJobs, Hacker News "Who is hiring?" — [14 §7](14-new-sources-api-keys.md)
+30. [ ] **More company-board ATS**: Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite — [14 §7](14-new-sources-api-keys.md)
+31. [ ] **Interview story bank** (reusable STAR+R stories traceable to the CV) — [12 §12](12-interview-prep.md) · after the interview kit
+32. [ ] **Funnel patterns**: which sources and companies advance or ghost you — [13 §12](13-market-insights.md) · needs weeks of real data
+33. [ ] **Adzuna and Jooble sources**, once there are keys — [14](14-new-sources-api-keys.md)
+34. [ ] **OpenAI-compatible LLM backend** (Ollama, LM Studio, OpenRouter, OpenAI, Groq, Gemini) — [20](20-openai-compatible-backend.md) · deliberately last: the project stays on Claude (subscription or API) until everything else is done, then opens to other models
 
 ## Not specified yet
 

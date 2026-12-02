@@ -73,6 +73,12 @@
 
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   {% block footer %}{% endblock %}
+  {% block companion %}
+  <div class="companion" id="companion" aria-hidden="true">
+    <div class="companion-say" id="companion-say">{% block companion_say %}{% endblock %}</div>
+    <div class="seeker" id="companion-seeker" style="aspect-ratio: {{ SEEKER.width }} / {{ SEEKER.height }}" data-base="/static/img/seeker/" data-v="{{ sprite_v }}" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
+  </div>
+  {% endblock %}
 
   {% import "_macros.html" as m %}
   {% include "_add_posting.html" %}
@@ -99,6 +105,7 @@
   <script type="application/json" id="i18n">{{ i18n_strings|tojson }}</script>
   <script src="{{ asset('i18n.js') }}"></script>
   <script src="{{ asset('app.js') }}"></script>
+  <script src="{{ asset('companion.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

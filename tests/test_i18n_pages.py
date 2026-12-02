@@ -125,7 +125,7 @@ def test_english_stays_byte_identical_for_the_texts_with_markup_and_apostrophes(
 def test_the_plural_and_markup_texts_use_the_language_of_the_request(env):  # noqa: F811
     client = env[0]
     es = client.get("/jobs", headers=ES).text
-    assert re.search(r"<b>[\d,]+</b> mejores? ofertas? de <b>[\d,]+</b>", es)
-    assert "ordenadas según qué tan bien encajan con tu CV" in es
+    assert re.search(r"\d+ ofertas? que valen? la pena revisar, de [\d,]+ evaluadas", es)
+    assert "Ver oferta" in es
     job = client.get("/jobs/2", headers=ES).text
     assert "Aún sin puntuar" in job or "Sin puntuar" in job

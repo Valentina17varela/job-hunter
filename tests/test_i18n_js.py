@@ -50,7 +50,7 @@ def test_plural_keys_come_in_pairs():
 def test_the_catalog_merges_the_fragments():
     assert i18n.translate("js.app.undo", "es") == "Deshacer"
     assert i18n.translate("js.app.undo", "en") == "Undo"
-    assert i18n.translate("js.app.top.score", "es", count=2) == "Calificar 2 reemplazos"
+    assert i18n.translate("js.app.top.score", "es", count=2) == "Puntuar 2 reemplazos"
 
 
 @pytest.fixture

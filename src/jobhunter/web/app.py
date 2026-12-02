@@ -56,6 +56,8 @@ from jobhunter.web.runner import (
 )
 
 HERE = Path(__file__).parent
+# The pages of the light top bar (the stage and the redesigned pages).
+LIGHT_NAV = ("home", "search", "jobs", "pipeline", "settings")
 # The author, shown in the stage footer. A link with an empty address is not drawn.
 AUTHOR = {
     "name": "Valentina Varela",
@@ -471,6 +473,7 @@ def create_app(
             "lang": lang,
             "t": i18n.translator(lang),
             "i18n_strings": i18n.script_strings(lang),
+            "sprite_v": sprite_version(),
         }
 
     def request_tr(request: Request) -> Translator:
@@ -569,9 +572,7 @@ def create_app(
         return render(
             request, "stage.html", active="home", setup=setup, line=line, ask=ask,
  guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
-            question=question, can_resume=bool(guide.skipped(conn)),
-            sprite_v=sprite_version(),
-            nav=("home", "search", "jobs", "pipeline", "settings"),
+            nav=LIGHT_NAV, question=question, can_resume=bool(guide.skipped(conn)),
         )  # fmt: skip
 
     @app.post("/api/guide/{action}")
@@ -713,7 +714,9 @@ def create_app(
             board_ids = {r["id"] for r in plan["board"]}
             rows = [r for r in rows if r["id"] not in board_ids]
         return render(
-            request, "jobs.html", active="jobs", rows=rows, total=total, page=page,
+            request, "jobs.html", active="jobs", nav=LIGHT_NAV,
+            threshold=config.scoring.score_threshold,
+            rows=rows, total=total, page=page,
             plan=plan, board_suggestions=top_board.suggestions(conn, tr) if plan else [],
             pages=max(1, -(-total // PAGE_SIZE)), counts=counts, sources=sources, tabs=tabs,
             qs=urlencode({k: v for k, v in {"status": status, "source": source, "q": q,
