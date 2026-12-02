@@ -1,4 +1,4 @@
-"""The Top matches board: the best-fit postings you have not dismissed (see specs/22).
+"""The Top matches board: the best-fit postings you have not dismissed (see specs/09 §2.1).
 
 Ranking is pure data already stored (free and instant). Scoring more postings to fill the board
 is a separate, person-started step; `fill_candidates` only chooses which ones deserve the calls.

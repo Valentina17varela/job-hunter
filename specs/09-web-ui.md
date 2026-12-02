@@ -13,24 +13,30 @@ Goal: one place, on `http://127.0.0.1:<port>`, to **see** the whole flow (funnel
 
 ## 2. Pages
 
+A navy top bar (mascot, the six pages, theme toggle) and, on every page but Home, a four-stage pipeline strip (Search, Score, Package, Apply) with a live count per stage and the next step marked.
+
 | Page | What it shows / does |
 |---|---|
-| **Home** `/` | Funnel counts by status (fetched → filtered/passed → scored → selected → packaged → applied → interviewing → offer), rejections by filter rule, LLM calls/tokens today, last fetch per source, health (LaTeX, claude login, CV). Buttons to start the common runs |
-| **Job matches** `/jobs` | Table with search and filters (status, source, min score, remote mode, company), sortable by score/date. Click → detail |
-| **Posting detail** `/jobs/<id>` | Title, company, location, mode, salary, link, description, filter verdict + flags (live `explain`), score, verdict, matches, gaps, red flags, package links. Actions: mark applied, ignore, create/rebuild a package (available for every posting, not only selected ones) |
-| **Applications** `/pipeline` | Kanban of applications: Applied → Screening → Interviewing → Offer → Accepted / Rejected / Withdrawn / Ghosted. Move cards, add notes, schedule interviews (kind, date, notes, outcome) |
-| **Documents** `/packages` | Generated packages (cv.pdf, cover_letter.pdf, recruiter message, notes, verification result) with preview links |
-| **Actions** `/run` | Every stage and option with a description: fetch, filter (`run`/`refilter`), score, tailor, companies check/discover, cv check, doctor; dry-run toggle; live log; history of recent runs. Shows a cost note for LLM stages |
-| **Add a posting** (dialog on Home and Job matches) | Link + *Fetch details* (one SSRF-safe request, spec 10) or pasted text; reviewed fields; saved as a `manual` posting that skips the filter and gets *Score this posting with AI* / *Build package* |
-| **Settings** `/settings` | **Everything is editable**: search criteria (tag inputs, checkboxes), AI engine/model/threshold/tone/limits, sources, the company list, the LaTeX CV and the cover-letter template, with plain-language hints, "Save & re-filter", field-level validation errors and the doctor checks |
+| **Home** `/` | Headline banner, the four-stage pipeline (each stage with its count, state and action; the current one is marked *Next* and carries the page's one filled button), notes (quiet applications, a source not enabled), the top matches, applications and upcoming interviews, and the funnel and filter reasons behind a disclosure. The system check appears only when something required fails |
+| **Matches** `/jobs` | Tabs (Best matches, All evaluated, Applied, Filtered out, Everything, Favorites), a filter bar that applies as you choose (search, score, sort; *More filters*: source, posted, mode, favorites only), the **top board** and rows. On *Filtered out* each row says which rule discarded it |
+| **Posting** `/jobs/<id>` | The posting on the left (why it matches, criteria with the quoted checks, text, history); a sticky decision rail on the right with the score, the one primary action, the package, notes and interviews |
+| **Applications** `/pipeline` | Board: Ready to apply, Applied, Screening, Interviewing, Offer; closed stages in a collapsed group. Stage changes offer Undo |
+| **Documents** `/packages` | Generated packages: PDFs, checks, recruiter message, delete |
+| **Actions** `/run` | Every stage and maintenance command grouped by pipeline stage, with options, dry run, live log and history |
+| **Add a posting** (dialog) | Link + *Fetch details* (one SSRF-safe request) or pasted text; saved as a `manual` posting that skips the filter |
+| **Settings** `/settings` | A side menu showing one section at a time (criteria, AI and documents, sources, CV and letter, system) and one save bar (*Save*, *Save & re-filter*) that enables itself when something changed |
 
-### 2.1 UX decisions (v2)
+### 2.1 Behavior decisions
 
-- **Platform identity:** a "personal job-search copilot", local-first. The sidebar and hero say so; the side card states that nothing runs by itself and nothing is sent for the person.
-- **Guided workflow on Home:** three steps (Search → Review matches → Prepare & apply) with one button each, a plain-language "What to do next" list computed from the data, four KPIs, upcoming interviews, a log-scaled funnel and friendly names for filter rules.
-- **Actions run in place:** every button (Home, Job matches, a posting, Documents, Actions) starts a whitelisted run and streams its log into a docked panel available on every page; the active run survives page navigation (`sessionStorage`) and the page refreshes itself when a run finishes.
-- **Job matches** are cards (score ring, AI reason, "N things to verify", one-click Build package / I applied / Hide) with tabs (Best matches, All evaluated, Applied, Filtered out, Everything, ★ Favorites), a *Favorites only* toggle and a *Favorites first* sort. Every card and posting page has a ★ toggle (spec 11); a posting page also has a favorite note and *Block this company*.
-- **`search` stage** = fetch + filter (everything that needs no AI) so the first button on Home is free.
+- **Everything runs in place:** each button starts a whitelisted run and streams its log into a docked panel on every page; the active run survives navigation and the page refreshes when it finishes. The `search` stage is fetch + filter (no AI), so the first button is free.
+- **One filled primary per area**, and it is the next step. Everything else is secondary; row actions live in a **⋯** menu (placed with fixed coordinates so a scrolling parent cannot clip it).
+- **Top matches:** a board that always tries to show the best `scoring.top_matches_count` (default 5) postings you have not dismissed: above-threshold first, then the best of the rest clearly labelled *below your threshold*. *Not for me* (optional reason) hides a posting for good and the next best takes its place; the reasons are only counted and produce suggestions, they never change settings. When fewer are scored, a card offers to score the most promising unscored postings (free pre-rank, capped by the call limit) on a button press. `jobhunter top [--fill]` is the CLI twin.
+- **Matches filters** live in the address (shareable), debounce 300 ms, and are announced in a live region. *Posted* filters what you see; `search.max_age_days*` decides what the search keeps.
+- **Gates** (spec 26): optional work-rights and language checks mark a posting (*Check eligibility*, *Check language*) with the quoted sentence, or filter it out, per setting; silence is never called eligible.
+- **Favorites and block list** (spec 11): a star on every row and posting, a note on the posting, *Block this company*.
+- **Applications:** *Mark as applied* is a per-posting action; moving a card offers Undo; cards say "applied N days ago".
+- **Voice:** second person, buttons carry their verb and amount ("Build 6 packages"), no raw tokens.
+- **Interaction:** after an action that reloads the page, scroll and focus are restored; same-origin navigation cross-fades; everything honours `prefers-reduced-motion`.
 
 ### 2.2 Editing configuration (security and safety)
 
@@ -41,11 +47,12 @@ Goal: one place, on `http://127.0.0.1:<port>`, to **see** the whole flow (funnel
 
 ### 2.3 Visual identity
 
-Orange brand, mascot, self-hosted Plus Jakarta Sans, design tokens in `static/tokens.css` (light by default, optional dark theme from a sidebar toggle stored in the browser), components in `static/style.css`. Decisions and contrast-checked values: [18](18-frontend-redesign.md). Pages work down to ~390 px. Smoke tests guard: no external assets, one `h1` per page, labelled controls.
+The look is "Flight Deck", documented in the root `DESIGN.md` (palette, type, shapes, components) with the product rules in `PRODUCT.md`. All values live in `static/tokens.css` (light by default, optional dark theme stored in the browser); components in `static/style.css`, which may not contain colour, shadow, size or z-index literals (`tests/test_css.py`). Pages work down to ~390 px. Smoke tests guard: no external assets, one `h1` per page, labelled controls.
 
 ### 2.4 Endpoints added by features
 
 - `POST /api/postings/fetch {url}` → extracted fields (one SSRF-safe page fetch) and `POST /api/postings {fields}` → `{id, created, blocked, url}` (spec 10).
+- `GET /api/top` (top-board check after a dismissal), `POST /api/jobs/{id}/ignore` (*Not for me* with `reason`), `GET /api/health` (cached 60 s).
 - Favorites and block-list endpoints (spec 11): star, note, block company.
 
 ### 2.5 Planned UI additions (specs only)

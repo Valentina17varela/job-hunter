@@ -1,4 +1,4 @@
-"""Guards for the stylesheet system (spec 24, slice 1): tokens in one place, one rule each."""
+"""Guards for the stylesheet system : tokens in one place, one rule each."""
 
 import re
 from pathlib import Path
@@ -88,7 +88,7 @@ def test_scale_tokens_exist():
         assert f"{name}:" in TOKENS, name
 
 
-# --- surface language (spec 24, slice 3) ---------------------------------------------------
+# --- surface language ---------------------------------------------------
 
 APP = (STATIC.parent / "app.py").read_text()
 

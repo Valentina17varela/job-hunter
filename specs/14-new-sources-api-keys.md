@@ -105,7 +105,7 @@ Not verifiable here (both answer 400/403 without credentials); the facts below c
 | CryptocurrencyJobs | RSS | Remote Web3 roles | `https://cryptocurrencyjobs.co/index.xml` |
 | Hacker News "Who is hiring?" | Algolia API | Monthly thread, parsed comments | HN Algolia search for the current thread |
 
-More **company-board ATS** (they register as `ats` values for `companies.yaml`, spec 19 §5): Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite. Each is a small adapter over a public per-company endpoint; same fixture-and-contract-test rules.
+More **company-board ATS** (they register as `ats` values for `companies.yaml`, see `docs/ADDING_A_SOURCE.md`): Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite. Each is a small adapter over a public per-company endpoint; same fixture-and-contract-test rules.
 
 Order: The Muse (§2), Get on Board, Himalayas, then the rest by value after reading the real data. Each source is its own small task; none is added without checking its terms. Boards that answered with bot protection or were retired in the reviewed project are not attempted.
 

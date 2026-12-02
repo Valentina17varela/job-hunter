@@ -1,4 +1,4 @@
-/* Design tokens (spec 25, "Flight Deck"). Light is ALWAYS the default; dark only when chosen (data-theme="dark").
+/* Design tokens ("Flight Deck"). Light is ALWAYS the default; dark only when chosen (data-theme="dark").
    Palette comes from the mascot: navy ink, teal for information, one amber accent with navy text on it.
    Every color pair was checked for WCAG contrast: text >= 4.5:1, controls and focus >= 3:1.
    This file is the only place that defines colors, shadows, radii, type, weights, layers and spacing. */

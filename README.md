@@ -234,7 +234,7 @@ erDiagram
 
 ### Web UI
 
-The interface is "The Flight Deck" ([`DESIGN.md`](DESIGN.md), [spec 25](specs/25-visual-overhaul.md)): a navy top bar with the mascot and the six pages, and a four-stage pipeline (Search, Score, Package, Apply) with a live count per stage and the next step marked, shown on every page and large on Home. Fonts (Bricolage Grotesque, Atkinson Hyperlegible Next, Spline Sans Mono) are self-hosted and there are no external requests. Amber is reserved for the main action and the match score, everything else is neutral so the next step stands out. It is light by default; a button in the top bar switches to an optional dark theme that your browser remembers (applied before the page paints, so there is no flash). It is built to be usable without a mouse or with a screen reader: every control has an accessible name, status messages are announced, there is a skip link, the focus ring is always visible, motion respects `prefers-reduced-motion`, and unknown pages get a proper 404.
+The interface is "The Flight Deck" ([`DESIGN.md`](DESIGN.md)): a navy top bar with the mascot and the six pages, and a four-stage pipeline (Search, Score, Package, Apply) with a live count per stage and the next step marked, shown on every page and large on Home. Fonts (Bricolage Grotesque, Atkinson Hyperlegible Next, Spline Sans Mono) are self-hosted and there are no external requests. Amber is reserved for the main action and the match score, everything else is neutral so the next step stands out. It is light by default; a button in the top bar switches to an optional dark theme that your browser remembers (applied before the page paints, so there is no flash). It is built to be usable without a mouse or with a screen reader: every control has an accessible name, status messages are announced, there is a skip link, the focus ring is always visible, motion respects `prefers-reduced-motion`, and unknown pages get a proper 404.
 
 `uv run jobhunter ui --open` serves a local dashboard on `127.0.0.1`. Every button runs the same command as the CLI and streams its log into a panel on the page.
 
@@ -416,7 +416,7 @@ Only public APIs and feeds (the full table with terms links is [`docs/SUPPORTED_
 config/            config.example.yaml, company_candidates.txt, letter_template.example.tex (committed)
                    config.yaml, companies.yaml, cv/ (yours, gitignored)
 specs/             design specs (source of truth) and the roadmap
-design/            inputs of the visual identity: palette, logo, project brief
+design/brand/logo/  the mascot
 scripts/           seed_demo.py (same as `jobhunter demo`), check_docs.py (CI: docs, specs, config in sync)
 docs/               SETUP, FAQ, ADDING_A_SOURCE, SUPPORTED_SOURCES (generated), images/ (README screenshots)
 .github/           CI workflow, issue and PR templates

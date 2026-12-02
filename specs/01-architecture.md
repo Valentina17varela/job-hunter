@@ -27,7 +27,7 @@ job-hunter/
 ├── CLAUDE.md, AGENTS.md    # conventions for agents; definition of done
 ├── README.md, LICENSE      # what works today; MIT
 ├── specs/                  # source of truth (index + template in specs/README.md)
-├── design/                 # visual identity inputs: palette, logo, brief (spec 18)
+├── design/brand/logo/      # the mascot (binding brand asset)
 ├── docs/images/            # README screenshots
 ├── scripts/seed_demo.py    # fictional workspace for the UI / screenshots
 ├── config/
@@ -94,7 +94,7 @@ class Source(Protocol):
     async def fetch(self, http: HttpClient) -> list[Job]: ...  # raises on failure
 ```
 
-Adding a source = one new file + registration in `sources/__init__.py` (`build_sources`, which reads the registry). The rest of the pipeline is unchanged. Each module registers itself in `sources/registry.py`; a contract test (`tests/test_source_contract.py`) checks every source ([19](19-open-source-ready.md) §5).
+Adding a source = one new file + registration in `sources/__init__.py` (`build_sources`, which reads the registry). The rest of the pipeline is unchanged. Each module registers itself in `sources/registry.py`; a contract test (`tests/test_source_contract.py`) checks every source (see `docs/ADDING_A_SOURCE.md`).
 
 ## 5. Error handling
 

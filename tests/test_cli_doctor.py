@@ -75,7 +75,7 @@ def test_search_stage_is_fetch_plus_filter_and_needs_no_ai():
     assert "Stages: fetch, filter" in result.stdout and "score" not in result.stdout
 
 
-# --- fix hints per system (spec 19) ------------------------------------------------------------
+# --- fix hints per system ------------------------------------------------------------
 
 
 def test_system_detection(monkeypatch):

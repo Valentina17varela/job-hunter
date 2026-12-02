@@ -48,7 +48,7 @@ Local models are weaker and the pipeline must not silently degrade:
 
 - Settings → AI & documents: backend selector gains *Any OpenAI-compatible server*; fields for `base_url`, `api_key_env` (name only, with a "set / not set" indicator that reads the environment of the running UI process, never the value), `structured_output`, and the two model names. The locked-fields rule is unchanged: nothing here chooses a file or runs a program.
 - `jobhunter doctor` shows the backend, URL, key "set / not set", whether `/models` is reachable and the model is listed, and the structured-output probe.
-- Presets documented in `docs/RUNNING_CHEAP.md` (spec 19 §6) with copy-paste configs: Ollama, LM Studio, OpenRouter, OpenAI, Groq, Gemini's OpenAI-compatible endpoint, and a note on rough cost per 100 scored postings per option.
+- Presets documented in `docs/SETUP.md` with copy-paste configs: Ollama, LM Studio, OpenRouter, OpenAI, Groq, Gemini's OpenAI-compatible endpoint, and a note on rough cost per 100 scored postings per option.
 
 ## 5. Tests
 

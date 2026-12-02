@@ -651,7 +651,7 @@ def test_fetch_posting_api_refuses_private_hosts(env):
     assert client.post("/api/postings/fetch", json={}, headers=HOST).status_code == 400
 
 
-# --- redesign smoke tests (spec 18 §7) ---------------------------------------------------------
+# --- redesign smoke tests ---------------------------------------------------------
 
 PAGES = ("/", "/jobs", "/jobs?status=all", "/jobs/1", "/jobs/2", "/jobs/3", "/pipeline",
          "/packages", "/run", "/settings")  # fmt: skip
@@ -771,7 +771,7 @@ def test_home_points_to_sources_that_exist_but_are_not_enabled(env, tmp_path):
     assert 'class="todo-ic info"' in html  # information is sky, not amber
 
 
-# --- freshness filter and live filtering (spec 23) -------------------------------------------
+# --- freshness filter and live filtering -------------------------------------------
 
 
 def _date_postings(conn):
@@ -865,7 +865,7 @@ def test_settings_points_to_the_posted_filter(env):
     assert "Posted</b> filter" in html
 
 
-# --- accessibility and theming floor (spec 24, slice 2) -----------------------------------------
+# --- accessibility and theming floor -----------------------------------------
 
 
 def test_settings_labels_are_associated_with_their_controls(env):

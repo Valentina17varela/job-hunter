@@ -435,7 +435,7 @@
     }));
   }
 
-  // ---------- Job matches: filters apply as you choose (spec 23) ----------
+  // ---------- Job matches: filters apply as you choose ----------
   const filterForm = document.querySelector('form.filterbar');
   const resultsBox = document.getElementById('jobs-results');
   if (filterForm && resultsBox) {
@@ -504,7 +504,7 @@
     });
   }
 
-  // ---------- top matches: notice after hiding / not-for-me / applying (spec 22) ----------
+  // ---------- top matches: notice after hiding / not-for-me / applying ----------
   const NOTICE_KEY = 'jh_top_check';
   const notice = document.getElementById('top-notice');
 

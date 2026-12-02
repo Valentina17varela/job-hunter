@@ -34,13 +34,13 @@ Started by hand from the CLI or the UI; every stage (fetch, filter, score, tailo
 
 ## Brand Commitments
 
-The mascot logo is binding: an eagle head with dark sunglasses in navy, teal and white with an amber beak (`design/brand/logo/logo.png`, 1024 px opaque master; `logo_no_background.png`, 500 px transparent). It is the only identity asset the author confirmed wanting. `design/brand/palette.md` (Kinetic Horizon) and `design/project_brief.md` are earlier design inputs (spec 18). The current look is "The Quiet Cockpit" (spec 24, `DESIGN.md`): neutral surfaces with one orange voice. Neither earlier input is binding.
+The mascot logo is binding: an eagle head with dark sunglasses in navy, teal and white with an amber beak (`design/brand/logo/logo.png`, 1024 px opaque master; `logo_no_background.png`, 500 px transparent). It is the only identity asset the author confirmed wanting. The current look is documented in `DESIGN.md`; only the mascot is binding.
 
 ## Evidence on Hand
 
 - Logo files in `design/brand/logo/`.
 - A fictional demo workspace (`uv run python scripts/seed_demo.py` or `jobhunter demo`) and screenshots in `docs/images/`.
-- Specs in `specs/` including the frontend redesign (18), top matches (22), live filters (23) and the UI refinement (24), plus the design reviews in `docs/design-audit/`.
+- Specs in `specs/` (the roadmap and the living specs describe the system today).
 - No real user testimonials, usage data or other users' feedback yet. Do not fabricate any.
 
 ## Product Principles

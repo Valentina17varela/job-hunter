@@ -1,4 +1,4 @@
-/* Job Hunter UI components (spec 25, "Flight Deck"). Colors, shadows, radii, type and layers come from tokens.css; nothing here is a literal color. No external assets.
+/* Job Hunter UI components ("Flight Deck"). Colors, shadows, radii, type and layers come from tokens.css; nothing here is a literal color. No external assets.
    One block per component, base rules first, then variants and states; responsive rules at the end. */
 
 /* ---- Base ---- */

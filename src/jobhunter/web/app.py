@@ -799,7 +799,7 @@ def create_app(
     async def api_ignore(request: Request, job_id: int) -> Any:
         body = await request.json()
         reason = body.get("reason")
-        if reason:  # "Not for me": hide it and record why (only counted, spec 22)
+        if reason:  # "Not for me": hide it and record why (only counted)
             applications.dismiss(db(cfg()), job_id, str(reason), body.get("note"))
         else:
             applications.ignore(db(cfg()), job_id, body.get("note"))

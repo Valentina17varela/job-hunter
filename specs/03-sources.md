@@ -4,7 +4,7 @@
 
 Only sources with a **documented public API or feed**. No login, no browser, no scraping of sites that forbid it.
 
-> A new source is one module that registers itself in the source registry; see `docs/ADDING_A_SOURCE.md` and spec 19 §5.
+> A new source is one module that registers itself in the source registry; see `docs/ADDING_A_SOURCE.md`.
 
 ## 1. Strategy: breadth first, depth second
 
