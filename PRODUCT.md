@@ -34,7 +34,7 @@ Started by hand from the CLI or the UI; every stage (fetch, filter, score, tailo
 
 ## Brand Commitments
 
-The mascot logo is binding: an eagle head with dark sunglasses in navy, teal and white with an amber beak (`design/brand/logo/logo.png`, 1024 px opaque master; `logo_no_background.png`, 500 px transparent). It is the only identity asset the author confirmed wanting. The current look is documented in `DESIGN.md`; only the mascot is binding.
+The brand mark is a **magnifying glass with three claw marks** (amber on navy; the `i-mark` symbol and `scripts/build_icons.py`), next to the "Job Hunter" wordmark. The eagle with sunglasses is **Seeker**, the guide: it lives on the stage as an animated sprite and is no longer used as a logo or icon (the old `design/brand/logo/` files stay as design inputs). The current look is documented in `DESIGN.md`.
 
 ## Evidence on Hand
 

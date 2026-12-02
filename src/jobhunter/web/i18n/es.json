@@ -147,5 +147,9 @@
  "js.cv.not_compiled": "Guardado, pero no compiló.",
  "js.cv.warning": "{text} (el texto marcado es lo que llega a la IA)",
  "js.cv.file_too_big": "Ese archivo pesa más de 512 KB.",
- "js.cv.proposal": "Esta es una propuesta. Revísala, corrige lo que esté mal y envíala."
+ "js.cv.proposal": "Esta es una propuesta. Revísala, corrige lo que esté mal y envíala.",
+ "foot.by": "Job Hunter por {author}",
+ "foot.github": "Perfil de GitHub",
+ "foot.linkedin": "Perfil de LinkedIn",
+ "nav.search": "Buscar"
 }

@@ -56,6 +56,12 @@ from jobhunter.web.runner import (
 )
 
 HERE = Path(__file__).parent
+# The author, shown in the stage footer. A link with an empty address is not drawn.
+AUTHOR = {
+    "name": "Valentina Varela",
+    "github": "https://github.com/Valentina17varela",
+    "linkedin": "https://www.linkedin.com/in/valentinavarelaalzate",
+}
 SEEKER = json.loads((HERE / "static" / "img" / "seeker" / "manifest.json").read_text())
 PAGE_SIZE = 50
 SERVED_SUFFIXES = {".pdf", ".tex", ".md", ".json", ".txt"}
@@ -494,6 +500,7 @@ def create_app(
         NOT_FOR_ME_REASONS=LocalizedLabels("py.nfm", top_board.REASONS),
         asset=asset_url,
         SEEKER=SEEKER,
+        AUTHOR=AUTHOR,
         run_verb=lambda i: run_verb(i),
         MODE_LABELS=LocalizedLabels("py.mode", MODE_LABELS),
         source_label=lambda n: source_label(n),
@@ -564,6 +571,7 @@ def create_app(
  guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
             question=question, can_resume=bool(guide.skipped(conn)),
             sprite_v=sprite_version(),
+            nav=("home", "search", "jobs", "pipeline", "settings"),
         )  # fmt: skip
 
     @app.post("/api/guide/{action}")

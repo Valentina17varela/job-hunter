@@ -3,6 +3,17 @@
 {% block title %}{{ t("nav.home") }}{% endblock %}
 {% block body_class %}guide-page{% endblock %}
 {% block strip %}{% endblock %}
+{% block footer %}
+<footer class="stage-foot">
+  <div class="stage-foot-in">
+    <span>{{ t("foot.by", author=AUTHOR.name) }}</span>
+    <span class="stage-foot-links">
+      <a href="{{ AUTHOR.github }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('foot.github') }}" title="GitHub">{{ m.icon('github') }}</a>
+      {% if AUTHOR.linkedin %}<a href="{{ AUTHOR.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('foot.linkedin') }}" title="LinkedIn">{{ m.icon('linkedin') }}</a>{% endif %}
+    </span>
+  </div>
+</footer>
+{% endblock %}
 {% block content %}
 <section class="guide" aria-labelledby="guide-h" data-setup="{{ 'done' if setup.done else 'todo' }}" data-mode="{{ 'ask' if question else 'menu' }}">
   <h1 class="sr-only" id="guide-h">{{ t("nav.home") }}</h1>

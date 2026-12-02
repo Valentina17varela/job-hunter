@@ -147,5 +147,9 @@
  "js.cv.not_compiled": "Saved, but it did not compile.",
  "js.cv.warning": "{text} (marked text is what reaches the AI)",
  "js.cv.file_too_big": "That file is larger than 512 KB.",
- "js.cv.proposal": "Here is a proposal. Check it, fix what is wrong, then send it."
+ "js.cv.proposal": "Here is a proposal. Check it, fix what is wrong, then send it.",
+ "foot.by": "Job Hunter by {author}",
+ "foot.github": "GitHub profile",
+ "foot.linkedin": "LinkedIn profile",
+ "nav.search": "Search"
 }
