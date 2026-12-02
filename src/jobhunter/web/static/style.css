@@ -129,8 +129,6 @@ b, strong { font-weight: var(--weight-bold); }
 .brand:hover { text-decoration: none; }
 .brand b { font-family: var(--font-display); font-size: var(--text-md); font-weight: var(--weight-extrabold); letter-spacing: -.03em; }
 .brand b i { font-style: normal; color: var(--orange); margin-left: .12em; }
-.logo { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
-.topbar .logo .ic { width: 34px; height: 34px; color: var(--orange); }
 .topbar nav { display: flex; flex: 1; gap: .1rem; min-width: 0; }
 .topbar nav a {
   display: inline-flex;
@@ -553,7 +551,6 @@ legend.flabel { padding: 0; }
   mask: url("/static/img/brush.svg") center / 100% 100% no-repeat;
 }
 :root[data-theme="dark"] .home-head .brush { opacity: .38; }
-.home-head .ic { width: 96px; height: 96px; flex: none; color: var(--ink); }
 .home-head > div { flex: 0 1 auto; min-width: 0; }
 .cv-art { flex: none; width: 240px; height: auto; }
 .cv-art .sheet { fill: var(--panel); stroke: var(--border); stroke-width: 1.5; }
@@ -870,14 +867,17 @@ ul.tree ul { list-style: none; padding-left: 1.2rem; }
   border-radius: var(--r-lg);
 }
 .empty-ic {
-  width: 96px;
-  height: 96px;
-  display: inline-grid;
+  width: 56px;
+  height: 56px;
+  display: grid;
   place-items: center;
-  margin-bottom: .4rem;
+  margin: 0 auto .6rem;
+  background: var(--surface-neutral);
+  color: var(--ink-neutral);
+  border-radius: var(--r-full);
 }
-.empty-ic .ic { width: 80px; height: 80px; display: block; color: var(--primary); }
-.empty-ic.lost .ic { transform: rotate(-12deg) translateY(4px); }
+.empty-ic .ic { width: 26px; height: 26px; }
+.empty-ic.lost { color: var(--bad); }
 .empty-state p { color: var(--muted); max-width: 46ch; margin: .3rem auto 1rem; }
 .empty-col { text-align: center; padding: 1.2rem 0; border: 1px dashed var(--border); border-radius: var(--r-md); margin: 0; }
 details.closed-group { margin-top: 1rem; padding: 0; background: transparent; border: 0; box-shadow: none; }
@@ -1020,8 +1020,6 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
   border-bottom: 1px solid var(--border);
   background: var(--soft);
 }
-.dock-mascot { width: 28px; height: 28px; flex: none; color: var(--orange); }
-.dock:has(.dock-dot:not(.ok):not(.bad)) .dock-mascot { animation: bob 1s ease-in-out infinite; }
 .dock-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); animation: pulse 1.2s infinite; }
 .dock-dot.ok { background: var(--good); animation: none; }
 .dock-dot.bad { background: var(--bad); animation: none; }
@@ -1059,7 +1057,6 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @property --pct { syntax: "<number>"; inherits: false; initial-value: 0; }
 @keyframes sweep { from { --pct: 0; } }
-@keyframes bob { 50% { transform: translateY(-3px) rotate(-6deg); } }
 
 /* ---- The guide: Seeker on a quiet page (spec 27) ---- */
 .guide-page {
@@ -1072,7 +1069,6 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 .guide-page .topbar { position: static; background: var(--panel); color: var(--ink); border-bottom: 1px solid var(--border); }
 .guide-page .topbar .local-note { display: none; }
 .guide-page .topbar .brand { color: var(--ink); }
-.guide-page .topbar .logo { display: none; }
 .guide-page .topbar nav { justify-content: center; }
 .guide-page .topbar nav a { color: var(--ink-neutral); opacity: 1; height: 2.3rem; align-self: center; padding: 0 1rem; border-radius: var(--r-full); }
 .guide-page .topbar nav a:hover { background: var(--surface-neutral); }

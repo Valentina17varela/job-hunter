@@ -234,13 +234,14 @@ erDiagram
 
 ### Web UI
 
-The interface is "The Flight Deck" ([`DESIGN.md`](DESIGN.md)): a navy top bar with the brand mark (a magnifying glass with claw marks) and the pages, and a four-stage pipeline (Search, Score, Package, Apply) with a live count per stage and the next step marked, shown on every page and large on Home. Fonts (Bricolage Grotesque, Atkinson Hyperlegible Next, Spline Sans Mono) are self-hosted and there are no external requests. Amber is reserved for the main action and the match score, everything else is neutral so the next step stands out. It is light by default; a button in the top bar switches to an optional dark theme that your browser remembers (applied before the page paints, so there is no flash). It is built to be usable without a mouse or with a screen reader: every control has an accessible name, status messages are announced, there is a skip link, the focus ring is always visible, motion respects `prefers-reduced-motion`, and unknown pages get a proper 404.
+The interface is "The Flight Deck" ([`DESIGN.md`](DESIGN.md)): a navy top bar with the "Job Hunter" wordmark and the pages, and a four-stage pipeline (Search, Score, Package, Apply) with a live count per stage and the next step marked, shown on every page and large on Home. Fonts (Bricolage Grotesque, Atkinson Hyperlegible Next, Spline Sans Mono) are self-hosted and there are no external requests. Amber is reserved for the main action and the match score, everything else is neutral so the next step stands out. It is light by default; a button in the top bar switches to an optional dark theme that your browser remembers (applied before the page paints, so there is no flash). It is built to be usable without a mouse or with a screen reader: every control has an accessible name, status messages are announced, there is a skip link, the focus ring is always visible, motion respects `prefers-reduced-motion`, and unknown pages get a proper 404.
 
 `uv run jobhunter ui --open` serves a local dashboard on `127.0.0.1`. Every button runs the same command as the CLI and streams its log into a panel on the page.
 
 What you can do there:
 
 - **Home:** a quiet white page with a light top bar (the Job Hunter wordmark, five pages, language switch and theme toggle) and a footer with the author's GitHub and LinkedIn, and in the middle **Seeker**, the sunglasses eagle who guides you, a soft shadow under him and a speech bubble. He walks in, greets you ("Hello, Hunter!") and, once you have a CV and criteria, asks what you want to do today and raises his wing: the options come in as a carousel of small tickets (see your matches, search for new jobs, your documents, your applications, the dashboard, settings); the one in the middle lights up amber and shows its detail. Arrows, swipe and the arrow keys move it. While no role is set he **asks you the setup questions one at a time** (roles, words to avoid, seniority, remote/hybrid/on-site, where you can work, languages, minimum pay, technologies, anything the AI should know): you type, he saves each answer to `config.yaml` and shows what he understood as chips you can remove, or you skip a question. He talks while he asks, takes notes while you type, celebrates a saved answer and looks confused when he cannot read yours. Answers are read by plain rules, with no AI, and Settings shows exactly what he saved. When that round is over, or any time the CV is missing, he asks for your **LaTeX CV**: paste it or choose the `.tex` file, he checks the `% jh:` markers (an error names the line), offers to add the markers to plain LaTeX for you to review, saves it, checks that it compiles and warns about contact details inside marked text. *I do not have one* skips it. With `prefers-reduced-motion` he stands still and everything is visible at once. A small **EN | ES** switch in the top bar changes the language (English by default, remembered in a browser cookie); every page, the dialogs, toasts, filter reasons and the run dock are available in Spanish. What stays as it is: posting text, company names, the AI's own reasons, config keys and commands.
+- **Language:** an **EN | ES** switch in the top bar (English by default, remembered in a browser cookie). Every page, dialog, toast, date and filter reason is available in Spanish; what stays as it is: posting text, company names, the AI's own reasons, config keys and commands. Texts live in `src/jobhunter/web/i18n/` (one JSON catalog per language and area) and a test fails if a key is missing in one language.
 - **Dashboard:** the whole pipeline on one page: the four stages (Search, Score, Package, Apply) with their count and state, the current one marked "Next" and carrying the page's one filled button ("Build 6 packages"), a note when applications have gone quiet or a source is not enabled, your top matches, your applications and upcoming interviews, and the funnel and why postings were left out behind a disclosure. The system check only appears when something required fails; it always lives in Settings.
 - **Top matches:** a board that always tries to show your best 5 (`scoring.top_matches_count`), on Home and at the top of *Matches*: above-threshold matches first, then the best of the rest clearly labelled *below your threshold*. Press *Not for me* (with an optional reason; the posting never comes back) or mark it applied from the row's **⋯** menu and the next best takes its place at once. One filled button at the board's head builds the packages of the top matches that have none; each row only offers *Build package* / *View package* and the menu. When fewer than 5 are scored, a notice and a card offer to score the most promising unscored postings (a free pre-rank picks them, capped by your call limit): you press the button, nothing runs by itself. Repeated *Not for me* reasons only produce suggestions (for example "tighten *Where I can work*"); they never change your settings.
 - **Matches:** tabs (best matches, all evaluated, applied, filtered out, **★ Favorites**), one connected filter bar whose controls **apply as you choose** (no Filter button, no page reload, the address stays shareable; typing waits 300 ms): search, *Score* (50+ to 90+, your threshold marked) and *Sort* are always visible; *More filters* opens *Source* (every enabled source with its count, or "none fetched yet"), *Posted* (last 1 to 90 days, your *Freshness* rule marked, undated postings kept) and *Mode*, and opens by itself when one is set. Active filters appear below as removable chips with *Clear all*). On the *Filtered out* tab every row says which rule discarded it, in plain words with the detail (for example "Not open to your location. location \"NerdWallet US\" is not in the allowed list"); the posting page says the same under *Your criteria*, *Build package* on the row, *Mark as applied* and *Not for me* in the row's **⋯** menu. **Any posting** can get a package by hand, whatever its score.
@@ -259,6 +260,7 @@ What you can do there:
 | ![Applications](docs/images/applications.png) **Applications:** kanban from *Ready to apply* to *Offer*, with a collapsible *Closed* group | ![Actions](docs/images/actions.png) **Actions:** one row per command, grouped by pipeline stage, with its options and dry-run |
 | ![Settings](docs/images/settings.png) **Settings:** side menu, one section at a time, one save bar | ![Dark theme](docs/images/dark.png) **Dark theme:** optional, one click in the top bar (light is the default) |
 | ![Dashboard](docs/images/dashboard.png) **Dashboard:** the pipeline, top matches, applications and the funnel | ![Mobile](docs/images/mobile.png) **Small screens:** usable down to about 390 px |
+| ![Home in Spanish](docs/images/stage-es.png) **Home in Spanish:** the same stage with the language switch on ES | ![Dashboard in Spanish](docs/images/dashboard-es.png) **Dashboard in Spanish:** the interface is fully translated |
 
 ### Observations
 
@@ -301,9 +303,11 @@ Then:
 3. **Add your LaTeX CV** at `config/cv/master.tex` and mark it ([how](#your-latex-cv)); copy the letter template with `uv run jobhunter letter init` and edit its three header lines.
 4. **Tell the AI how you can work** in `scoring.candidate_context` (where you live, what is a deal-breaker).
 
+In the UI you can skip the editing of `config.yaml` and the CV by hand for 3 and 4 and your search criteria: on first run **Seeker** asks the questions one at a time and, at the end, for your LaTeX CV (paste it or choose the file), saving everything to the same files.
+
 ### Everyday use (all by hand)
 
-**In the UI:** `uv run jobhunter ui --open`, then press **Search for new jobs → Score with AI → Build packages** on the Home page, open the documents, apply on the company site, and mark it in **Applications**.
+**In the UI:** `uv run jobhunter ui --open`, then let Seeker ask the setup questions the first time, and press **Search for new jobs → Score with AI → Build packages** (from Home's options, the Dashboard or Actions), open the documents, apply on the company site, and mark it in **Applications**.
 
 **Or from the terminal:**
 
@@ -417,8 +421,10 @@ Only public APIs and feeds (the full table with terms links is [`docs/SUPPORTED_
 config/            config.example.yaml, company_candidates.txt, letter_template.example.tex (committed)
                    config.yaml, companies.yaml, cv/ (yours, gitignored)
 specs/             design specs (source of truth) and the roadmap
-design/brand/logo/  the mascot
-scripts/           seed_demo.py (same as `jobhunter demo`), check_docs.py (CI: docs, specs, config in sync)
+design/brand/logo/  the original mascot art (design input; the app has no logo, only the wordmark)
+design/brand/mascot/ Seeker's animation sheets (gitignored; `scripts/build_sprites.py` cuts them into the sprites)
+scripts/           seed_demo.py (same as `jobhunter demo`), check_docs.py (CI: docs, specs, config in sync),
+                   build_sprites.py (Seeker's sprites), build_icons.py (favicon and app icons)
 docs/               SETUP, FAQ, ADDING_A_SOURCE, SUPPORTED_SOURCES (generated), images/ (README screenshots)
 .github/           CI workflow, issue and PR templates
 Dockerfile, compose.yaml   container option (see docs/SETUP.md)
@@ -431,9 +437,12 @@ src/jobhunter/
   latex.py         CV parser/assembler, escape, compile    translate.py, language.py
   applications.py  stages, interviews, stats        store.py     upsert, dedupe, close stale
   favorites.py     stars and notes on postings
+  guide.py         Seeker: what he says, the setup questions and the CV step (guide_parse.py reads
+                   the answers with plain rules, no AI)    i18n.py   EN | ES lookup
   resources.py     bundled examples (config, letter template, sample CV) for `init`
   demo.py          the fictional demo workspace
-  web/             FastAPI app, run manager, templates, static (tokens.css, style.css, fonts, logo)
+  web/             FastAPI app, run manager, templates, i18n/ (EN and ES catalogs),
+                   static (tokens.css, style.css, fonts, Seeker's sprites)
 tests/             pytest suite (no network, no LLM)
 ```
 

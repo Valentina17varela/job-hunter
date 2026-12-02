@@ -125,7 +125,7 @@ components:
 
 **Creative North Star: "The Flight Deck"**
 
-Job hunting is a pipeline with four stages: Search, Score, Package, Apply. The interface shows it. A navy top bar carries the brand mark (a magnifying glass with claw marks), the wordmark and the pages; under it, every page except Home shows a compact four-stage strip with the live count of each stage and one stage marked as the next step. Home owns the large version of the same pipeline, so a stranger sees what the product does in one glance. The palette is taken from the mascot: navy-tinted neutrals, teal for information and focus, and one amber accent (the beak) that always carries navy text.
+Job hunting is a pipeline with four stages: Search, Score, Package, Apply. The interface shows it. A navy top bar carries the wordmark (no logo) and the pages; under it, every page except Home shows a compact four-stage strip with the live count of each stage and one stage marked as the next step. Home owns the large version of the same pipeline, so a stranger sees what the product does in one glance. The palette is taken from the mascot: navy-tinted neutrals, teal for information and focus, and one amber accent (the beak) that always carries navy text.
 
 Surfaces are flat. Job lists are rows with dividers; cards appear for real groupings (a form section, a package, a decision rail). Light is the default theme; dark is an opt-in toggle in the top bar with the same roles, applied before first paint. The voice is plain and addressed to you ("Your application", "Mark as applied", "Score 12 postings"): buttons carry their verb and the amount. Nothing suggests the tool acts for the person, and it is local: fonts are bundled, icons are inline SVG, nothing is fetched from outside.
 
@@ -180,7 +180,7 @@ Surfaces are flat. Job lists are rows with dividers; cards appear for real group
 
 ## Layout
 
-A sticky 56px navy top bar (brand mark, wordmark, the links, "100% local" note, theme toggle), then the pipeline strip, then one centred column (max 78rem). Home: a header with the value proposition and the one next action, the large four-column pipeline, notes when something needs attention, the top matches, "Your applications", then the funnel and the "left out" bars. Matches: tabs, a connected filter bar, the top board, then rows (avatar, title, chips, reason, ring, one button and a ⋯ menu). The posting page: the posting on the left (header, "Why it matches", posting text, criteria, history) and a sticky decision rail on the right (score ring, the one primary action, package, your application). The remaining pages (Applications, Documents, Actions, Settings) use the same shell and tokens.
+A sticky 56px navy top bar (wordmark, the links, "100% local" note, theme toggle), then the pipeline strip, then one centred column (max 78rem). Home: a header with the value proposition and the one next action, the large four-column pipeline, notes when something needs attention, the top matches, "Your applications", then the funnel and the "left out" bars. Matches: tabs, a connected filter bar, the top board, then rows (avatar, title, chips, reason, ring, one button and a ⋯ menu). The posting page: the posting on the left (header, "Why it matches", posting text, criteria, history) and a sticky decision rail on the right (score ring, the one primary action, package, your application). The remaining pages (Applications, Documents, Actions, Settings) use the same shell and tokens.
 
 Spacing uses the `--space-1…8` scale. Below 1100px the grids narrow; below 860px the top bar wraps with the nav as a scrolling second row, the strip becomes 2x2, the rail drops under the posting, and everything is one column. Targets are at least 24px; there is a skip link, landmarks, and `aria-current` on the active nav item and tab.
 
@@ -234,5 +234,5 @@ A bottom-right panel with a pulsing dot while running, a mono log and a "Refresh
 - **Don't** use side-stripe borders as status marks; use a chip, a badge or a label.
 - **Don't** frame the product as acting for the person (no auto-apply language, no urgency counters).
 - **Don't** load fonts, icons, images or scripts from a CDN or any external host.
-- **Don't** redraw Seeker or put him on a background tile; the sprites come from the author's sheets. Seeker is not the logo: the mark is the magnifying glass with claw marks.
+- **Don't** redraw Seeker or put him on a background tile; the sprites come from the author's sheets. Seeker is not the logo: there is no logo, only the wordmark.
 - **Don't** nest cards inside cards (kanban cards in a column are the only exception).

@@ -34,7 +34,7 @@ Started by hand from the CLI or the UI; every stage (fetch, filter, score, tailo
 
 ## Brand Commitments
 
-The brand mark is a **magnifying glass with three claw marks** (amber on navy; the `i-mark` symbol and `scripts/build_icons.py`), next to the "Job Hunter" wordmark. The eagle with sunglasses is **Seeker**, the guide: it lives on the stage as an animated sprite and is no longer used as a logo or icon (the old `design/brand/logo/` files stay as design inputs). The current look is documented in `DESIGN.md`.
+There is **no logo**: the identity is the wordmark "Job Hunter" ("Job" in the text colour, "Hunter" in amber) and nothing else beside it. The eagle with sunglasses is **Seeker**, the guide: it lives on the stage as an animated sprite and is never used as a logo or icon (the old `design/brand/logo/` files stay as design inputs). The browser tab and home-screen icon are a plain "JH" monogram (`scripts/build_icons.py`). The current look is documented in `DESIGN.md`.
 
 ## Evidence on Hand
 

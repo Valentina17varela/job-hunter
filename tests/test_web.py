@@ -1026,9 +1026,9 @@ def test_matches_and_settings_are_composed_pages(env):
     assert settings.index('id="settings-tabs"') < settings.index('class="settings-panels"')
 
 
-def test_loading_and_error_states_show_the_mascot(env):
+def test_loading_and_error_states_have_their_own_look(env):
     client = env[0]
-    assert "dock-mascot" in client.get("/", headers=HOST).text  # working state
+    assert 'id="dock-dot"' in client.get("/", headers=HOST).text  # working state
     missing = client.get("/no-such-page", headers=HOST)
     assert missing.status_code == 404 and 'class="empty-ic lost"' in missing.text
 

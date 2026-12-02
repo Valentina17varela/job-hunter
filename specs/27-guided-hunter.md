@@ -300,8 +300,12 @@ Done in one pass at the author's request (no per-page review), by area: the back
 - **Stays in English on purpose:** posting text, company names, the AI's reasons and prompts, config keys and commands, the detail part of a stored filter reason (`title matches none of the wanted ...`), pydantic's field messages, the CLI log lines of runs and the LaTeX engine's output.
 - **Tests:** `test_i18n.py` (parity, usage, cookie, no raw keys), `test_i18n_py.py`, `test_i18n_dash.py`, `test_i18n_pages.py`, `test_i18n_js.py`.
 
-## 17. Stage frame and the new brand mark (built)
+## 17. Stage frame and no logo (built)
 
-At the author's request, from a reference design: the stage keeps its content but gets (1) a **light top bar** with five pages as pills (Home, Search, Matches, Applications, Settings; the wordmark alone on the left, language switch and theme toggle on the right; no mark and no user chip on the stage) and (2) a **footer** "Job Hunter by Valentina Varela" with GitHub and LinkedIn icons. Seeker's face is no longer the logo anywhere: the brand mark is a **magnifying glass with three claw marks** (inline `i-mark` symbol; favicon and app icons drawn by `scripts/build_icons.py` from the same geometry; the dock, empty states and the Dashboard banner use the symbol). The other pages keep the navy bar.
+At the author's request, from a reference design, the stage keeps its content but gets (1) a **light top bar** with five pages as pills (Home, Search, Matches, Applications, Settings; the wordmark alone on the left, language switch and theme toggle on the right; no user chip) and (2) a **footer** "Job Hunter by Valentina Varela" with GitHub and LinkedIn icons. The other pages keep the navy bar.
 
-The author's links are one constant (`AUTHOR` in `web/app.py`); a link with an empty address is not drawn, so a link appears once its address is filled in. Both GitHub and LinkedIn are set.
+**No logo anywhere.** Seeker's face is not a logo, and the magnifying-glass mark that replaced it was dropped too: the top bars show only the "Job Hunter" wordmark, the dock and the empty states carry no mascot (empty states use a neutral round icon), and the browser tab uses a "JH" monogram drawn by `scripts/build_icons.py`.
+
+**Decoration tried and dropped.** Pale jungle leaves behind the stage (vines from the top, cut leaves from the bottom corners) were drafted twice and the author did not like them; they are not in the app.
+
+The author's links are one constant (`AUTHOR` in `web/app.py`); a link with an empty address is not drawn. Both GitHub and LinkedIn are set.
