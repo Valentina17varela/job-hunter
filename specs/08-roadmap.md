@@ -26,10 +26,10 @@ One flat, numbered list in build order: finished tasks are checked, the rest fol
 18. [x] Open source ready: MIT license, CI, contribution files, source registry, `jobhunter init`/`demo`, Docker, user docs, `doctor` fix hints
 19. [x] Agent-ready repository: `CLAUDE.md` (commands, definition of done, code map), `AGENTS.md`, `specs/README.md` (index, statuses, template); specs 00-09 brought up to date
 20. [x] Demo workspace (`scripts/seed_demo.py`) and README
-21. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; slice 1 (gates) done, 2 to 5 pending
-22. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
-23. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
-24. [ ] **First-run setup wizard** in the UI (uses the importer for its CV step) — [15](15-onboarding-wizard.md) · after the importer, or first with the "I have a marked CV / skip" paths
+21. [ ] **The guide** (the mascot): leads setup with a typed conversation and then asks what to do today; sprite animation, reading aloud (opt-in), ES | EN for the whole page, Home becomes a minimal stage — [27](27-guided-hunter.md) · seven slices; slice 1 (sprites and the stage) done, 2 to 7 pending (replaces the old setup-wizard idea)
+22. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; slice 1 (gates) done, 2 to 5 pending
+23. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
+24. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)
 25. [ ] **Market insights**: skills demand, gaps vs your CV, what a single rule discards, pay — [13](13-market-insights.md) · gains from The Muse and some weeks of data
 26. [ ] **Offer negotiation helper** — [17](17-offer-negotiation.md) · needs the pay percentiles of the insights task
 27. [ ] **Interview preparation kit**, on demand once a company answers — [12](12-interview-prep.md)

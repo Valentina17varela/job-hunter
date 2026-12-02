@@ -18,7 +18,16 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from jobhunter import applications, config_edit, favorites, fetch_url, latex, postings, tailoring
+from jobhunter import (
+    applications,
+    config_edit,
+    favorites,
+    fetch_url,
+    guide,
+    latex,
+    postings,
+    tailoring,
+)
 from jobhunter import top as top_board
 from jobhunter.config import Config, ConfigError, load_config
 from jobhunter.db import connect
@@ -29,6 +38,7 @@ from jobhunter.sources import registry as sources_registry
 from jobhunter.web.runner import RUN_SPECS, RUN_VERBS, Busy, RunError, RunManager
 
 HERE = Path(__file__).parent
+SEEKER = json.loads((HERE / "static" / "img" / "seeker" / "manifest.json").read_text())
 PAGE_SIZE = 50
 SERVED_SUFFIXES = {".pdf", ".tex", ".md", ".json", ".txt"}
 ACTIVE_STATUSES = (
@@ -368,6 +378,7 @@ def create_app(
         LANGUAGE_NAMES={c: n[0] for c, n in LANGUAGE_NAMES.items()},
         NOT_FOR_ME_REASONS=top_board.REASONS,
         asset=asset_url,
+        SEEKER=SEEKER,
         run_verb=lambda i: RUN_VERBS.get(i, "Run"),
         MODE_LABELS=MODE_LABELS,
         source_label=lambda n: SOURCE_LABELS.get(n, n),
@@ -426,6 +437,14 @@ def create_app(
     # -- pages -----------------------------------------------------------------------------
 
     @app.get("/")
+    def stage(request: Request) -> Any:
+        config = cfg()
+        return render(
+            request, "stage.html", active="home", setup=guide.setup_status(config),
+            texts=guide.STRINGS["en"], guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
+        )  # fmt: skip
+
+    @app.get("/dashboard")
     def dashboard(request: Request) -> Any:
         config = cfg()
         conn = db(config)

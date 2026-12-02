@@ -42,6 +42,10 @@ out/
 *.log
 *.synctex.gz
 
+# Mascot source sheets (JPEG, ~25 MB): the sprites in web/static/img/seeker/ are built from them
+# with scripts/build_sprites.py; keep the originals locally
+design/brand/mascot/
+
 # Docker workspace
 workspace/
 

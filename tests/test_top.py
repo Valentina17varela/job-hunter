@@ -225,7 +225,7 @@ def test_board_is_shown_with_the_fill_card_and_below_threshold_label(client):
     assert "below your threshold" in page  # Engineer 2 scored 70 < 75
     assert "Only 2 of 3 matches so far" in page and "Score 2 replacements" in page
     assert "&#34;score&#34;" in page and "&#34;jobs&#34;" in page  # the offered run
-    assert "Top matches" in http.get("/", headers=HOST).text
+    assert "Top matches" in http.get("/dashboard", headers=HOST).text
 
 
 def test_hiding_updates_the_plan_and_never_starts_a_run_by_itself(client):

@@ -64,8 +64,8 @@ def test_every_var_used_is_defined_in_tokens():
     for template in TEMPLATES.glob("*.html"):
         used |= set(re.findall(r"var\((--[\w-]+)", template.read_text()))
     # set inline or by component rules on purpose: --size/--pct (rings, avatars, bars),
-    # --rc (rings), --stage (board columns)
-    local = {"--size", "--pct", "--rc", "--w", "--stage"}
+    # --rc (rings), --stage (board columns), --i (index of an option card, for the stagger)
+    local = {"--size", "--pct", "--rc", "--w", "--stage", "--i"}
     missing = sorted(used - defined - local)
     assert not missing, f"undefined custom properties: {missing}"
 

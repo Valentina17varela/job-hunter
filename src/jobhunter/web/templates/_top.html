@@ -48,7 +48,7 @@
   <button class="btn{{ ' primary' if primary }}" data-run='{{ {"id": "score", "jobs": plan.fill_ids}|tojson|forceescape }}' data-label="Scoring {{ plan.fill_ids|length }} replacements" data-reload>{{ m.icon('spark') }} Score {{ plan.fill_ids|length }} replacements</button>
   {% else %}
   <p><b>Only {{ plan.board|length }} of {{ plan.target }} matches.</b> There are no unscored postings left to evaluate. Search for new jobs, or loosen a rule (Home shows which rule rejected the most).</p>
-  <div class="actions"><button class="btn{{ ' primary' if primary }}" data-run='{"id":"search"}' data-label="Searching for new jobs" data-reload>{{ m.icon('search') }} Search for new jobs</button><a class="btn" href="/">See why postings were left out</a></div>
+  <div class="actions"><button class="btn{{ ' primary' if primary }}" data-run='{"id":"search"}' data-label="Searching for new jobs" data-reload>{{ m.icon('search') }} Search for new jobs</button><a class="btn" href="/dashboard">See why postings were left out</a></div>
   {% endif %}
 </div>
 {% endif %}

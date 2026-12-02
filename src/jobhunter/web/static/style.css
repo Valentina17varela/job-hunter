@@ -1057,7 +1057,164 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 @keyframes sweep { from { --pct: 0; } }
 @keyframes bob { 50% { transform: translateY(-3px) rotate(-6deg); } }
 
-/* ---- (max-width: 1100px) ---- */
+/* ---- The guide: Seeker on a quiet page (spec 27) ---- */
+.guide-page { background: radial-gradient(46rem 24rem at 50% 36%, var(--glow-wash), transparent 70%), var(--panel); }
+.guide-page .topbar { position: absolute; inset: 0 0 auto 0; background: transparent; }
+.guide-page .topbar .brand, .guide-page .topbar nav, .guide-page .topbar .local-note { display: none; }
+.guide-page .topbar-in { justify-content: flex-end; }
+.guide-page .topbar .theme-toggle { color: var(--muted); }
+.guide { min-height: 100dvh; padding: 3rem 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 2.6rem; }
+.guide-row { display: flex; align-items: center; gap: 2rem; max-width: 58rem; }
+.seeker-wrap { position: relative; flex: none; }
+.seeker-wrap::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 1.1rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--sprite-ground), transparent);
+  z-index: var(--z-behind);
+}
+.seeker {
+  width: 17rem;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px var(--sprite-rim)) drop-shadow(0 .9rem 1.1rem var(--sprite-shadow));
+}
+html[data-motion] .seeker-wrap.entering { transform: translateX(-24rem); }
+html[data-motion] .seeker-wrap.entering.arrived { transform: none; transition: transform 1.1s ease-out; }
+.bubble {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 1.4rem 1.7rem;
+  box-shadow: var(--shadow-hover);
+  max-width: 34rem;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -.55rem;
+  top: 2.2rem;
+  width: 1rem;
+  height: 1rem;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.bubble p { margin: 0; }
+.bubble-line { font-size: var(--text-xl); font-weight: var(--weight-extrabold); letter-spacing: -.02em; line-height: 1.2; }
+.bubble-ask { margin-top: .5rem; color: var(--muted); font-size: var(--text-md); }
+.guide-todo { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
+.carousel { position: relative; width: min(64rem, 100%); }
+.car-track {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 4rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4rem;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+}
+.car-track::-webkit-scrollbar { display: none; }
+.car-track li { flex: none; scroll-snap-align: center; }
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  width: 15.5rem;
+  height: 4.8rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  opacity: .88;
+  transition: var(--transition);
+}
+.option::before {
+  content: "";
+  position: absolute;
+  left: 3.65rem;
+  top: -.5rem;
+  width: .9rem;
+  height: .9rem;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  clip-path: inset(50% 0 0 0);
+}
+.option::after {
+  content: "";
+  position: absolute;
+  left: 3.65rem;
+  bottom: -.5rem;
+  width: .9rem;
+  height: .9rem;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  clip-path: inset(0 0 50% 0);
+}
+.option:hover, .option:focus-visible { opacity: 1; transform: translateY(-2px); border-color: var(--control-border); text-decoration: none; }
+.option.is-active { opacity: 1; transform: translateY(-3px) scale(1.04); background: var(--primary); border-color: transparent; color: var(--on-primary); box-shadow: var(--halo); }
+.option.is-active::before, .option.is-active::after { border-color: transparent; }
+.option-n {
+  width: 4.1rem;
+  height: 70%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--accent-text);
+  border-right: 2px dashed var(--border);
+}
+.option.is-active .option-n { color: var(--on-primary); border-right-color: color-mix(in srgb, currentColor 45%, transparent); }
+.option-tx { padding: 0 .8rem; min-width: 0; }
+.option b { display: block; font-family: var(--font-display); line-height: 1.15; letter-spacing: -.01em; }
+.option small { display: none; font-size: var(--text-xs); }
+.option.is-active small { display: block; opacity: .85; }
+.option-go { padding-right: 1rem; color: var(--ink-neutral); }
+.option.is-active .option-go { color: var(--on-primary); }
+.car-btn {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: var(--z-raise);
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--r-full);
+  border: 1px solid var(--control-border);
+  background: var(--panel);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-hover);
+  transition: var(--transition);
+}
+.car-btn:hover { border-color: var(--ink-neutral); }
+.car-btn[disabled] { opacity: .35; cursor: default; }
+.car-btn.prev { left: -1.4rem; }
+.car-btn.next { right: -1.4rem; }
+.car-btn.next .ic { transform: rotate(180deg); }
+html[data-motion] .bubble:not(.show), html[data-motion] .bubble-ask:not(.show) { opacity: 0; }
+html[data-motion] .guide-options:not(.show) { opacity: 0; pointer-events: none; }
+html[data-motion] .bubble.show, html[data-motion] .bubble-ask.show { opacity: 1; transition: var(--transition); }
+html[data-motion] .guide-options.show { opacity: 1; transition: var(--transition); }
+html[data-motion] .guide-options:not(.show) .option { transform: translateY(1.6rem) scale(.9); }
+html[data-motion] .guide-options.show .option { transition-delay: calc(var(--i) * 70ms); }
+
 @media (max-width: 1100px) {
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .funnel-row { grid-template-columns: 110px 1fr 56px; }
@@ -1069,6 +1226,11 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 
 /* ---- (max-width: 860px) ---- */
 @media (max-width: 860px) {
+  .guide-row { flex-direction: column; text-align: center; }
+  .bubble::before { left: calc(50% - .5rem); top: -.55rem; transform: rotate(135deg); }
+  .seeker { width: 12rem; }
+  .car-btn { display: none; }
+  .car-track { padding-inline: 1.2rem; scroll-padding-inline: 1.2rem; }
   .nowrap { white-space: normal; }
   .topbar-in { flex-wrap: wrap; height: auto; padding: .5rem var(--space-4) 0; gap: .4rem 1rem; }
   .topbar nav { order: 3; flex: 1 0 100%; overflow-x: auto; }

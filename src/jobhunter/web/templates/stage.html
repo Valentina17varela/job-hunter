@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Home{% endblock %}
+{% block body_class %}guide-page{% endblock %}
+{% block strip %}{% endblock %}
+{% block content %}
+<section class="guide" aria-labelledby="guide-h" data-setup="{{ 'done' if setup.done else 'todo' }}">
+  <h1 class="sr-only" id="guide-h">Home</h1>
+  <div class="guide-row">
+    <div class="seeker-wrap" id="seeker-wrap">
+      <div class="seeker" id="seeker" role="img" aria-label="{{ guide_name }}, your guide"
+           style="aspect-ratio: {{ SEEKER.width }} / {{ SEEKER.height }}"
+           data-base="/static/img/seeker/" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
+    </div>
+    <div class="bubble" id="bubble" role="status" aria-live="polite">
+      <p class="bubble-line" id="say-greet">{{ texts.greet.format(guide=guide_name) }}</p>
+      {% if setup.done %}
+      <p class="bubble-ask" id="say-ask">{{ texts.today }}</p>
+      {% else %}
+      <p class="bubble-ask" id="say-ask">{{ texts.setup }} {{ texts.setup_cv if not setup.cv }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if setup.done %}
+  <div class="carousel guide-options" id="guide-options" role="region" aria-roledescription="carousel" aria-label="{{ texts.today }}">
+    <button class="car-btn prev" type="button" aria-label="{{ texts.previous }}">{{ m.icon('chevron') }}</button>
+    <ul class="car-track" id="car-track">
+      {% for key, icon, href, label, hint in options %}
+      <li style="--i: {{ loop.index0 }}"><a class="option" href="{{ href }}" data-option="{{ key }}">
+        <span class="option-n" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+        <span class="option-tx"><b>{{ label }}</b><small>{{ hint }}</small></span>
+        <span class="option-go" aria-hidden="true">{{ m.icon('arrow') }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    <button class="car-btn next" type="button" aria-label="{{ texts.next }}">{{ m.icon('chevron') }}</button>
+  </div>
+  {% else %}
+  <div class="guide-todo guide-options" id="guide-options">
+    <a class="btn primary" href="/settings" data-option="setup">{{ texts.setup_go }}</a>
+    <a class="btn" href="/dashboard" data-option="dashboard">{{ texts.dashboard }}</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('seeker.js') }}"></script>{% endblock %}

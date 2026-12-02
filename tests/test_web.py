@@ -121,7 +121,7 @@ def test_pages_render_on_an_empty_database(tmp_path, monkeypatch):
 
 
 def test_dashboard_shows_funnel_and_filter_reasons(env):
-    html = env[0].get("/", headers=HOST).text
+    html = env[0].get("/dashboard", headers=HOST).text
     assert "From postings to offers" in html and "Match your criteria" in html
     assert "Title is not one of your target roles" in html  # friendly rule names, not ids
     assert "Search for new jobs" in html and "Your pipeline" in html
@@ -457,14 +457,14 @@ def test_tabs_show_counts(env):
 
 def test_dashboard_pipeline_steps_carry_their_own_state(env):
     client, conn = env[0], env[1]
-    html = client.get("/", headers=HOST).text
+    html = client.get("/dashboard", headers=HOST).text
     assert "What to do next" not in html  # the steps replace the separate list
     assert "top match has no tailored CV" in html  # job 3 is selected without a package
     assert "package is ready to review" in html  # job 1 is packaged and not applied yet
     assert "as applied here" not in html  # job 3 still needs a package
     conn.execute("UPDATE jobs SET status = 'passed' WHERE id = 3")
     conn.commit()
-    html = client.get("/", headers=HOST).text
+    html = client.get("/dashboard", headers=HOST).text
     assert "mark it as applied here" in html  # nothing left to build: the next move is yours
     assert "waiting for AI scoring" in html
     assert len(re.findall(r'class="pipe-n on"', html)) == 1  # exactly one current step
@@ -482,7 +482,7 @@ def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
         for title in ("Search", "Score", "Package", "Apply"):
             assert f'<span class="stage-title">{title}</span>' in html, (url, title)
         assert html.count('class="stage now"') == 1, url
-    home = client.get("/", headers=HOST).text
+    home = client.get("/dashboard", headers=HOST).text
     assert 'class="strip"' not in home and home.count('class="pipe-row now"') == 1
     assert home.count("<h1") == 1
 
@@ -514,7 +514,11 @@ def test_dashboard_on_empty_db_invites_the_first_search(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     cfg = tmp_path / "config.yaml"
     cfg.write_text(f"paths:\n  db: {tmp_path}/e.db\n  out: {tmp_path}/out\n")
-    html = TestClient(create_app(cfg, allowed_hosts={"testserver"})).get("/", headers=HOST).text
+    html = (
+        TestClient(create_app(cfg, allowed_hosts={"testserver"}))
+        .get("/dashboard", headers=HOST)
+        .text
+    )
     assert "Run your first search" in html
 
 
@@ -526,7 +530,7 @@ def test_upcoming_interviews_appear_on_the_dashboard(env):
         headers=HOST,
         json={"kind": "system_design", "scheduled_at": "2026-10-22T09:30"},
     )
-    html = client.get("/", headers=HOST).text
+    html = client.get("/dashboard", headers=HOST).text
     assert "System design" in html and "Oct 22, 2026 09:30" in html
 
 
@@ -578,7 +582,7 @@ def test_favorites_api_tab_chip_sort_and_badges(env):
     first = client.get("/jobs?status=all&sort=favorites", headers=HOST).text
     assert first.index("Platform Engineer") < first.index("Senior Engineer")
     assert 'href="/jobs?status=favorites"' in client.get("/jobs", headers=HOST).text
-    assert "favorites without an application" in client.get("/", headers=HOST).text
+    assert "favorites without an application" in client.get("/dashboard", headers=HOST).text
     page = client.get("/jobs/3", headers=HOST).text
     assert 'aria-pressed="true"' in page and "Block this company" in page
     conn.execute("UPDATE jobs SET status='closed' WHERE id=3")
@@ -761,11 +765,11 @@ def test_source_filter_lists_every_enabled_source_even_before_anything_is_fetche
 
 def test_home_points_to_sources_that_exist_but_are_not_enabled(env, tmp_path):
     client = env[0]
-    html = client.get("/", headers=HOST).text
+    html = client.get("/dashboard", headers=HOST).text
     assert "available but not enabled" not in html  # the default config has them all on
     cfg_path = next(tmp_path.glob("config.yaml"))
     cfg_path.write_text(cfg_path.read_text() + "  aggregators: [remotive]\n")
-    html = client.get("/", headers=HOST).text
+    html = client.get("/dashboard", headers=HOST).text
     assert "available but not enabled" in html and "Get on Board" in html and "Himalayas" in html
     assert "/settings#sources" in html
     assert 'class="todo-ic info"' in html  # information is sky, not amber
@@ -1040,7 +1044,7 @@ def test_ring_animates_once_and_respects_reduced_motion():
 
 def test_home_brush_is_a_static_mask_not_inline_markup(env):
     client = env[0]
-    html = client.get("/", headers=HOST).text
+    html = client.get("/dashboard", headers=HOST).text
     assert '<span class="brush" aria-hidden="true"></span>' in html
     assert '<svg class="brush"' not in html and len(html) < 40_000
     art = client.get("/static/img/brush.svg", headers=HOST)
@@ -1129,3 +1133,71 @@ def test_a_filtered_out_row_says_why_in_plain_words(env):
     assert "locations_allowed:" not in rows  # no raw rule id
     page = client.get("/jobs/2", headers=HOST).text
     assert "Rejected" in page and "locations_allowed:" not in page
+
+
+# --- the stage (spec 27, slice 1) -------------------------------------------------------------
+
+
+def test_the_stage_greets_and_offers_setup_when_the_cv_or_criteria_are_missing(tmp_path):
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n")
+    client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
+    html = client.get("/", headers=HOST).text  # no CV and no wanted titles
+    assert 'data-setup="todo"' in html and 'id="seeker"' in html
+    assert "Hello, Hunter! I&#39;m Seeker" in html or "Hello, Hunter! I'm Seeker" in html
+    assert "Let's set it up" in html or "Let&#39;s set it up" in html
+    assert 'class="strip"' not in html and html.count("<h1") == 1
+    assert "What do you want to do today?" not in html
+
+
+def test_the_stage_offers_the_options_once_setup_is_done(tmp_path):
+    from jobhunter import guide
+    from jobhunter.config import load_config
+
+    cfg = tmp_path / "config.yaml"
+    cv = tmp_path / "master.tex"
+    cv.write_text((Path(__file__).parents[1] / "config" / "cv.example.tex").read_text())
+    cfg.write_text(
+        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n  cv_master: {cv}\n"
+        "search:\n  titles_include: [backend]\n"
+    )
+    assert guide.setup_status(load_config(cfg)).done
+    html = TestClient(create_app(cfg, allowed_hosts={"testserver"})).get("/", headers=HOST).text
+    assert 'data-setup="done"' in html and "What do you want to do today?" in html
+    for label in ("See your matches", "Your documents", "Your applications", "Settings"):
+        assert label in html
+
+
+def test_the_old_home_lives_at_dashboard_and_the_nav_has_both(env):
+    client = env[0]
+    html = client.get("/dashboard", headers=HOST).text
+    assert "Your pipeline" in html and 'href="/dashboard"' in html and 'href="/"' in html
+    assert 'class="guide-options' not in html
+
+
+def test_the_guide_sprites_exist_and_describe_every_clip():
+    from jobhunter.web.app import HERE, SEEKER
+
+    folder = HERE / "static" / "img" / "seeker"
+    assert {"idle", "greet", "options", "talk", "walk", "celebrate", "confused", "notes"} <= set(
+        SEEKER["clips"]
+    )
+    for clip, info in SEEKER["clips"].items():
+        assert (folder / info["file"]).stat().st_size > 10_000, clip
+        assert info["frames"] >= 1 and info["fps"] > 0
+
+
+def test_the_guide_page_hides_the_menu_and_shows_the_options_as_a_carousel(tmp_path):
+    cfg = tmp_path / "config.yaml"
+    cv = tmp_path / "master.tex"
+    cv.write_text((Path(__file__).parents[1] / "config" / "cv.example.tex").read_text())
+    cfg.write_text(
+        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n  cv_master: {cv}\n"
+        "search:\n  titles_include: [backend]\n"
+    )
+    client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
+    html = client.get("/", headers=HOST).text
+    assert '<body class="guide-page">' in html  # the stylesheet hides the bar's menu on this page
+    assert 'role="region" aria-roledescription="carousel"' in html
+    assert html.count('class="option"') == 6 and "Previous option" in html and "Next option" in html
+    assert '<body class="">' in client.get("/dashboard", headers=HOST).text  # other pages keep it

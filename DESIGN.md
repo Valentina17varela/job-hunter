@@ -209,6 +209,9 @@ Chips: Mist fill, hairline border, 6px (variants good, warn, link, stage colours
 ### Match score ring (signature)
 A conic-gradient circle on a Fog track with an inner disc and a bold mono number (`role="img"` with a text alternative). Colour encodes quality: red, amber, green; un-scored postings show a muted dash. It appears at 56px in rows and 96px in the posting rail.
 
+### The guide (stage)
+The stage at `/` is a minimal page with no menu (the top bar keeps only the theme toggle; the options replace the navigation): a white background (`--panel`) with a faint amber glow, a centred sprite of the guide (**Seeker**, the sunglasses eagle) with a drop shadow and a ground shadow, a speech bubble on a white 24px panel with a small tail, and the options as a **carousel of tickets** (`.option`: a mono index, a dashed tear line with two notches, the title and an arrow; the ticket nearest the centre turns amber with the halo and shows its one-line hint, the others show only the title; scroll-snap, arrow buttons, swipe and the arrow keys; the amber fill follows the centre, so it is the page's one filled element). The only filled button is the setup call to action while setup is incomplete. The sprite is an animated WebP strip per clip under `static/img/seeker/` (idle, greet, options, talk, think, confused, celebrate, notes, search, walk) played by `seeker.js` with `steps`-like frame swaps; it carries a soft drop shadow and, in the dark theme, a light rim (`--sprite-shadow`, `--sprite-rim`) so the navy wings stay readable. With `prefers-reduced-motion` the sprite is one still frame and everything is visible at once. The art is never redrawn: only the white background is removed and the frames are aligned.
+
 ### Run dock and toasts
 A bottom-right panel with a pulsing dot while running, a mono log and a "Refresh page" footer. Toasts are ink pills (`role="status"`).
 

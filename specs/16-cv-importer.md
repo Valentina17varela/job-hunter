@@ -97,7 +97,7 @@ If the source CV is not English, the importer keeps its language and records `cv
 - [ ] Structuring prompt and the heuristic fallback.
 - [ ] API endpoints, `cv import` command, run/limits.
 - [ ] UI: upload/paste, identity form, redaction preview, structured editor with REVIEW list, template picker, PDF preview, save.
-- [ ] Wire into the wizard (spec 15, step 3).
+- [ ] Wire into the guide's CV question (spec 27, slice 3).
 - [ ] README (commands, UI, privacy statement) and this spec marked done.
 
 ## 12. Acceptance criteria

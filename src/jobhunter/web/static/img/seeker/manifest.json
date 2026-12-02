@@ -1,0 +1,66 @@
+{
+  "width": 516,
+  "height": 570,
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "frames": 8,
+      "fps": 5,
+      "mode": "loop"
+    },
+    "greet": {
+      "file": "greet.webp",
+      "frames": 7,
+      "fps": 8,
+      "mode": "loop"
+    },
+    "options": {
+      "file": "options.webp",
+      "frames": 9,
+      "fps": 7,
+      "mode": "hold"
+    },
+    "talk": {
+      "file": "talk.webp",
+      "frames": 12,
+      "fps": 8,
+      "mode": "loop"
+    },
+    "think": {
+      "file": "think.webp",
+      "frames": 4,
+      "fps": 4,
+      "mode": "loop"
+    },
+    "confused": {
+      "file": "confused.webp",
+      "frames": 12,
+      "fps": 6,
+      "mode": "once"
+    },
+    "celebrate": {
+      "file": "celebrate.webp",
+      "frames": 9,
+      "fps": 8,
+      "mode": "hold"
+    },
+    "notes": {
+      "file": "notes.webp",
+      "frames": 12,
+      "fps": 7,
+      "mode": "once"
+    },
+    "search": {
+      "file": "search.webp",
+      "frames": 8,
+      "fps": 6,
+      "mode": "loop"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "frames": 8,
+      "fps": 9,
+      "mode": "loop"
+    }
+  }
+}

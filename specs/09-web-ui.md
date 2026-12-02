@@ -57,7 +57,7 @@ The look is "Flight Deck", documented in the root `DESIGN.md` (palette, type, sh
 
 ### 2.5 Planned UI additions (specs only)
 
-`/setup` first-run wizard ([15](15-onboarding-wizard.md)), the CV importer screens ([16](16-cv-importer.md)), the Offer card and analysis page ([17](17-offer-negotiation.md)), Insights ([13](13-market-insights.md)), the Prep card ([12](12-interview-prep.md)), quality badges ([21](21-posting-quality.md)). Not built; not in the README.
+the guided stage and setup conversation with the guide ([27](27-guided-hunter.md)), the CV importer screens ([16](16-cv-importer.md)), the Offer card and analysis page ([17](17-offer-negotiation.md)), Insights ([13](13-market-insights.md)), the Prep card ([12](12-interview-prep.md)), quality badges ([21](21-posting-quality.md)). Not built; not in the README.
 
 ## 3. Runs
 

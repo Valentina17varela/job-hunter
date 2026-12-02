@@ -32,12 +32,12 @@ A spec is **approved** when the author says so in the conversation or the PR; ag
 | 12 | [Interview prep kit](12-interview-prep.md) | PLANNED | — | — |
 | 13 | [Market insights](13-market-insights.md) | PLANNED | — | — |
 | 14 | [New sources and API keys](14-new-sources-api-keys.md) | IN PROGRESS | `sources/themuse.py`, `http.py` (`redact`), `doctor.py` | `test_sources`, `test_source_contract` |
-| 15 | [First-run setup wizard](15-onboarding-wizard.md) | PLANNED | — | — |
 | 16 | [CV importer](16-cv-importer.md) | PLANNED | — | — |
 | 17 | [Offer negotiation helper](17-offer-negotiation.md) | PLANNED | — | — |
 | 20 | [OpenAI-compatible backend](20-openai-compatible-backend.md) | PLANNED | — | — |
 | 21 | [Posting quality signals](21-posting-quality.md) | PLANNED | — | — |
 | 26 | [Eligibility and language gates, skill gaps, package checks, archive and follow-ups](26-eligibility-gaps-followups.md) | IN PROGRESS | `gates.py`, `filters.py`, `config.py`, `config_edit.py`, `web/templates/settings.html` | `test_gates` |
+| 27 | [Seeker, the guide](27-guided-hunter.md): the mascot leads setup and what to do next | IN PROGRESS | `guide.py`, `scripts/build_sprites.py`, `web/templates/stage.html`, `web/static/seeker.js` | `test_web` |
 
 Keep this table current when a spec is added or changes status.
 
