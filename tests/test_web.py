@@ -1138,16 +1138,27 @@ def test_a_filtered_out_row_says_why_in_plain_words(env):
 # --- the stage (spec 27, slice 1) -------------------------------------------------------------
 
 
-def test_the_stage_greets_and_offers_setup_when_the_cv_or_criteria_are_missing(tmp_path):
+def test_the_stage_greets_and_asks_for_the_roles_when_nothing_is_set(tmp_path):
     cfg = tmp_path / "config.yaml"
     cfg.write_text(f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n")
     client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
     html = client.get("/", headers=HOST).text  # no CV and no wanted titles
-    assert 'data-setup="todo"' in html and 'id="seeker"' in html
+    assert 'data-setup="todo"' in html and 'data-mode="ask"' in html and 'id="seeker"' in html
     assert "Hello, Hunter! I&#39;m Seeker" in html or "Hello, Hunter! I'm Seeker" in html
-    assert "Let's set it up" in html or "Let&#39;s set it up" in html
+    assert "Which roles do you want?" in html and 'id="answer"' in html
     assert 'class="strip"' not in html and html.count("<h1") == 1
     assert "What do you want to do today?" not in html
+
+
+def test_the_stage_offers_setup_when_only_the_cv_is_missing(tmp_path):
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(
+        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n"
+        "search:\n  titles_include: [backend]\n"
+    )
+    html = TestClient(create_app(cfg, allowed_hosts={"testserver"})).get("/", headers=HOST).text
+    assert 'data-setup="todo"' in html and 'data-mode="menu"' in html
+    assert "Let's set it up" in html or "Let&#39;s set it up" in html
 
 
 def test_the_stage_offers_the_options_once_setup_is_done(tmp_path):

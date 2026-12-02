@@ -114,6 +114,15 @@ class CachedStatic(StaticFiles):
         return response
 
 
+def sprite_version() -> int:
+    """Newest mtime among the sprite files, so a regenerated sprite is never served from cache."""
+    folder = HERE / "static" / "img" / "seeker"
+    try:
+        return max(int(p.stat().st_mtime) for p in folder.glob("*"))
+    except (OSError, ValueError):
+        return 0
+
+
 def asset_url(name: str) -> str:
     """`/static/<name>?v=<mtime>`: a changed file is never served from the browser cache."""
     try:
@@ -439,10 +448,32 @@ def create_app(
     @app.get("/")
     def stage(request: Request) -> Any:
         config = cfg()
+        conn = db(config)
+        rest = guide.pending(conn, config)
+        asking = guide.talking(conn, config) and bool(rest)
         return render(
             request, "stage.html", active="home", setup=guide.setup_status(config),
             texts=guide.STRINGS["en"], guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
+            question=rest[0] if asking else None, can_resume=bool(guide.skipped(conn)),
+            sprite_v=sprite_version(),
         )  # fmt: skip
+
+    @app.post("/api/guide/{action}")
+    async def api_guide(request: Request, action: str) -> Any:
+        body = await read_json(request)
+        if not isinstance(body, dict) or action not in {"answer", "chip", "skip", "resume"}:
+            return JSONResponse({"error": "unknown request"}, status_code=400)
+        question = str(body.get("question", ""))
+        conn = db(cfg())
+        if action == "answer":
+            result = guide.answer(conn, config_path, question, str(body.get("text", "")))
+        elif action == "chip":
+            result = guide.remove_chip(conn, config_path, question, str(body.get("remove", "")))
+        elif action == "skip":
+            result = guide.skip(conn, config_path, question)
+        else:
+            result = guide.resume(conn, config_path)
+        return result
 
     @app.get("/dashboard")
     def dashboard(request: Request) -> Any:

@@ -54,6 +54,7 @@ The look is "Flight Deck", documented in the root `DESIGN.md` (palette, type, sh
 - `POST /api/postings/fetch {url}` → extracted fields (one SSRF-safe page fetch) and `POST /api/postings {fields}` → `{id, created, blocked, url}` (spec 10).
 - `GET /api/top` (top-board check after a dismissal), `POST /api/jobs/{id}/ignore` (*Not for me* with `reason`), `GET /api/health` (cached 60 s).
 - Favorites and block-list endpoints (spec 11): star, note, block company.
+- `POST /api/guide/{answer|chip|skip|resume}` (spec 27): the setup conversation; answers are parsed by rules and saved through the same writer as `POST /api/config`.
 
 ### 2.5 Planned UI additions (specs only)
 

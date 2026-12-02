@@ -127,6 +127,13 @@ MIGRATIONS: list[str] = [
         note TEXT
     );
     """,
+    # v7: small key/value state (what the guide has asked, skipped and finished)
+    """
+    CREATE TABLE app_state (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    );
+    """,
 ]
 
 

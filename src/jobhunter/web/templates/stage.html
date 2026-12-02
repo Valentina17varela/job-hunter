@@ -4,25 +4,40 @@
 {% block body_class %}guide-page{% endblock %}
 {% block strip %}{% endblock %}
 {% block content %}
-<section class="guide" aria-labelledby="guide-h" data-setup="{{ 'done' if setup.done else 'todo' }}">
+<section class="guide" aria-labelledby="guide-h" data-setup="{{ 'done' if setup.done else 'todo' }}" data-mode="{{ 'ask' if question else 'menu' }}">
   <h1 class="sr-only" id="guide-h">Home</h1>
   <div class="guide-row">
     <div class="seeker-wrap" id="seeker-wrap">
       <div class="seeker" id="seeker" role="img" aria-label="{{ guide_name }}, your guide"
            style="aspect-ratio: {{ SEEKER.width }} / {{ SEEKER.height }}"
-           data-base="/static/img/seeker/" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
+           data-base="/static/img/seeker/" data-v="{{ sprite_v }}" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
     </div>
     <div class="bubble" id="bubble" role="status" aria-live="polite">
       <p class="bubble-line" id="say-greet">{{ texts.greet.format(guide=guide_name) }}</p>
-      {% if setup.done %}
+      {% if question %}
+      <p class="bubble-ask" id="say-ask">{{ question.ask }}</p>
+      {% elif setup.done %}
       <p class="bubble-ask" id="say-ask">{{ texts.today }}</p>
       {% else %}
       <p class="bubble-ask" id="say-ask">{{ texts.setup }} {{ texts.setup_cv if not setup.cv }}</p>
       {% endif %}
+      <ul class="said" id="said" aria-label="What I understood"></ul>
     </div>
   </div>
 
-  {% if setup.done %}
+  {% if question %}
+  <form class="answer guide-options" id="answer" data-question="{{ question.key }}"
+        data-skippable="{{ 'yes' if question.skippable else 'no' }}">
+    <label class="sr-only" for="answer-text">Your answer</label>
+    <textarea id="answer-text" rows="2" autocomplete="off" spellcheck="false"
+              placeholder="{{ question.example }}"></textarea>
+    <div class="answer-row">
+      <p class="answer-hint" id="answer-hint">Example: {{ question.example }}</p>
+      <button class="btn" type="button" id="answer-skip"{% if not question.skippable %} hidden{% endif %}>{{ texts.skip }}</button>
+      <button class="btn primary" type="submit">{{ texts.send }}</button>
+    </div>
+  </form>
+  {% elif setup.done %}
   <div class="carousel guide-options" id="guide-options" role="region" aria-roledescription="carousel" aria-label="{{ texts.today }}">
     <button class="car-btn prev" type="button" aria-label="{{ texts.previous }}">{{ m.icon('chevron') }}</button>
     <ul class="car-track" id="car-track">
@@ -40,6 +55,7 @@
   <div class="guide-todo guide-options" id="guide-options">
     <a class="btn primary" href="/settings" data-option="setup">{{ texts.setup_go }}</a>
     <a class="btn" href="/dashboard" data-option="dashboard">{{ texts.dashboard }}</a>
+    {% if can_resume %}<button class="btn" type="button" id="resume">{{ texts.resume }}</button>{% endif %}
   </div>
   {% endif %}
 </section>

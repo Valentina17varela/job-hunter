@@ -1065,6 +1065,9 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 .guide-page .topbar .theme-toggle { color: var(--muted); }
 .guide { min-height: 100dvh; padding: 3rem 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 2.6rem; }
 .guide-row { display: flex; align-items: center; gap: 2rem; max-width: 58rem; }
+.guide[data-mode="ask"] { align-content: start; padding-top: max(3rem, 14dvh); }
+.guide[data-mode="ask"] .guide-row { align-items: flex-start; }
+.guide[data-mode="ask"] .bubble { margin-top: 2.5rem; width: 34rem; min-height: 11rem; }
 .seeker-wrap { position: relative; flex: none; }
 .seeker-wrap::after {
   content: "";
@@ -1109,6 +1112,16 @@ html[data-motion] .seeker-wrap.entering.arrived { transform: none; transition: t
 .bubble-line { font-size: var(--text-xl); font-weight: var(--weight-extrabold); letter-spacing: -.02em; line-height: 1.2; }
 .bubble-ask { margin-top: .5rem; color: var(--muted); font-size: var(--text-md); }
 .guide-todo { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
+.answer { width: min(38rem, 100%); margin-inline: auto; display: grid; gap: .6rem; }
+.answer textarea { width: 100%; resize: none; }
+.answer-row { display: flex; align-items: center; gap: .6rem; }
+.answer [hidden] { display: none; }
+.answer-hint { margin: 0; flex: 1; color: var(--muted); font-size: var(--text-sm); }
+.said { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; gap: .4rem; flex-wrap: wrap; }
+.said:empty { display: none; }
+.said li { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .3rem .15rem .7rem; background: var(--surface-neutral); border-radius: var(--r-full); font-size: var(--text-sm); }
+.said button { border: 0; background: transparent; color: var(--ink-neutral); cursor: pointer; width: 1.4rem; height: 1.4rem; border-radius: var(--r-full); }
+.said button:hover { background: var(--border); }
 .carousel { position: relative; width: min(64rem, 100%); }
 .car-track {
   list-style: none;
@@ -1227,6 +1240,7 @@ html[data-motion] .guide-options.show .option { transition-delay: calc(var(--i) 
 /* ---- (max-width: 860px) ---- */
 @media (max-width: 860px) {
   .guide-row { flex-direction: column; text-align: center; }
+  .guide[data-mode="ask"] .bubble { margin-top: 0; width: auto; min-height: 0; }
   .bubble::before { left: calc(50% - .5rem); top: -.55rem; transform: rotate(135deg); }
   .seeker { width: 12rem; }
   .car-btn { display: none; }

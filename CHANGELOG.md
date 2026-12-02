@@ -17,6 +17,7 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 - `DESIGN.md` and `PRODUCT.md` refreshed for "The Quiet Cockpit"; a second Impeccable audit (16/20, was 11/20) with detector and browser evidence; wordmark contrast, mobile overflow and board-stripe fixes.
 - Work-rights and language gates: say where you may work and which languages you speak; postings asking for other citizenship, residency, clearance, work authorization, languages or higher levels are flagged (or filtered out) with the quoted sentence.
 - Filtered-out rows and the posting page say which rule discarded a posting, in plain words, instead of showing only the AI's opinion next to a "Filtered out" badge.
+- **Setup conversation:** Seeker asks the setup questions one at a time, reads the answers with plain rules (no AI) and saves them to `config.yaml`; chips to fix what he understood, skip and resume; his sprite follows the moment (talking, taking notes, celebrating, confused).
 - **Seeker**, the guide: Home is now a minimal stage where the sunglasses eagle walks in, greets you and offers what to do today (the old Home is the Dashboard at `/dashboard`); ten sprite animations built from the mascot's sheets (`scripts/build_sprites.py`).
 - Interaction polish: focus and scroll position survive actions that reload the page, one transition token, pressed states, page cross-fades, long-lived caching for versioned assets and a preloaded font.
 - *Posted* filter and live filters in Job matches.

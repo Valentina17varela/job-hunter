@@ -156,8 +156,28 @@ def load_sheet(name: str) -> list[Frame]:
     return frames
 
 
+# The talking sheet came out darker and more saturated than the standing one: its colours are
+# matched to the standing sheet (mean and spread per channel, on the character's pixels only).
+MATCH_TO = {"talking": "stand"}
+
+
+def match_colour(frames: list[Frame], reference: list[Frame]) -> None:
+    def stats(fs: list[Frame]) -> tuple[np.ndarray, np.ndarray]:
+        px = np.concatenate([f.rgb[f.mask] for f in fs]).astype(float)
+        return px.mean(axis=0), px.std(axis=0)
+
+    mean, std = stats(frames)
+    ref_mean, ref_std = stats(reference)
+    gain = ref_std / np.maximum(std, 1e-6)
+    for f in frames:
+        out = (f.rgb.astype(float) - mean) * gain + ref_mean
+        f.rgb = np.clip(out, 0, 255).astype(np.uint8)
+
+
 def main() -> None:
     sheets = {name: load_sheet(name) for name in {c[0] for c in CLIPS.values()}}
+    for name, ref in MATCH_TO.items():
+        match_colour(sheets[name], load_sheet(ref))
     scaled: dict[str, list[tuple[Image.Image, float, int]]] = {}
     for name, frames in sheets.items():
         scale = TARGET_BODY / float(np.median([f.body for f in frames]))

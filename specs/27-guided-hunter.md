@@ -1,6 +1,6 @@
 # 27 — Seeker, the guide: an assisted way to use the app
 
-**Status:** IN PROGRESS (slice 1 is built; slices 2 to 7 are not)
+**Status:** IN PROGRESS (slices 1 and 3 are built; 2, 4, 5, 6 and 7 are not)
 
 Supersedes the first-run wizard (old spec 15): the setup questions are asked by the mascot, in a conversation, instead of a form wizard. The CV importer ([16](16-cv-importer.md)) stays as the path for people without a LaTeX CV.
 
@@ -50,7 +50,7 @@ After the last answer he proposes the first search (a button).
 
 ## 5. How an answer becomes a setting
 
-- **Rules only, no LLM.** Lists ("backend, python, platform"), choices (remote / hybrid / on-site), numbers, levels and countries are parsed by code, and the guide replies "Got it: …" with chips of what he understood so you can fix or remove one. Pay accepts "4000 usd a month" and converts to the annual USD the filter uses, showing the arithmetic. A question that code cannot read gets a short example and is asked again; nothing wrong is saved.
+- **Rules only, no LLM.** Lists ("backend, python, platform"), choices (remote / hybrid / on-site), numbers, levels and countries are parsed by code, and the guide replies "Got it! …" with chips of what he understood so you can fix or remove one. Pay accepts "4000 usd a month" and converts to the annual USD the filter uses, showing the arithmetic. A question that code cannot read gets a short example and is asked again; nothing wrong is saved.
 - **Open text** (question 10, "what the AI should know about you") is stored exactly as typed.
 - All writes go through `POST /api/config` / `POST /api/files/…` (same validation, `.bak`, atomic write). There is no second place where answers live: **`config.yaml` stays the single source of truth**, and Settings always shows exactly what the guide saved.
 - Contact details in the CV never go to an LLM (spec 06).
@@ -76,7 +76,7 @@ After the last answer he proposes the first search (a button).
 
 1. **Assets and stage (done).** Cut and optimize the frames from the sprite sheets; the sprite component and its states; the stage at `/` with greeting, option chips and the wing-raise reveal; `/dashboard` with today's Home. English only at this point.
 2. **Language infrastructure.** `ES | EN` switch (cookie `jh_lang`, default English), string catalogs, `t()` for templates and the same dictionary for scripts, a test that every key exists in both languages. The stage, the top bar and the guide are translated first.
-3. **Setup conversation.** `app_state`, the checklist, questions 2–10 with the rule-based parsers, "Got it" chips, skip and resume, writes through the existing endpoints.
+3. **Setup conversation (done; the author moved language to the end, so the order is 3, 4, 5, 2, 6, 7).** `app_state`, the checklist, questions 2–10 with the rule-based parsers, "Got it" chips, skip and resume, writes through the existing endpoints.
 4. **CV step.** Paste or upload LaTeX, validate and compile with the existing checks, clear errors with the offending line; link to the importer path.
 5. **Reading aloud.** The speaker switch and the context lines.
 6. **The rest of the UI in Spanish.** Page by page (Matches, posting, Applications, Documents, Actions, Settings, dialogs, toasts, errors, filter reasons), each page translated and tested before the next.
@@ -110,9 +110,82 @@ A free-form chatbot that decides things, autonomous actions, sending anything, m
 
 - **Sprites.** The author's ten sheets (`design/brand/mascot/`: stand, hi, options, talking, confused, celebration, notes, search, walk and an unused wing-up sheet) are cut by `scripts/build_sprites.py` (`uv run scripts/build_sprites.py`; Pillow, NumPy and SciPy as inline script dependencies) into transparent, feet-aligned WebP strips with one canvas size (516×570) and a manifest in `static/img/seeker/` (about 2 MB for ten clips, each loaded only when played). The script refuses to run if a sheet yields an unexpected number of frames.
 - **Clips (animation: frames, rate).** `idle` 8 at 5 fps, `greet` 7 at 8, `options` 9 at 7, `talk` 12 at 8, `think` 4 at 4, `confused` 12 at 6, `celebrate` 9 at 8, `notes` 12 at 7, `search` 8 at 6, `walk` 8 at 9.
-- **Workarounds for frames that were unusable.** The 8th frame of `hi` has its wing cut off by the sheet edge, so *greet* uses 7. The first wing-up sheet (`left-wing-up`) shows the head in 3/4 view and would jump against the frontal idle, so it is not used; *options* uses the new frontal sheet. There is no dedicated "thinking" sheet: *think* loops the head-scratch frames of `confused`. White pockets that the outline closes between an arm and the body (background, not art) are removed; the beard, the ID card and the CV stack are kept.
+- **Workarounds for frames that were unusable.** The 8th frame of `hi` has its wing cut off by the sheet edge, so *greet* uses 7. The first wing-up sheet (`left-wing-up`) shows the head in 3/4 view and would jump against the frontal idle, so it is not used; *options* uses the new frontal sheet. There is no dedicated "thinking" sheet: *think* loops the head-scratch frames of `confused`. The *talking* sheet came out darker and more saturated than the standing one, so its colours are matched to the standing sheet (per channel, on the character's pixels only). White pockets that the outline closes between an arm and the body (background, not art) are removed; the beard, the ID card and the CV stack are kept.
 - **Stage.** `/` (`stage.html`, `guide.py`, `seeker.js`): Seeker walks in from the left, greets (the bubble appears), then, if setup is done (a CV that parses with its markers and at least one wanted title), asks what to do today and plays *options*; the six options appear when the wing is up and he returns to *idle*. If something is missing he says what and offers *Let's set it up* (to Settings until the conversation of slice 3) and *See where everything stands*. The setup state is recomputed from config and files on every load. Reduced motion shows one still frame and everything at once. The previous Home is `/dashboard` and the nav has both.
 - **Revision after review.** The stage has no menu bar (only the theme toggle remains), a white background with a faint amber glow, a stronger shadow plus a ground shadow under Seeker, and the options are a scroll-snap carousel of **tickets** (index, dashed tear line with notches, title, arrow; arrows, swipe and arrow keys; the centred ticket turns amber with its hint, the others show the title only; all have the same width so the scroll never jitters). The stage class is `.guide` (the pipeline strip already used `.stage`).
 - **Texts** are in one table (`guide.STRINGS`) ready for the language slice; they follow the voice rule (second person, no first-person labels).
 - **Tests:** the stage in both setup states, the nav with both pages, every clip present on disk, and the existing dashboard tests moved to `/dashboard`.
 - **Deviations from §8.** The mascot's source sheets (about 25 MB) are in `.gitignore`: the repo keeps the script and the built sprites. The English-only constraint of slice 1 holds; the language switch comes in slice 2.
+
+## 13. Slice 3: the setup conversation (built)
+
+**Order change.** The author moved the language work (slices 2 and 6) to the end. New texts stay in English in `guide.STRINGS`, one key each, so the catalog slice only adds a column.
+
+### 13.1 What the person sees
+
+On `/`, when `Setup.criteria` is false (or any question is still pending, see 13.3), the stage keeps Seeker and the bubble, and under the bubble shows the **answer box** (one text field, *Send*, *Skip for now*) instead of the carousel. One question at a time, in the order of §4 (questions 2 to 10). Question 1 (the CV) is a link to Settings until slice 4. When no question is pending the stage is exactly today's (carousel, or the "missing CV" offer).
+
+After each answer Seeker replies "Got it! …" with **chips** of what he understood (each chip has an ×; removing one rewrites that field without it), then asks the next question. After the last, he offers *Search for new jobs* (a button; nothing runs by itself).
+
+### 13.2 Seeker's animation in the conversation (author's request)
+
+| Moment | Clip | Notes |
+|---|---|---|
+| He asks a question | `talk` | loops while the bubble types out, then `idle` |
+| The person is typing | `notes` | starts on the first `input` event; if no key for 1.5 s he goes back to `idle`; resumes if typing resumes |
+| An answer is saved | `celebrate` | plays once and holds its last frame about 1.2 s, then the next question starts with `talk` |
+| The answer cannot be read, or the save is rejected | `confused` | plays once, then `idle`; the bubble shows the reason and one example |
+
+Only one clip plays at a time (the existing `play()` token cancels the older one). `prefers-reduced-motion`: a single still frame, text changes only. The bubble stays a live region so each reply is announced.
+
+### 13.3 State
+
+- Nothing about progress is stored apart from what the person skipped. A question is **pending** when its config field is at its default/empty value and it is not skipped, so setup is always derived from `config.yaml` (single source of truth) and Settings shows exactly what was saved.
+- New table `app_state(key TEXT PRIMARY KEY, value TEXT)` (schema migration v7), holding `guide_answered` and `guide_skipped` (JSON lists of question keys) and `guide_active` (a round has started). "Answered" is remembered because an answer can equal the default ("remote", "none"). Later slices add `guide_language`.
+- **When he asks:** while no role is set, and while a round (started by answering the roles) still has pending questions. Someone who already has roles in `config.yaml` is never interrogated; the stage shows the carousel.
+- *Skip for now* adds the question to `guide_skipped`; skipped questions are asked again only when Seeker says "I still need to know…" at the end, or after the person clears the skip in Settings (not built: closing the browser keeps the skips until then).
+
+### 13.4 Questions and parsers (rules only, no LLM)
+
+| Key | Field | Accepts | Example |
+|---|---|---|---|
+| `titles` | `search.titles_include` | comma, semicolon, "and" or new-line separated list; trimmed, de-duplicated, case kept | "backend engineer, platform engineer" |
+| `avoid` | `search.titles_exclude` | same; "none" / "no" saves an empty list and counts as answered | "intern, manager" |
+| `seniority` | `search.seniority` | junior, mid, senior, lead (also "jr", "sr", "staff"→lead is **not** guessed: unknown words fail) | "senior or lead" |
+| `mode` | `search.work_mode` | remote, hybrid, on-site/onsite | "remote or hybrid" |
+| `where` | `search.locations_allowed` and `search.eligibility.can_work_in` | countries by name or ISO code from a built-in table; both fields get the same list | "Colombia, Spain" |
+| `languages` | `search.languages` (replaces the mapping whole) | "<language> <level>" pairs, level A1–C2 or native, language by name or code; at least one pair | "English C1, Spanish native" |
+| `pay` | `search.salary.min_usd` | number plus optional currency (code or name) plus optional period (year/month/week/day/hour, "a"/"per"); converted with `fx_rates_to_usd`, annualised (months ×12, weeks ×52, days ×260, hours ×2080); the reply shows the arithmetic | "4000 usd a month" → "4000 × 12 = 48 000 USD a year" |
+| `keywords` | `search.keywords_include` | list as `titles` | "python, postgres, kafka" |
+| `context` | `scoring.candidate_context` | stored exactly as typed, trimmed, up to 2 000 characters | free text |
+
+An unreadable answer (unknown word, no number, currency without a rate, empty list where one is required) saves **nothing**, makes Seeker confused, and shows a short example. A value the config model rejects (bounds, enum) is shown with the model's own message.
+
+### 13.5 Endpoints (same local-only checks as the rest of the UI)
+
+- `POST /api/guide/answer {question, text}` → `{ok:true, saved:{field:value}, chips:[…], reply, next}` or `{ok:false, reason, example}`. The handler parses, validates through the **same writer as `POST /api/config`** (`config_edit`, so comments are kept, writes are atomic, `.bak` is kept), never calls the network or an LLM, and never touches the CV or paths.
+- `POST /api/guide/chip {question, remove}` → same shape; rewrites the field without that chip.
+- `POST /api/guide/skip {question}` → `{ok:true, next}`.
+- State changes are POST with JSON only, like every other mutation (spec 09 §5).
+
+### 13.6 Files
+
+`guide.py` (question table, `pending`, state, `answer`/`chip`/`skip`/`resume`), `guide_parse.py` (the parsers as small pure functions), `web/app.py` (the three endpoints, stage context), `templates/stage.html` (answer box, chips), `static/seeker.js` (typing → notes, saved → celebrate, error → confused), `static/style.css` (answer box, chips; tokens only), `db` schema (the `app_state` table), `tests/test_guide.py`, additions to `tests/test_web.py`.
+
+### 13.7 Tests
+
+- Every parser with good and bad input, including the pay arithmetic for every period and a currency without a rate; a bad answer returns `ok:false` and leaves `config.yaml` byte-identical.
+- Answers land in `config.yaml` with comments preserved and a `.bak`; Settings shows the same values; `search.languages` replaces the mapping whole.
+- `pending()` is derived from config and skips; skipping does not write config; a complete setup shows the carousel.
+- The stage shows the answer box and the current question when something is pending; the script contains the four clip mappings (talk, notes, celebrate, confused).
+- No outbound request and no LLM call during a full conversation (a fake gateway that fails the test if used); foreign `Host`/`Origin` rejected on the new endpoints.
+- Existing tests keep passing; `tests/test_css.py` rules hold (no literals, one declaration per selector).
+
+### 13.8 Docs in the same change
+
+README (Home bullet: the conversation), `DESIGN.md` (answer box, chips), `specs/08-roadmap.md` and the index, `specs/09-web-ui.md` (new endpoints), CHANGELOG.
+
+### 13.9 Open points for the author
+
+1. **Countries (decided):** places are kept as typed, with no table; the gates match them against the posting's own words.
+2. **Skipping (decided):** every question but the roles can be skipped; skipped ones return only through *Answer what I skipped*.
