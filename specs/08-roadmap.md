@@ -26,7 +26,7 @@ One flat, numbered list in build order: finished tasks are checked, the rest fol
 18. [x] Open source ready: MIT license, CI, contribution files, source registry, `jobhunter init`/`demo`, Docker, user docs, `doctor` fix hints
 19. [x] Agent-ready repository: `CLAUDE.md` (commands, definition of done, code map), `AGENTS.md`, `specs/README.md` (index, statuses, template); specs 00-09 brought up to date
 20. [x] Demo workspace (`scripts/seed_demo.py`) and README
-21. [ ] **The guide** (the mascot): leads setup with a typed conversation and then asks what to do today; sprite animation, reading aloud (opt-in), ES | EN for the whole page, Home becomes a minimal stage — [27](27-guided-hunter.md) · seven slices; slice 1 (sprites and the stage) and 3 (setup conversation) done; order of the rest: 4, 5, then language 2 and 6, then 7 (replaces the old setup-wizard idea)
+21. [ ] **The guide** (the mascot): leads setup with a typed conversation and then asks what to do today; sprite animation, reading aloud (opt-in), ES | EN for the whole page, Home becomes a minimal stage — [27](27-guided-hunter.md) · seven slices; slices 1 (sprites and the stage), 3 (setup conversation) and 4 (CV step) done; order of the rest: 5, then language 2 and 6, then 7 (replaces the old setup-wizard idea)
 22. [ ] **Eligibility and language gates, skill gaps, package checks (ATS, requirement coverage), submitted archive and follow-up drafts**, from a review of an external job-search framework — [26](26-eligibility-gaps-followups.md) · five slices; slice 1 (gates) done, 2 to 5 pending
 23. [ ] **Posting quality**: ghost-job, repost and scam signals; "is it still open?" check — [21](21-posting-quality.md)
 24. [ ] **CV importer**: any CV to a marked LaTeX master — [16](16-cv-importer.md)

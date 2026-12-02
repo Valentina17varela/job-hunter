@@ -1150,14 +1150,18 @@ def test_the_stage_greets_and_asks_for_the_roles_when_nothing_is_set(tmp_path):
     assert "What do you want to do today?" not in html
 
 
-def test_the_stage_offers_setup_when_only_the_cv_is_missing(tmp_path):
+def test_the_stage_asks_for_the_cv_when_only_the_cv_is_missing(tmp_path):
     cfg = tmp_path / "config.yaml"
     cfg.write_text(
-        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n"
+        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n  cv_master: {tmp_path}/none.tex\n"
         "search:\n  titles_include: [backend]\n"
     )
-    html = TestClient(create_app(cfg, allowed_hosts={"testserver"})).get("/", headers=HOST).text
-    assert 'data-setup="todo"' in html and 'data-mode="menu"' in html
+    client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
+    html = client.get("/", headers=HOST).text
+    assert 'data-setup="todo"' in html and 'data-kind="cv"' in html and "Now I need your CV" in html
+    client.post("/api/guide/skip", json={"question": "cv"}, headers=HOST)  # "I do not have one"
+    html = client.get("/", headers=HOST).text
+    assert 'data-mode="menu"' in html
     assert "Let's set it up" in html or "Let&#39;s set it up" in html
 
 

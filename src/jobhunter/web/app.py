@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import sqlite3
@@ -21,6 +22,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from jobhunter import (
     applications,
     config_edit,
+    doctor,
     favorites,
     fetch_url,
     guide,
@@ -449,19 +451,24 @@ def create_app(
     def stage(request: Request) -> Any:
         config = cfg()
         conn = db(config)
-        rest = guide.pending(conn, config)
-        asking = guide.talking(conn, config) and bool(rest)
+        question = guide.current(conn, config)
+        setup = guide.setup_status(config)
+        first = not guide.get_state(conn, "guide_greeted", False)
+        guide.set_state(conn, "guide_greeted", True)
+        texts = guide.STRINGS["en"]
+        line, ask = guide.opening(texts, first, question, setup)
         return render(
-            request, "stage.html", active="home", setup=guide.setup_status(config),
-            texts=guide.STRINGS["en"], guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
-            question=rest[0] if asking else None, can_resume=bool(guide.skipped(conn)),
+            request, "stage.html", active="home", setup=setup, line=line, ask=ask,
+            texts=texts, guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
+            question=question, can_resume=bool(guide.skipped(conn)),
             sprite_v=sprite_version(),
         )  # fmt: skip
 
     @app.post("/api/guide/{action}")
     async def api_guide(request: Request, action: str) -> Any:
         body = await read_json(request)
-        if not isinstance(body, dict) or action not in {"answer", "chip", "skip", "resume"}:
+        actions = {"answer", "chip", "skip", "resume", "cv", "cvcompile", "cvpropose"}
+        if not isinstance(body, dict) or action not in actions:
             return JSONResponse({"error": "unknown request"}, status_code=400)
         question = str(body.get("question", ""))
         conn = db(cfg())
@@ -469,6 +476,12 @@ def create_app(
             result = guide.answer(conn, config_path, question, str(body.get("text", "")))
         elif action == "chip":
             result = guide.remove_chip(conn, config_path, question, str(body.get("remove", "")))
+        elif action == "cv":
+            result = guide.answer_cv(config_path, str(body.get("content", "")))
+        elif action == "cvcompile":
+            result = await asyncio.to_thread(guide.compile_cv, config_path, doctor.compile_tex)
+        elif action == "cvpropose":
+            result = guide.propose_cv(str(body.get("content", "")))
         elif action == "skip":
             result = guide.skip(conn, config_path, question)
         else:

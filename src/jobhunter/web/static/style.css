@@ -1119,6 +1119,9 @@ html[data-motion] .seeker-wrap.entering.arrived { transform: none; transition: t
 .answer-hint { margin: 0; flex: 1; color: var(--muted); font-size: var(--text-sm); }
 .said { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; gap: .4rem; flex-wrap: wrap; }
 .said:empty { display: none; }
+.said.notes { display: grid; }
+.said.notes li { border-radius: var(--r-md); padding: .4rem .8rem; white-space: pre-wrap; }
+.answer[data-kind="cv"] textarea { font-family: var(--font-mono); font-size: var(--text-sm); }
 .said li { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .3rem .15rem .7rem; background: var(--surface-neutral); border-radius: var(--r-full); font-size: var(--text-sm); }
 .said button { border: 0; background: transparent; color: var(--ink-neutral); cursor: pointer; width: 1.4rem; height: 1.4rem; border-radius: var(--r-full); }
 .said button:hover { background: var(--border); }

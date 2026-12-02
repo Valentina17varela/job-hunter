@@ -88,6 +88,13 @@
     const askLine = document.getElementById('say-ask');
     let question = askLine.textContent;  // the question on screen, shown under an error message
     const said = document.getElementById('said');
+    const pick = document.getElementById('cv-pick');
+    const file = document.getElementById('cv-file');
+    const propose = document.getElementById('cv-propose');
+    const proceed = document.getElementById('cv-continue');
+    const send = document.getElementById('answer-send');
+    const CV_HINT = hint.textContent;
+    const MAX_CV = 512 * 1024;
     let idleTimer = 0;
     let busy = false;
 
@@ -105,7 +112,7 @@
       idleTimer = setTimeout(() => { idleTimer = 0; settle(); }, 1500);
     });
     text.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); }
+      if (ev.key === 'Enter' && !ev.shiftKey && form.dataset.kind !== 'cv') { ev.preventDefault(); form.requestSubmit(); }
     });
 
     const stopTyping = () => { clearTimeout(idleTimer); idleTimer = 0; };
@@ -137,6 +144,18 @@
       });
     }
 
+    // The same box asks for a sentence or, for the CV, for a whole file.
+    function applyKind(next) {
+      const cv = next.kind === 'cv';
+      form.dataset.kind = next.kind;
+      text.rows = cv ? 10 : 2;
+      text.placeholder = next.example;
+      hint.textContent = cv ? CV_HINT : 'Example: ' + next.example;
+      skip.textContent = cv ? 'I do not have one' : 'Skip for now';
+      pick.hidden = !cv;
+      propose.hidden = true;
+    }
+
     async function ask(next) {
       if (!next) { location.reload(); return; }
       // a new question is a new dialogue: the previous reply and chips are gone
@@ -145,22 +164,77 @@
       line.textContent = next.ask;
       askLine.hidden = true;
       form.dataset.question = next.key;
-      text.placeholder = next.example;
-      hint.textContent = 'Example: ' + next.example;
+      applyKind(next);
       skip.hidden = !next.skippable;
       text.value = '';
       text.focus({ preventScroll: true });
       if (motion) { await play('talk'); settle(); }
     }
 
+    // CV step (specs/27 §14): save it, then compile it while he thinks, then say what is left.
+    async function submitCv() {
+      const content = text.value;
+      if (!content.trim() || busy) return;
+      busy = true;
+      stopTyping();
+      propose.hidden = true;
+      const r = await post('/api/guide/cv', { content });
+      if (!r.ok) {
+        busy = false;  // the animation must not block the next try
+        propose.hidden = r.markers !== false;
+        await confused(r.reason, '');
+        return;
+      }
+      line.textContent = 'Saved! ' + r.sections + (r.sections === 1 ? ' section, ' : ' sections, ') + r.entries + (r.entries === 1 ? ' entry.' : ' entries.');
+      askLine.hidden = true;
+      said.replaceChildren();
+      if (motion) await play('celebrate');
+      await wait(1200);
+      line.textContent = 'Checking that it compiles…';
+      if (motion) play('think', { loops: 0 });
+      const c = await post('/api/guide/cvcompile', {});
+      line.textContent = c.ok ? 'It compiles.' : 'Saved, but it did not compile.';
+      const notes = r.warnings.map((w) => w + ' (marked text is what reaches the AI)');
+      if (!c.ok) notes.unshift(c.detail);
+      settle();
+      if (!notes.length) { await wait(1200); location.reload(); return; }
+      said.className = 'said notes';
+      notes.forEach((n) => { const li = document.createElement('li'); li.textContent = n; said.append(li); });
+      [text, send, skip, pick, propose].forEach((n) => { n.hidden = true; });
+      hint.textContent = '';
+      proceed.hidden = false;
+      proceed.focus();
+    }
+    proceed.addEventListener('click', () => location.reload());
+
+    pick.addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      const f = file.files[0];
+      if (!f) return;
+      if (f.size > MAX_CV) { confused('That file is larger than 512 KB.', ''); return; }
+      const reader = new FileReader();
+      reader.onload = () => { text.value = String(reader.result); text.focus({ preventScroll: true }); };
+      reader.readAsText(f);
+    });
+    propose.addEventListener('click', async () => {
+      const r = await post('/api/guide/cvpropose', { content: text.value });
+      if (!r.ok) { await confused(r.reason, ''); return; }
+      text.value = r.content;
+      propose.hidden = true;
+      said.replaceChildren();
+      line.textContent = 'Here is a proposal. Check it, fix what is wrong, then send it.';
+      askLine.hidden = true;
+    });
+
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
+      if (form.dataset.kind === 'cv') { await submitCv(); return; }
       const value = text.value.trim();
       if (!value || busy) return;
       busy = true;
       stopTyping();
       const r = await post('/api/guide/answer', { question: form.dataset.question, text: value });
-      if (!r.ok) { await confused(r.reason, r.example); busy = false; return; }
+      if (!r.ok) { busy = false; await confused(r.reason, r.example); return; }
       line.textContent = r.reply;
       askLine.hidden = true;
       chips(r.chips, r.question, r.removable && r.chips.length > 0);

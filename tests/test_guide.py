@@ -1,5 +1,7 @@
 """The setup conversation: parsers, saving, and what is asked next (specs/27 §13)."""
 
+from pathlib import Path
+
 import pytest
 import yaml
 from fastapi.testclient import TestClient
@@ -215,10 +217,11 @@ def test_pending_is_derived_from_the_config_so_manual_edits_count(env):
     assert yaml.safe_load(cfg.read_text())["search"]["seniority"] == ["senior"]
 
 
-def test_a_person_with_roles_already_set_does_not_get_the_questions(env):
+def test_a_person_with_roles_already_set_only_gets_the_cv_question(env):
     client, cfg, conn = env
     cfg.write_text(cfg.read_text() + "search:\n  titles_include: [x]\n")
-    assert 'id="answer"' not in client.get("/", headers=HOST).text
+    html = client.get("/", headers=HOST).text
+    assert 'data-kind="cv"' in html and "Which roles do you want?" not in html
 
 
 def test_the_script_maps_the_four_moods_to_clips_and_the_endpoints_reject_foreign_hosts(env):
@@ -230,3 +233,126 @@ def test_the_script_maps_the_four_moods_to_clips_and_the_endpoints_reject_foreig
                       headers={"host": "evil.example"})  # fmt: skip
     assert bad.status_code in (400, 403)
     assert client.post("/api/guide/oops", json={}, headers=HOST).status_code == 400
+
+
+def test_the_long_hello_is_only_for_the_first_visit_and_then_follows_the_flow(env):
+    client, cfg, _ = env
+    first = client.get("/", headers=HOST).text
+    assert "I&#39;m Seeker, and I&#39;ll help you with the hunt" in first
+    assert "Which roles do you want?" in first
+    again = client.get("/", headers=HOST).text
+    assert "help you with the hunt" not in again
+    assert "Welcome back, Hunter! Let&#39;s pick up where we left off." in again
+    say(client, "titles", "backend")
+    for q in guide.QUESTIONS[1:]:
+        client.post("/api/guide/skip", json={"question": q.key}, headers=HOST)
+    cv = client.get("/", headers=HOST).text  # roles done, CV still missing
+    assert "That&#39;s the search side done, Hunter!" in cv and "Now I need your CV." in cv
+    assert "help you with the hunt" not in cv
+
+
+# --- the CV step (spec 27 §14) ----------------------------------------------------------------
+
+GOOD_CV = (Path(__file__).parents[1] / "config" / "cv.example.tex").read_text()
+
+
+@pytest.fixture
+def cv_env(tmp_path, monkeypatch):
+    cfg = tmp_path / "config.yaml"
+    cv = tmp_path / "cv" / "master.tex"
+    cfg.write_text(
+        f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n  cv_master: {cv}\n"
+        "search:\n  titles_include: [backend]\n"
+    )
+    calls = []
+
+    def fake_compile(path, engine, timeout):
+        calls.append(path)
+        return True, "ok"
+
+    monkeypatch.setattr("jobhunter.doctor.compile_tex", fake_compile)
+    client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
+    return client, cfg, cv, calls
+
+
+def cv_post(client, action, **body):
+    return client.post(f"/api/guide/{action}", json=body, headers=HOST).json()
+
+
+def test_a_valid_cv_is_saved_and_setup_is_done(cv_env):
+    client, cfg, cv, _ = cv_env
+    r = cv_post(client, "cv", content=GOOD_CV)
+    assert r["ok"] and r["sections"] >= 1 and "entries" in r and isinstance(r["warnings"], list)
+    assert cv.read_text().startswith(GOOD_CV.splitlines()[0])
+    assert guide.setup_status(load_config(cfg)).done
+    html = client.get("/", headers=HOST).text
+    assert 'data-setup="done"' in html and 'data-kind="cv"' not in html
+
+
+def test_a_broken_cv_names_the_line_and_writes_nothing(cv_env):
+    client, _, cv, _ = cv_env
+    broken = "\\begin{document}\n% jh:item orphan\nsome text\n"
+    r = cv_post(client, "cv", content=broken)
+    assert not r["ok"] and "Line 2" in r["reason"] and not cv.exists()
+    assert not cv_post(client, "cv", content="   ")["ok"]
+    assert not cv_post(client, "cv", content="x" * (512 * 1024 + 1))["ok"]
+    assert not cv.exists()
+
+
+def test_plain_latex_gets_a_reviewable_proposal_that_is_not_saved(cv_env):
+    client, _, cv, _ = cv_env
+    plain = "\n".join(
+        ["\\begin{document}", "\\section{Skills}", "\\begin{itemize}", "\\item Python and Go"]
+        + ["\\end{itemize}", "\\end{document}", ""]
+    )
+    r = cv_post(client, "cv", content=plain)
+    assert not r["ok"] and r["markers"] is False and not cv.exists()
+    proposal = cv_post(client, "cvpropose", content=plain)
+    assert proposal["ok"] and "% jh:" in proposal["content"] and not cv.exists()
+    assert cv_post(client, "cv", content=proposal["content"])["ok"]
+
+
+def test_contact_details_warn_after_saving_and_the_cv_is_kept(cv_env):
+    client, _, cv, _ = cv_env
+    with_phone = GOOD_CV.replace(
+        "% jh:endsection", "Call +57 300 123 4567 or me@example.com\n% jh:endsection", 1
+    )
+    r = cv_post(client, "cv", content=with_phone)
+    assert r["ok"] and r["warnings"] and cv.exists()
+
+
+def test_the_compile_result_is_reported_and_never_undoes_the_save(cv_env, monkeypatch):
+    client, _, cv, calls = cv_env
+    cv_post(client, "cv", content=GOOD_CV)
+    assert cv_post(client, "cvcompile") == {"ok": True, "detail": "ok"} and calls
+    monkeypatch.setattr("jobhunter.doctor.compile_tex", lambda *a: (False, "! Undefined control"))
+    assert cv_post(client, "cvcompile") == {"ok": False, "detail": "! Undefined control"}
+
+    def missing(*_args):
+        raise FileNotFoundError("xelatex")
+
+    monkeypatch.setattr("jobhunter.doctor.compile_tex", missing)
+    r = cv_post(client, "cvcompile")
+    assert r["ok"] is False and "xelatex" in r["detail"] and cv.exists()
+
+
+def test_without_a_cv_i_do_not_have_one_skips_it_and_a_valid_cv_is_never_asked(cv_env):
+    client, cfg, cv, _ = cv_env
+    before = cfg.read_bytes()
+    r = client.post("/api/guide/skip", json={"question": "cv"}, headers=HOST).json()
+    assert r["ok"] and cfg.read_bytes() == before and not cv.exists()
+    cv.parent.mkdir(parents=True)
+    cv.write_text(GOOD_CV)
+    assert "cv" not in [
+        q.key for q in guide.pending(connect(cfg.parent / "t.db"), load_config(cfg))
+    ]
+
+
+def test_the_last_answer_leads_to_the_cv_question_in_the_same_round(env):
+    client, cfg, _ = env
+    say(client, "titles", "backend")
+    for q in guide.QUESTIONS[1:-2]:
+        client.post("/api/guide/skip", json={"question": q.key}, headers=HOST)
+    r = say(client, "context", "I live in Medellín")
+    assert r["ok"] and r["next"]["key"] == "cv" and r["next"]["kind"] == "cv"
+    assert say(client, "cv", "x")["ok"] is False  # the CV is not answered with a sentence

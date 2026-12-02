@@ -1,6 +1,6 @@
 # 27 — Seeker, the guide: an assisted way to use the app
 
-**Status:** IN PROGRESS (slices 1 and 3 are built; 2, 4, 5, 6 and 7 are not)
+**Status:** IN PROGRESS (slices 1 and 3 are built; slice 4 is built; 2, 5, 6 and 7 are not)
 
 Supersedes the first-run wizard (old spec 15): the setup questions are asked by the mascot, in a conversation, instead of a form wizard. The CV importer ([16](16-cv-importer.md)) stays as the path for people without a LaTeX CV.
 
@@ -189,3 +189,54 @@ README (Home bullet: the conversation), `DESIGN.md` (answer box, chips), `specs/
 
 1. **Countries (decided):** places are kept as typed, with no table; the gates match them against the posting's own words.
 2. **Skipping (decided):** every question but the roles can be skipped; skipped ones return only through *Answer what I skipped*.
+
+## 14. Slice 4: the CV step (built)
+
+### 14.1 What the person sees
+
+After the last setup answer (or skipping the rest) Seeker asks for the CV: "Now I need your CV." The answer box becomes a **CV box**: a large text area (paste your LaTeX), a *Choose a .tex file* button that loads the file into the text area (read in the browser, no upload endpoint), *Send* and *I do not have one*. The stage swaps the boxes without reloading. The CV step shows only while there is no usable CV (`guide.has_cv` false) and it was not skipped, so an existing, valid `master.tex` is never replaced or asked about.
+
+Opening lines follow the flow, not the first-visit hello (done): a person who returns later with only the CV missing gets "That's the search side done, Hunter! Now I need your CV."
+
+### 14.2 What happens on *Send*
+
+1. **Read it, rules only.** Size check (512 KB like Settings), not empty, then `latex.parse` (the same markers check as `cv check`). A problem is shown with its **line number** ("line 18: '% jh:item' needs an id") and the text area keeps what was typed; Seeker is confused.
+2. **No markers.** A CV that parses but has no `% jh:section` is real LaTeX without markers. Seeker says so and offers **Add the markers for me**: `latex.propose_markers` (the code behind `cv init`, no AI) puts the proposal in the text area for review. Nothing is saved until *Send* again.
+3. **Save.** Through the same writer as `POST /api/files/cv` (atomic, `.bak`, one-time `.orig`). Seeker celebrates and reports "N sections, M entries".
+4. **Contact details.** `latex.sensitive_warnings` (the `cv check` warning) is shown after saving, with the item ids and a link to edit them in Settings; marked text is what reaches the AI, so he says so.
+5. **Compile.** The configured LaTeX engine compiles the CV (`doctor.compile_tex`, the same check as `cv check`) while Seeker *thinks* (the `think` clip). A failure or a missing engine is shown with the engine's first error line and the exact command to run; it never undoes the save.
+
+*I do not have one* adds `cv` to the skipped list and says that the importer (spec 16, not built) will cover it, with the `jobhunter cv init` command meanwhile; the stage then shows today's "set it up" offer.
+
+### 14.3 Seeker's animation
+
+Same four moods as the questions, plus one: `talk` while he asks, `notes` while the person types or pastes, `think` while the compile runs, `celebrate` when saved, `confused` on a problem. Reduced motion: still frame.
+
+### 14.4 Endpoints (JSON POST, local-only, like the rest)
+
+- `POST /api/guide/cv {content}` → `{ok:true, sections, entries, warnings, compile:{ok, detail}}` or `{ok:false, reason, line?, markers:false?}`.
+- `POST /api/guide/cvpropose {content}` → `{ok:true, content}` (the proposal, not saved).
+- The CV text is never logged, never sent to a model, and the CV path is the configured one only (no path from the request).
+
+### 14.5 Files
+
+`guide.py` (a `cv` question kind, `answer_cv`, `propose_cv`; `pending` includes it while `has_cv` is false), `web/app.py` (two routes), `stage.html` (the CV box), `seeker.js` (box swap, file picker, the clips), `style.css` (tokens only), `tests/test_guide.py`.
+
+### 14.6 Tests
+
+- A valid CV is saved, `.bak` kept, `has_cv` true, `Setup.done` true and the stage shows the carousel; the response counts sections and entries.
+- A broken CV returns the parser's line number and writes nothing (file unchanged); an empty one and one over 512 KB are refused.
+- Plain LaTeX with no markers returns `markers:false`; `cvpropose` returns a proposal that parses with sections, and does not touch the file.
+- Contact details in a marked item come back as warnings and the CV is still saved.
+- The compile is run through a fake (no real LaTeX in tests): success, failure and missing engine are all reported and none undoes the save.
+- *I do not have one* skips `cv` without writing; a valid CV already on disk is never asked about; no model call and no outbound request during the whole step.
+
+### 14.7 Docs in the same change
+
+README (Home bullet), `DESIGN.md` (CV box), roadmap, `specs/09-web-ui.md` (endpoints), CHANGELOG.
+
+### 14.8 Open points for the author
+
+1. **Contact details (decided):** warn after saving, not before.
+2. **Compile (decided):** non-blocking, because a person without LaTeX installed can still use the rest of the app. The result is shown with a *Continue* button when there is something to read, and the page continues by itself when everything is fine.
+3. **Built as specified,** with one addition: an error never locks the box, so the next try can be sent while Seeker is still confused. A returning person whose only gap is the CV gets just the CV question, never the criteria questions.

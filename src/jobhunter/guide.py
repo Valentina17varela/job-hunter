@@ -55,18 +55,48 @@ def setup_status(config: Config) -> Setup:
 STRINGS = {
     "en": {
         "greet": "Hello, Hunter! I'm {guide}, and I'll help you with the hunt.",
-        "setup": "To start our search I need to know a little about you.",
-        "setup_cv": "First, your CV.",
+        "back": "Welcome back, Hunter!",
+        "resume_ask": "Let's pick up where we left off.",
+        "cv_line": "That's the search side done, Hunter!",
+        "cv_ask": "Now I need your CV.",
         "setup_go": "Let's set it up",
         "today": "What do you want to do today?",
         "dashboard": "See where everything stands",
         "send": "Send",
+        "your_answer": "Your answer",
+        "your_cv": "Your LaTeX CV",
+        "cv_hint": 'Your CV with its % jh: markers. See the README, "Your LaTeX CV".',
+        "pick_file": "Choose a .tex file",
+        "add_markers": "Add the markers for me",
+        "skip_cv": "I do not have one",
+        "continue": "Continue",
         "skip": "Skip for now",
         "resume": "Answer what I skipped",
         "previous": "Previous option",
         "next": "Next option",
     },
 }
+
+
+def opening(
+    texts: dict[str, str], first: bool, question: Question | None, setup: Setup
+) -> tuple[str, str]:
+    """The two lines of the bubble. The long hello is only for the very first visit; after that
+    the opening follows the flow: resuming the questions, the CV that is still missing, or the
+    menu. While a question is on screen the question itself is the second line."""
+    hello = texts["greet"].format(guide=GUIDE_NAME)
+    if question is not None:
+        if first:
+            return hello, ""
+        if question.kind == "cv":
+            return texts["cv_line"], ""
+        return f"{texts['back']} {texts['resume_ask']}", ""
+    if first:
+        return hello, texts["today"] if setup.done else texts["cv_ask"]
+    if setup.done:
+        return texts["back"], texts["today"]
+    return texts["cv_line"], texts["cv_ask"]
+
 
 # (key, icon, href, label, hint). The first ones need nothing; the rest are plain pages.
 OPTIONS = [
@@ -94,6 +124,7 @@ class Question:
     parse: Callable[[str, Config], guide_parse.Parsed]
     unset: Callable[[Config], bool]  # True while the field still has its default value
     skippable: bool = True
+    kind: str = "text"  # "cv" is answered with the CV box, not with a sentence
 
 
 QUESTIONS: list[Question] = [
@@ -161,6 +192,14 @@ QUESTIONS: list[Question] = [
         _plain(guide_parse.parse_context),
         lambda c: not c.scoring.candidate_context.strip(),
     ),
+    Question(
+        "cv",
+        "Now I need your CV. Paste your LaTeX here, or choose the .tex file.",
+        "\\documentclass{article} ...",
+        lambda _text, _config: guide_parse.Parsed({}),
+        lambda c: not has_cv(c.paths.cv_master),
+        kind="cv",
+    ),
 ]
 BY_KEY = {q.key: q for q in QUESTIONS}
 # list fields behind a question's chips, as dotted paths (so a chip can be removed again)
@@ -206,18 +245,27 @@ def unmark(conn: sqlite3.Connection, key: str, question: str) -> None:
 def pending(conn: sqlite3.Connection, config: Config) -> list[Question]:
     """Questions still to ask: field at its default and neither answered nor skipped."""
     answered = set(_marked(conn, "guide_answered")) | set(_marked(conn, "guide_skipped"))
-    return [q for q in QUESTIONS if q.key not in answered and q.unset(config)]
+    skipped_only = set(_marked(conn, "guide_skipped"))
+    return [
+        q for q in QUESTIONS
+        if q.key not in (skipped_only if q.kind == "cv" else answered) and q.unset(config)
+    ]  # fmt: skip
 
 
 def skipped(conn: sqlite3.Connection) -> list[str]:
     return _marked(conn, "guide_skipped")
 
 
-def talking(conn: sqlite3.Connection, config: Config) -> bool:
-    """The stage asks questions when no role is set yet, or while a started round has more."""
-    if not config.search.titles_include:
-        return True
-    return bool(get_state(conn, "guide_active", False)) and bool(pending(conn, config))
+def current(conn: sqlite3.Connection, config: Config) -> Question | None:
+    """The question the stage asks now, if any. Without roles, or inside a round that was
+    started by answering them, every pending question is asked in order. Otherwise only a
+    missing CV is asked, so a person whose settings are done is not interrogated."""
+    rest = pending(conn, config)
+    if not rest:
+        return None
+    if not config.search.titles_include or get_state(conn, "guide_active", False):
+        return rest[0]
+    return next((q for q in rest if q.kind == "cv"), None)
 
 
 def _next(conn: sqlite3.Connection, config: Config) -> dict[str, str] | None:
@@ -226,13 +274,16 @@ def _next(conn: sqlite3.Connection, config: Config) -> dict[str, str] | None:
         set_state(conn, "guide_active", False)
         return None
     q = rest[0]
-    return {"key": q.key, "ask": q.ask, "example": q.example, "skippable": q.skippable}
+    return {
+        "key": q.key, "ask": q.ask, "example": q.example, "skippable": q.skippable,
+        "kind": q.kind,
+    }  # fmt: skip
 
 
 def answer(conn: sqlite3.Connection, config_path: Path, key: str, text: str) -> dict:
     """Parse one answer and save it through the same writer as Settings. Never raises."""
     q = BY_KEY.get(key)
-    if q is None:
+    if q is None or q.kind != "text":
         return {"ok": False, "reason": "I do not know that question", "example": ""}
     try:
         parsed = q.parse(text, load_config(config_path))
@@ -292,3 +343,54 @@ def resume(conn: sqlite3.Connection, config_path: Path) -> dict:
     set_state(conn, "guide_skipped", [])
     set_state(conn, "guide_active", True)
     return {"ok": True, "next": _next(conn, load_config(config_path))}
+
+
+# --- the CV step (spec 27 §14) ----------------------------------------------------------------
+
+
+def answer_cv(config_path: Path, content: str) -> dict:
+    """Check the markers and save the CV through the same writer as Settings. Never raises."""
+    config = load_config(config_path)
+    path = config.paths.cv_master
+    try:
+        config_edit.check_file_size(content)
+        if not content.strip():
+            raise ValueError("there is nothing to save")
+        doc = latex.parse(content)
+    except (ValueError, latex.CvError) as exc:
+        reason = str(exc)
+        return {"ok": False, "reason": reason[:1].upper() + reason[1:] + ".", "markers": True}
+    if not doc.sections:
+        return {
+            "ok": False, "markers": False,
+            "reason": "I found no % jh:section markers, so I cannot tell which parts are which.",
+        }  # fmt: skip
+    config_edit.write_atomic(path, content if content.endswith("\n") else content + "\n")
+    entries = sum(isinstance(c, latex.Entry) for sec in doc.sections for c in sec.children)
+    return {
+        "ok": True, "sections": len(doc.sections), "entries": entries,
+        "warnings": latex.sensitive_warnings(doc),
+    }  # fmt: skip
+
+
+def compile_cv(config_path: Path, compile_fn: Callable[[Path, str, int], tuple[bool, str]]) -> dict:
+    """Compile the saved CV. A failure or a missing engine is reported; the save stays."""
+    config = load_config(config_path)
+    try:
+        ok, detail = compile_fn(
+            config.paths.cv_master, config.latex.engine, config.latex.timeout_seconds
+        )
+    except OSError as exc:  # no LaTeX engine installed
+        return {"ok": False, "detail": f"{config.latex.engine} could not run: {exc}"}
+    return {"ok": ok, "detail": detail}
+
+
+def propose_cv(content: str) -> dict:
+    """Markers proposed by code (`cv init`) for plain LaTeX; shown for review, never saved."""
+    if not content.strip():
+        return {"ok": False, "reason": "Paste your LaTeX first."}
+    try:
+        config_edit.check_file_size(content)
+        return {"ok": True, "content": latex.propose_markers(content)}
+    except ValueError as exc:
+        return {"ok": False, "reason": f"{exc}."}

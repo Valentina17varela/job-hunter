@@ -13,28 +13,30 @@
            data-base="/static/img/seeker/" data-v="{{ sprite_v }}" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
     </div>
     <div class="bubble" id="bubble" role="status" aria-live="polite">
-      <p class="bubble-line" id="say-greet">{{ texts.greet.format(guide=guide_name) }}</p>
+      <p class="bubble-line" id="say-greet">{{ line }}</p>
       {% if question %}
       <p class="bubble-ask" id="say-ask">{{ question.ask }}</p>
-      {% elif setup.done %}
-      <p class="bubble-ask" id="say-ask">{{ texts.today }}</p>
       {% else %}
-      <p class="bubble-ask" id="say-ask">{{ texts.setup }} {{ texts.setup_cv if not setup.cv }}</p>
+      <p class="bubble-ask" id="say-ask">{{ ask }}</p>
       {% endif %}
       <ul class="said" id="said" aria-label="What I understood"></ul>
     </div>
   </div>
 
   {% if question %}
-  <form class="answer guide-options" id="answer" data-question="{{ question.key }}"
+  <form class="answer guide-options" id="answer" data-question="{{ question.key }}" data-kind="{{ question.kind }}"
         data-skippable="{{ 'yes' if question.skippable else 'no' }}">
-    <label class="sr-only" for="answer-text">Your answer</label>
-    <textarea id="answer-text" rows="2" autocomplete="off" spellcheck="false"
+    <label class="sr-only" for="answer-text">{{ texts.your_cv if question.kind == 'cv' else texts.your_answer }}</label>
+    <textarea id="answer-text" rows="{{ 10 if question.kind == 'cv' else 2 }}" autocomplete="off" spellcheck="false"
               placeholder="{{ question.example }}"></textarea>
     <div class="answer-row">
-      <p class="answer-hint" id="answer-hint">Example: {{ question.example }}</p>
-      <button class="btn" type="button" id="answer-skip"{% if not question.skippable %} hidden{% endif %}>{{ texts.skip }}</button>
-      <button class="btn primary" type="submit">{{ texts.send }}</button>
+      <p class="answer-hint" id="answer-hint">{% if question.kind == 'cv' %}{{ texts.cv_hint }}{% else %}Example: {{ question.example }}{% endif %}</p>
+      <input type="file" id="cv-file" accept=".tex,text/plain,application/x-tex" hidden>
+      <button class="btn" type="button" id="cv-pick"{% if question.kind != 'cv' %} hidden{% endif %}>{{ texts.pick_file }}</button>
+      <button class="btn" type="button" id="cv-propose" hidden>{{ texts.add_markers }}</button>
+      <button class="btn" type="button" id="answer-skip"{% if not question.skippable %} hidden{% endif %}>{{ texts.skip_cv if question.kind == 'cv' else texts.skip }}</button>
+      <button class="btn primary" type="submit" id="answer-send">{{ texts.send }}</button>
+      <button class="btn primary" type="button" id="cv-continue" hidden>{{ texts.continue }}</button>
     </div>
   </form>
   {% elif setup.done %}
