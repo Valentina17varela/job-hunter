@@ -1,0 +1,14 @@
+{
+ "ap.lede": "{ready} ready to apply · {play} in play.",
+ "ap.pill.play": "In play",
+ "ap.pill.ready": "Ready to apply",
+ "ap.pill.closed": "Closed",
+ "ap.empty.play": "Nothing in play yet. Mark a posting as applied and it will show up here.",
+ "ap.empty.ready": "Nothing waiting to apply. Build documents for your best matches.",
+ "ap.empty.closed": "Nothing closed yet.",
+ "ap.say.interview": "Next interview: {kind} at {company}.",
+ "ap.say.quiet.one": "{count} application has had no update for a week. Time to follow up?",
+ "ap.say.quiet.other": "{count} applications have had no update for a week. Time to follow up?",
+ "ap.say.ready.one": "{count} package is ready. Apply on the company site, then mark it here.",
+ "ap.say.ready.other": "{count} packages are ready. Apply on the company site, then mark them here."
+}

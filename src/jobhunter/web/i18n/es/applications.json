@@ -1,0 +1,14 @@
+{
+ "ap.lede": "{ready} listas para postular · {play} en curso.",
+ "ap.pill.play": "En curso",
+ "ap.pill.ready": "Listas para postular",
+ "ap.pill.closed": "Cerradas",
+ "ap.empty.play": "Aún no hay nada en curso. Marca una oferta como postulada y aparecerá aquí.",
+ "ap.empty.ready": "No hay nada esperando para postular. Arma documentos para tus mejores ofertas.",
+ "ap.empty.closed": "Aún no hay nada cerrado.",
+ "ap.say.interview": "Próxima entrevista: {kind} en {company}.",
+ "ap.say.quiet.one": "{count} postulación lleva una semana sin novedades. ¿Hora de hacer seguimiento?",
+ "ap.say.quiet.other": "{count} postulaciones llevan una semana sin novedades. ¿Hora de hacer seguimiento?",
+ "ap.say.ready.one": "{count} paquete está listo. Postula en el sitio de la empresa y márcalo aquí.",
+ "ap.say.ready.other": "{count} paquetes están listos. Postula en el sitio de la empresa y márcalos aquí."
+}

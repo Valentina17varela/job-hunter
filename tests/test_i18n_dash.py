@@ -56,10 +56,12 @@ def test_the_dashboard_speaks_spanish(env):  # noqa: F811
 def test_pipeline_and_error_pages_speak_spanish(env):  # noqa: F811
     client = env[0]
     html = client.get("/pipeline", headers=ES).text
-    for text in ("Listas para postular", "Marcar como postulada", "Cerradas"):
+    ready = client.get("/pipeline?view=ready", headers=ES).text
+    for text in ("Listas para postular", "Cerradas", "En curso"):
         assert text in html, text
+    assert "Marcar como postulada" in ready
     for english in ("Ready to apply", "Mark as applied", "Nothing waiting"):
-        assert english not in html, english
+        assert english not in html and english not in ready, english
     missing = client.get("/jobs/999", headers=ES).text
     assert "Volver a Inicio" in missing and "Back to Home" not in missing
 

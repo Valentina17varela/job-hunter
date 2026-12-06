@@ -773,19 +773,43 @@ def create_app(
         )  # fmt: skip
 
     @app.get("/pipeline")
-    def pipeline_page(request: Request) -> Any:
+    def pipeline_page(request: Request, view: str = "play") -> Any:
         config = cfg()
         conn = db(config)
         cards = applications.list_applications(conn)
         ready = conn.execute(
-            "SELECT j.id, j.company, j.title, j.status, "
+            "SELECT j.id, j.company, j.title, j.status, j.location, "
             "(SELECT score FROM scores WHERE job_id = j.id ORDER BY created_at DESC LIMIT 1) "
             "AS score FROM jobs j WHERE j.status IN ('selected', 'packaged') AND j.id NOT IN "
             "(SELECT job_id FROM applications) ORDER BY score DESC"
         ).fetchall()
+        open_stages = applications.ACTIVE_STAGES
+        closed_stages = [s for s in applications.STAGES if s not in open_stages]
+        in_play = [c for c in cards if c["stage"] in open_stages]
+        closed = [c for c in cards if c["stage"] in closed_stages]
+        view = view if view in ("play", "ready", "closed") else "play"
+        # Seeker's one line: the next interview, then quiet applications, then ready packages
+        week_ago = (datetime.now(UTC) - timedelta(days=7)).replace(microsecond=0).isoformat()
+        quiet = [
+            c
+            for c in in_play
+            if c["stage"] in ("applied", "screening") and c["updated_at"] < week_ago
+        ]
+        upcoming = applications.upcoming_interviews(conn, 1)
+        if upcoming:
+            say = {"key": "ap.say.interview", "kind": upcoming[0]["kind"],
+                   "company": upcoming[0]["company"]}  # fmt: skip
+        elif quiet:
+            say = {"key": "ap.say.quiet", "count": len(quiet)}
+        elif ready:
+            say = {"key": "ap.say.ready", "count": len(ready)}
+        else:
+            say = None
         return render(
-            request, "pipeline.html", active="pipeline", cards=cards, ready=ready,
-            columns=applications.STAGES,
+            request, "pipeline.html", active="pipeline", nav=LIGHT_NAV, cards=cards, ready=ready,
+            threshold=config.scoring.score_threshold,
+            view=view, in_play=in_play, closed=closed, open_stages=open_stages,
+            closed_stages=closed_stages, say=say,
         )  # fmt: skip
 
     @app.get("/packages")

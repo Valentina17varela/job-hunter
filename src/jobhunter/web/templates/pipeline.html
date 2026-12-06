@@ -1,54 +1,58 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% block title %}{{ t("nav.pipeline") }}{% endblock %}
-{% macro kcard(c) %}
-<article class="kcard">
-  <div class="kcard-top">{{ m.avatar(c.company, 34) }}<div class="grow"><a class="ktitle" href="/jobs/{{ c.job_id }}">{{ c.title }}</a><div class="muted small">{{ c.company }}</div></div></div>
-  {% if c.interviews %}
-    {% set nxt = c.interviews|selectattr('outcome', 'equalto', 'pending')|list|first %}
-    {% if nxt %}<div class="chip warn">{{ m.icon('cal') }} {{ t("dash.kind." ~ nxt.kind) }}{% if nxt.scheduled_at %} · {{ nxt.scheduled_at|dt }}{% endif %}</div>{% endif %}
-    <div class="muted small">{{ t("pipe.interviews", count=c.interviews|length) }}</div>
-  {% endif %}
-  <div class="muted small">{{ t("pipe.applied_ago", ago=c.applied_at|ago) }}</div>
-  <select data-stage-job="{{ c.job_id }}" data-prev="{{ c.stage }}" aria-label="{{ t('pipe.stage_of', title=c.title) }}">{% for s in STAGES %}<option value="{{ s }}" {{ 'selected' if c.stage == s }}>{{ STAGE_LABELS[s] }}</option>{% endfor %}</select>
-</article>
+{% block body_class %}light-frame{% endblock %}
+{% block strip %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block companion_say %}{% if say %}<p>{% if say.key == 'ap.say.interview' %}{{ t('ap.say.interview', kind=t('dash.kind.' ~ say.kind)|lower, company=say.company) }}{% else %}{{ t(say.key, count=say.count) }}{% endif %}</p>{% endif %}{% endblock %}
+{% macro acard(c) %}
+<li class="match-card">
+  <div class="mc-top"><a class="mc-title" href="/jobs/{{ c.job_id }}">{{ c.title }}</a>{% if c.score is not none %}<span class="score-pill{{ ' low' if c.score < threshold }}" title="{{ t('mt.score_title', score=c.score) }}">{{ t("mt.score", score=c.score) }}</span>{% endif %}</div>
+  <div class="mc-sub">{{ c.company }} · {{ c.location or t("board.loc_none") }}</div>
+  <p class="mc-note ap-note">{{ t("pipe.applied_ago", ago=c.applied_at|ago) }}{% set nxt = c.interviews|selectattr('outcome', 'equalto', 'pending')|list|first %}{% if nxt %} · {{ m.icon('cal') }} {{ t("dash.kind." ~ nxt.kind) }}{% if nxt.scheduled_at %} · {{ nxt.scheduled_at|dt }}{% endif %}{% endif %}{% if c.interviews %} · {{ t("pipe.interviews", count=c.interviews|length) }}{% endif %}</p>
+  <div class="mc-foot">
+    <select class="stage-select" data-stage-job="{{ c.job_id }}" data-prev="{{ c.stage }}" aria-label="{{ t('pipe.stage_of', title=c.title) }}">{% for s in STAGES %}<option value="{{ s }}" {{ 'selected' if c.stage == s }}>{{ STAGE_LABELS[s] }}</option>{% endfor %}</select>
+    <a class="mc-review" href="/jobs/{{ c.job_id }}">{{ t("mt.review") }} {{ m.icon('arrow') }}</a>
+  </div>
+</li>
+{% endmacro %}
+{% macro group(stages, items) %}
+{% for stage in stages %}{% set col = items|selectattr('stage', 'equalto', stage)|list %}{% if col %}
+<h2 class="ap-h">{{ STAGE_LABELS[stage] }} <span class="n">{{ col|length }}</span></h2>
+<ul class="match-grid">{% for c in col %}{{ acard(c) }}{% endfor %}</ul>
+{% endif %}{% endfor %}
 {% endmacro %}
 {% block content %}
-{% set open_stages = ['applied', 'screening', 'interviewing', 'offer'] %}
-{% set closed_stages = columns|reject('in', open_stages)|list %}
-{% set closed = cards|selectattr('stage', 'in', closed_stages)|list %}
-{% set in_play = cards|selectattr('stage', 'in', open_stages)|list %}
-<header class="page-head"><div><h1>{{ t("nav.pipeline") }}</h1>
-  <p><b>{{ ready|length }}</b> {{ t("pipe.ready_tail") }}, <b>{{ in_play|length }}</b> {{ t("pipe.play_tail") }}. {{ t("pipe.lede_end") }}</p>
-  </div></header>
-<div class="board">
-  <section class="column ready-strip stage-ready" aria-labelledby="ready-title">
-    <h2 id="ready-title">{{ t("pipe.ready_h") }} <span class="count">{{ ready|length }}</span></h2>
+<section class="matches">
+<header class="m-head">
+  <div><h1>{{ t('opt.applications.label') }}</h1>
+    <p class="m-lede">{{ t('ap.lede', ready=ready|length, play=in_play|length) }}</p></div>
+  <nav class="pills" aria-label="{{ t('mt.views') }}">
+    <a class="pill{{ ' on' if view == 'play' }}" href="/pipeline"{% if view == 'play' %} aria-current="page"{% endif %}>{{ t('ap.pill.play') }} <span class="n">{{ in_play|length }}</span></a>
+    <a class="pill{{ ' on' if view == 'ready' }}" href="/pipeline?view=ready"{% if view == 'ready' %} aria-current="page"{% endif %}>{{ t('ap.pill.ready') }} <span class="n">{{ ready|length }}</span></a>
+    <a class="pill{{ ' on' if view == 'closed' }}" href="/pipeline?view=closed"{% if view == 'closed' %} aria-current="page"{% endif %}>{{ t('ap.pill.closed') }} <span class="n">{{ closed|length }}</span></a>
+  </nav>
+</header>
+
+{% if view == 'play' %}
+  {% if in_play %}{{ group(open_stages, in_play) }}{% else %}<div class="m-empty"><p>{{ t('ap.empty.play') }}</p></div>{% endif %}
+{% elif view == 'ready' %}
+  {% if ready %}
+  <ul class="match-grid">
     {% for r in ready %}
-    <article class="kcard">
-      <div class="kcard-top">{{ m.ring(r.score, 40) }}<div class="grow"><a class="ktitle" href="/jobs/{{ r.id }}">{{ r.title }}</a><div class="muted small">{{ r.company }}</div></div></div>
-      <button class="btn small" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}'>{{ t("board.mark_applied") }}</button>
-    </article>
-    {% else %}<p class="muted small empty-col">{{ t("pipe.ready_empty") }}</p>{% endfor %}
-  </section>
-  {% for stage in open_stages %}
-  {% set col = cards|selectattr('stage', 'equalto', stage)|list %}
-  <section class="column stage-{{ stage }}">
-    <h2>{{ STAGE_LABELS[stage] }} <span class="count">{{ col|length }}</span></h2>
-    {% for c in col %}{{ kcard(c) }}{% else %}<p class="muted small empty-col">{{ t("pipe.empty") }}</p>{% endfor %}
-  </section>
-  {% endfor %}
-</div>
-<details class="closed-group card"{{ ' open' if closed|length <= 6 and closed }}>
-  <summary>{{ t("pipe.closed") }} <span class="count">{{ closed|length }}</span> <span class="muted small">{{ t("pipe.closed_hint") }}</span></summary>
-  <div class="board">
-    {% for stage in closed_stages %}
-    {% set col = cards|selectattr('stage', 'equalto', stage)|list %}
-    <section class="column stage-{{ stage }}">
-      <h2>{{ STAGE_LABELS[stage] }} <span class="count">{{ col|length }}</span></h2>
-      {% for c in col %}{{ kcard(c) }}{% else %}<p class="muted small empty-col">{{ t("pipe.empty") }}</p>{% endfor %}
-    </section>
+    <li class="match-card">
+      <div class="mc-top"><a class="mc-title" href="/jobs/{{ r.id }}">{{ r.title }}</a>{% if r.score is not none %}<span class="score-pill{{ ' low' if r.score < threshold }}" title="{{ t('mt.score_title', score=r.score) }}">{{ t("mt.score", score=r.score) }}</span>{% endif %}</div>
+      <div class="mc-sub">{{ r.company }} · {{ r.location or t("board.loc_none") }}</div>
+      <div class="mc-foot">
+        <button class="btn small" data-post="/api/jobs/{{ r.id }}/stage" data-json='{"stage": "applied"}'>{{ t("board.mark_applied") }}</button>
+        <a class="mc-review" href="/jobs/{{ r.id }}">{{ t("mt.review") }} {{ m.icon('arrow') }}</a>
+      </div>
+    </li>
     {% endfor %}
-  </div>
-</details>
+  </ul>
+  {% else %}<div class="m-empty"><p>{{ t('ap.empty.ready') }}</p></div>{% endif %}
+{% else %}
+  {% if closed %}{{ group(closed_stages, closed) }}{% else %}<div class="m-empty"><p>{{ t('ap.empty.closed') }}</p></div>{% endif %}
+{% endif %}
+</section>
 {% endblock %}

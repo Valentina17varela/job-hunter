@@ -1,6 +1,6 @@
 # 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
 
-**Status:** IN PROGRESS (built: companion mode, Matches and the posting page; the other pages are not)
+**Status:** IN PROGRESS (built: companion mode, Matches, the posting page and Applications; the other pages are not)
 
 Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
 
@@ -107,3 +107,14 @@ Where *Review role* lands. Same frame as Matches (light bar, footer, Seeker in t
 - **Posting text** closes the page.
 - **Seeker's line:** "No documents for this one yet." / "Documents are ready. Apply on the company site, then mark it here." / "Add notes and interviews as this one moves." No buttons: the action bar has them.
 - **Removed:** the *Your criteria* card (pass or reject badge, the live-check note) and the *History* table of status changes (the events stay in the database), and the rail with its three cards.
+
+## 10. Applications (`/pipeline`), built
+
+The five-column kanban becomes the same calm card grid as Matches.
+
+- **Pills:** *In play* (default: Applied, Screening, Interviewing, Offer), *Ready to apply* (postings with a package that you have not marked) and *Closed* (accepted, rejected, withdrawn, ghosted), through `?view=play|ready|closed`.
+- **Cards:** title, score pill, company · location, one quiet line ("applied 5 days ago", the next pending interview with its date, the number of interviews), the stage control and **Review role →**. In play they sit under one small heading per stage that has cards, so the pipeline order is still readable top to bottom. Moving a card keeps its Undo and the status sync; the stage control is the only way to move a card (no drag and drop existed).
+- **Ready to apply:** the same card with *Mark as applied* in place of the stage control.
+- **Seeker's line:** the next pending interview ("Next interview: technical at Lumen Health."), else the applications quiet for 7 days ("1 application has had no update for a week. Time to follow up?"), else the number of packages waiting to be applied.
+- **Empty states:** one sentence each, no card.
+- **Gone:** the five columns, the collapsed closed group (it is the *Closed* pill) and the page's pipeline strip.

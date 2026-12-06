@@ -208,7 +208,8 @@ def test_stage_changes_flow_through_to_the_pipeline_and_dashboard(env):
     assert conn.execute("SELECT status FROM jobs WHERE id=1").fetchone()[0] == "replied"
     pipeline = client.get("/pipeline", headers=HOST).text
     assert "Interviewing" in pipeline and "Senior Engineer" in pipeline
-    assert "Platform Engineer" in pipeline  # still in "Ready to apply"
+    ready = client.get("/pipeline?view=ready", headers=HOST).text
+    assert "Platform Engineer" in ready  # still in "Ready to apply"
     assert apps.stats(conn)["funnel"]["interviewing"] == 1
     bad = client.post("/api/jobs/1/stage", json={"stage": "banana"}, headers=HOST)
     assert bad.status_code == 400 and "unknown stage" in bad.json()["error"]
@@ -478,7 +479,8 @@ def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
     client = env[0]
     assert 'aria-label="Your pipeline"' not in client.get("/jobs", headers=HOST).text  # light frame
     assert 'aria-label="Your pipeline"' not in client.get("/jobs/1", headers=HOST).text
-    for url in ("/pipeline", "/packages", "/run", "/settings"):
+    assert 'aria-label="Your pipeline"' not in client.get("/pipeline", headers=HOST).text
+    for url in ("/packages", "/run", "/settings"):
         html = client.get(url, headers=HOST).text
         assert 'aria-label="Your pipeline"' in html, url
         for title in ("Search", "Score", "Package", "Apply"):
@@ -900,11 +902,11 @@ def test_interview_controls_have_names(env):
 
 def test_page_chrome_has_skip_link_landmarks_and_current_page(env):
     client = env[0]
-    html = client.get("/pipeline", headers=HOST).text
+    html = client.get("/packages", headers=HOST).text
     assert 'class="skip-link" href="#main"' in html and '<main id="main"' in html
     assert '<nav aria-label="Main">' in html and 'aria-label="Job Hunter"' in html
     assert html.count('aria-current="page"') == 1
-    assert ">Applications" in html.split('aria-current="page"')[1][:300]
+    assert ">Documents" in html.split('aria-current="page"')[1][:300]
     assert 'id="theme-toggle"' in html and 'aria-pressed="false"' in html
 
 
@@ -1004,19 +1006,22 @@ def test_settings_has_one_save_bar_and_real_tabs(env):
         assert f'id="{panel}"' in page
 
 
-def test_applications_board_has_four_stage_columns_and_a_ready_strip(env):
+def test_applications_are_grouped_by_stage_under_three_pills(env):
     apps.set_stage(env[1], 3, "applied", None)
     page = env[0].get("/pipeline", headers=HOST).text
-    assert "ready-strip" in page or "Nothing waiting" in page and 'class="column ready"' not in page
-    assert page.count('class="column stage-') >= 4
+    assert 'class="pills"' in page and page.count('class="pill') >= 3
+    assert 'class="ap-h"' in page and "Applied" in page  # a heading per stage that has cards
     assert re.search(r"applied (today|yesterday|\d+ days ago)", page)  # not a raw timestamp
+    assert 'data-stage-job="3"' in page  # a card moves with its stage control
 
 
-def test_applications_board_starts_with_the_ready_column(env):
-    page = env[0].get("/pipeline", headers=HOST).text
-    first = page.index('class="column ready-strip stage-ready"')
-    assert first < page.index('class="column stage-applied"')  # ready to apply leads the flow
-    assert "ready to apply" in page and "in play" in page
+def test_applications_start_in_play_and_ready_and_closed_have_their_own_pill(env):
+    client = env[0]
+    page = client.get("/pipeline", headers=HOST).text
+    assert page.index("In play") < page.index("Ready to apply") < page.index("Closed")
+    assert "ready to apply" in page and "in play" in page  # the one-sentence summary
+    assert "Mark as applied" in client.get("/pipeline?view=ready", headers=HOST).text
+    assert "Nothing closed yet" in client.get("/pipeline?view=closed", headers=HOST).text
 
 
 def test_matches_and_settings_are_composed_pages(env):
