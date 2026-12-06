@@ -16,7 +16,7 @@ from typing import Any
 from urllib.parse import urlencode, urlparse
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -163,6 +163,17 @@ def active_filters(
     return chips
 
 
+def _since(value: str) -> str:
+    """A search's start time from the address, as the stored ISO form; '' when it is not one."""
+    try:
+        moment = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    return moment.astimezone(UTC).replace(microsecond=0).isoformat()
+
+
 class CachedStatic(StaticFiles):
     """Versioned (`?v=`) assets are immutable; fonts and images last a week; rest revalidates."""
 
@@ -293,6 +304,17 @@ def reason_text(reason: str | None, tr: Translator | None = None) -> str:
         return reason
     label = _tr(tr)(f"py.rule.{rule}")
     return f"{label}. {detail.strip()}" if detail.strip() else label
+
+
+def reason_parts(reason: str | None, tr: Translator | None = None) -> dict[str, str]:
+    """The same reason split in two for the card: the rule in plain words and the detail."""
+    if not reason:
+        return {"label": "", "detail": ""}
+    rule, _, detail = reason.partition(":")
+    rule = rule.strip()
+    if rule not in RULE_LABELS:
+        return {"label": reason, "detail": ""}
+    return {"label": _tr(tr)(f"py.rule.{rule}"), "detail": detail.strip()}
 
 
 def plural(n: int, one: str, many: str) -> str:
@@ -486,6 +508,7 @@ def create_app(
     templates.env.filters["ago"] = lambda v: ago(v)
     templates.env.filters["flag_label"] = lambda v: flag_label(v)
     templates.env.filters["reason_text"] = lambda v: reason_text(v)
+    templates.env.filters["reason_parts"] = lambda v: reason_parts(v)
     templates.env.filters["gate_flags"] = lambda v: [
         f for f in (v or "").split(",") if f in ("eligibility", "language")
     ]
@@ -623,10 +646,11 @@ def create_app(
     def jobs_page(
         request: Request, status: str = "best", source: str = "", q: str = "",
         min_score: str = "", mode: str = "", sort: str = "score", page: int = 1,
-        fresh: str = "",
+        fresh: str = "", new: str = "", reason: str = "",
     ) -> Any:  # fmt: skip
         config = cfg()
         conn = db(config)
+        since = _since(new)  # the postings first fetched since a search began ("only the new")
         days = int(fresh) if fresh.strip().isdigit() and 0 < int(fresh) <= 3650 else None
         score_floor = int(min_score) if min_score.strip().lstrip("-").isdigit() else None
         where, params = ["1=1"], []
@@ -659,6 +683,13 @@ def create_app(
         if score_floor is not None:
             where.append("s.score >= ?")
             params.append(score_floor)
+        if since:
+            where.append("j.fetched_at >= ?")
+            params.append(since)
+        reason = reason if reason in RULE_LABELS else ""
+        if reason and status == "filtered":  # why they were filtered out: one rule at a time
+            where.append("substr(j.filter_reason, 1, ?) = ?")
+            params += [len(reason) + 1, f"{reason}:"]
         order = {
             "score": "s.score IS NULL, s.score DESC, j.id DESC",
             "recent": "j.posted_at IS NULL, j.posted_at DESC",
@@ -703,12 +734,23 @@ def create_app(
             {"name": n, "label": source_label(n, tr), "count": per_source.get(n, 0)}
             for n in dict.fromkeys([*enabled, *sorted(per_source)])
         ]
+        reasons = []
+        if status == "filtered":
+            counted = conn.execute(
+                "SELECT substr(filter_reason, 1, instr(filter_reason, ':') - 1) AS rule, "
+                "COUNT(*) AS n FROM jobs WHERE status = 'filtered' "
+                "AND instr(filter_reason, ':') > 0 GROUP BY rule ORDER BY n DESC"
+            ).fetchall()
+            reasons = [
+                {"rule": r["rule"], "n": r["n"], "label": tr(f"py.ruleshort.{r['rule']}")}
+                for r in counted if r["rule"] in RULE_LABELS
+            ]  # fmt: skip
         plan = None
         board_ids: set[int] = set()
         if (
             status == "best"
             and page == 1
-            and not (q or source or mode or days or score_floor is not None)
+            and not (q or source or mode or days or since or score_floor is not None)
         ):
             plan = top_board.plan(conn, config)
             board_ids = {r["id"] for r in plan["board"]}
@@ -717,17 +759,23 @@ def create_app(
             request, "jobs.html", active="jobs", nav=LIGHT_NAV,
             threshold=config.scoring.score_threshold,
             rows=rows, total=total, page=page,
-            plan=plan, board_suggestions=top_board.suggestions(conn, tr) if plan else [],
+            reasons=reasons, plan=plan,
+            board_suggestions=top_board.suggestions(conn, tr) if plan else [],
             pages=max(1, -(-total // PAGE_SIZE)), counts=counts, sources=sources, tabs=tabs,
             qs=urlencode({k: v for k, v in {"status": status, "source": source, "q": q,
                           "mode": mode, "sort": sort, "min_score": score_floor,
-                          "fresh": days}.items()
+                          "fresh": days, "new": since,
+                          "reason": reason}.items()
                           if v not in ("", None)}),
             f={"status": status, "source": source, "q": q, "min_score": score_floor,
-               "mode": mode, "sort": sort, "fresh": days},
+               "mode": mode, "sort": sort, "fresh": days, "new": since,
+               "reason": reason},
             fresh_options=fresh_options(config.search.max_age_days, tr),
             score_options=score_options(score_floor, config.scoring.score_threshold, tr),
-            active_filters=active_filters(q, source, mode, days, score_floor, tr),
+            active_filters=[
+                *active_filters(q, source, mode, days, score_floor, tr),
+                *([{"name": "new", "label": tr("mt.new_chip")}] if since else []),
+            ],
             blocked=blocked_set(config),
         )  # fmt: skip
 
@@ -835,14 +883,21 @@ def create_app(
             review=sum(1 for i in items if not i["row"]["verified"]), closed_ids=closed_ids,
         )  # fmt: skip
 
-    @app.get("/run")
-    def run_page(request: Request) -> Any:
-        config = cfg()
+    @app.get("/search")
+    def search_page(request: Request, start: str = "") -> Any:
         return render(
-            request, "run.html", active="run", specs=localized_specs(request_tr(request)),
-            history=manager.history(),
-            max_calls=config.budget.max_llm_calls_per_run, backend=config.llm.backend,
-        )  # fmt: skip
+            request,
+            "search.html",
+            active="search",
+            nav=LIGHT_NAV,
+            start=bool(start),
+            guide_name=guide.GUIDE_NAME,
+        )
+
+    @app.get("/run")
+    def run_page() -> Any:
+        """The old Actions page is gone: searching has its own screen now."""
+        return RedirectResponse("/search", status_code=307)
 
     @app.get("/settings")
     def settings_page(request: Request) -> Any:
@@ -1116,6 +1171,11 @@ def create_app(
         except (RunError, ValueError, TypeError) as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
         return run.to_dict()
+
+    @app.get("/api/runs/active")
+    def api_active_run() -> Any:
+        run = manager.active()
+        return run.to_dict(0) if run else {"id": None}
 
     @app.get("/api/runs/{run_id}")
     def api_get_run(run_id: str, since: int = 0) -> Any:

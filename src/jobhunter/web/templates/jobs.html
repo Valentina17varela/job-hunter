@@ -17,7 +17,7 @@
 <section class="matches">
 <header class="m-head">
   <div><h1>{{ t('opt.matches.label') }}</h1>
-    <p class="m-lede">{% if f.status == 'best' and best_tab and all_tab %}{{ t('mt.lede', count=best_tab.n, all="{:,}".format(all_tab.n)) }}{% elif here %}{{ t('mt.lede_view', count=here.n) }}{% endif %}</p></div>
+    <p class="m-lede">{% if f.status == 'best' and best_tab and all_tab %}{{ t('mt.lede', count=best_tab.n, all="{:,}".format(all_tab.n)) }}{% elif f.new %}{{ t('mt.new_lede', count=total) }}{% endif %}</p></div>
   <nav class="pills" aria-label="{{ t('mt.views') }}">
     {% for key in ('best', 'evaluated', 'favorites') %}{% set tab = tabs|selectattr('key', 'equalto', key)|first %}
     <a class="pill{{ ' on' if f.status == key }}" href="/jobs?status={{ key }}"{% if f.status == key %} aria-current="page"{% endif %}>{{ t('mt.pill.' ~ key) }} <span class="n">{{ "{:,}".format(tab.n) }}</span></a>
@@ -32,28 +32,16 @@
   </nav>
 </header>
 
-<div class="m-tools">
-  <details class="filters-pop"{{ ' open' if active_filters }}>
-    <summary class="btn small">{{ m.icon('search') }} {{ t('mt.filters') }}</summary>
-    <form class="filterbar" method="get" action="/jobs" aria-label="{{ t('jobs.filter') }}">
+<form class="filterbar reason-bar" method="get" action="/jobs" aria-label="{{ t('mt.why_filtered') }}">
   <input type="hidden" name="status" value="{{ f.status }}">
-  <label class="fb-search">{{ m.icon('search') }}<input type="search" name="q" aria-label="{{ t('jobs.search_label') }}" value="{{ f.q }}" placeholder="{{ t('jobs.search_ph') }}"></label>
-  {% if f.status not in ('filtered',) %}<label class="fb-sel {{ 'on' if f.min_score is not none }}"><span>{{ t('jobs.score') }}</span><select name="min_score" aria-label="{{ t('jobs.min_score') }}"><option value="">{{ t('jobs.any') }}</option>{% for o in score_options %}<option value="{{ o.value }}" {{ 'selected' if f.min_score == o.value }}>{{ o.label }}</option>{% endfor %}</select></label>{% endif %}
-  {% set more_on = f.source or f.fresh or f.mode %}
-  <details class="fb-more {{ 'on' if more_on }}" {{ 'open' if more_on }}>
-    <summary>{{ t('jobs.more_filters') }}</summary>
-    <div class="fb-more-body">
-      <label class="fb-sel {{ 'on' if f.source }}"><span>{{ t('jobs.source') }}</span><select name="source" aria-label="{{ t('jobs.source') }}"><option value="">{{ t('jobs.all') }}</option>{% for s in sources %}<option value="{{ s.name }}" {{ 'selected' if f.source == s.name }}>{{ s.label }} ({{ "{:,}".format(s.count) if s.count else t('jobs.none_fetched') }})</option>{% endfor %}</select></label>
-      <label class="fb-sel {{ 'on' if f.fresh }}" title="{{ t('jobs.fresh_tip') }}"><span>{{ t('jobs.posted') }}</span><select name="fresh" aria-label="{{ t('jobs.posted_within') }}"><option value="">{{ t('jobs.any_time') }}</option>{% for o in fresh_options %}<option value="{{ o.days }}" {{ 'selected' if f.fresh == o.days }}>{{ o.label }}</option>{% endfor %}</select></label>
-      <label class="fb-sel {{ 'on' if f.mode }}"><span>{{ t('jobs.mode') }}</span><select name="mode" aria-label="{{ t('jobs.work_mode') }}"><option value="">{{ t('jobs.any') }}</option>{% for md in ['remote', 'hybrid', 'onsite', 'unknown'] %}<option value="{{ md }}" {{ 'selected' if f.mode == md }}>{{ md|mode_label }}</option>{% endfor %}</select></label>
-    </div>
-  </details>
-  <label class="fb-sel fb-sort"><span>{{ t('jobs.sort') }}</span><select name="sort" aria-label="{{ t('jobs.sort_by') }}">{% for k in ['score', 'recent', 'company', 'favorites'] %}<option value="{{ k }}" {{ 'selected' if f.sort == k }}>{{ t('jobs.sort.' ~ k) }}</option>{% endfor %}</select></label>
-  <noscript><button class="btn" type="submit">{{ t('jobs.apply_filters') }}</button></noscript>
+  {% for name in ('new', 'q', 'source', 'fresh', 'min_score', 'mode') %}<input type="hidden" name="{{ name }}" value="{{ f[name] if f[name] is not none else '' }}">{% endfor %}
+  {% if reasons %}<label class="reason-select"><span>{{ t('mt.why_filtered') }}</span>
+    <select name="reason" aria-label="{{ t('mt.why_filtered') }}">
+      <option value="">{{ t('mt.reason_all') }} ({{ "{:,}".format(reasons|sum(attribute='n')) }})</option>
+      {% for r in reasons %}<option value="{{ r.rule }}"{{ ' selected' if f.reason == r.rule }}>{{ r.label }} ({{ "{:,}".format(r.n) }})</option>{% endfor %}
+    </select></label>{% else %}<input type="hidden" name="reason" value="{{ f.reason or '' }}">{% endif %}
+  <noscript><button class="btn small" type="submit">{{ t('jobs.apply_filters') }}</button></noscript>
 </form>
-  </details>
-</div>
-
 <div id="jobs-live" class="sr-only" role="status" aria-live="polite"></div>
 <div id="jobs-results">
 {% if active_filters %}<div class="active-filters"><span class="muted small">{{ t('jobs.showing_only') }}</span>{% for c in active_filters %}<span class="afchip">{{ c.label }}<button type="button" data-clear="{{ c.name }}" aria-label="{{ t('jobs.remove_filter', label=c.label) }}">{{ m.icon('x') }}</button></span>{% endfor %}<button type="button" class="link-btn" data-clear-all>{{ t('jobs.clear_all') }}</button></div>{% endif %}
@@ -65,8 +53,10 @@
   {% for r in rows %}{{ mt.match_card(r, blocked) }}{% endfor %}
 </ul>
 {% else %}
-<div class="m-empty"><b>{{ t('jobs.empty_title') }}</b><p>{{ t('jobs.empty_text') }}</p>
-  <button class="btn primary" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ t('jobs.search') }}</button></div>
+{% if f.new %}<div class="m-empty"><b>{{ t('mt.new_empty') }}</b><p>{{ t('mt.new_empty_text') }}</p>
+  <a class="btn primary" href="/jobs?status=best">{{ t('mt.new_all') }}</a></div>
+{% else %}<div class="m-empty"><b>{{ t('jobs.empty_title') }}</b><p>{{ t('jobs.empty_text') }}</p>
+  <button class="btn primary" data-run='{"id":"search"}' data-label="{{ t('jobs.searching') }}" data-reload>{{ t('jobs.search') }}</button></div>{% endif %}
 {% endif %}
 
 {% if pages > 1 %}

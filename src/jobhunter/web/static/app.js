@@ -142,14 +142,19 @@
     $('#dock-refresh').addEventListener('click', () => reloadHere());
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-      if (saved) openDock(saved, true);
+      if (saved && !document.body.classList.contains('search-stage')) openDock(saved, true);
     } catch (e) { /* ignore */ }
   }
 
   document.addEventListener('click', (ev) => {
     const runBtn = ev.target.closest('[data-run]');
     if (runBtn) {
-      startRun(JSON.parse(runBtn.dataset.run), runBtn.dataset.label, runBtn.hasAttribute('data-reload'));
+      const body = JSON.parse(runBtn.dataset.run);
+      if (body.id === 'search' && !document.body.classList.contains('search-stage')) {
+        location.href = '/search?start=1';  // searching has its own screen
+        return;
+      }
+      startRun(body, runBtn.dataset.label, runBtn.hasAttribute('data-reload'));
       return;
     }
     const card = ev.target.closest('[data-runcard]');

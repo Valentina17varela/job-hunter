@@ -1,0 +1,18 @@
+{
+ "js.search.looking": "Recorriendo la selva…",
+ "js.search.counts": "{checked} de {total} fuentes · {found} ofertas vistas",
+ "js.search.filtering": "Quedándome con lo que te encaja…",
+ "js.search.filtering_text": "Revisando cada oferta contra tus criterios.",
+ "js.search.scoring": "Leyendo las mejores frente a tu CV…",
+ "js.search.scoring_n.one": "{count} oferta por puntuar. Esta parte tarda un poco más.",
+ "js.search.scoring_n.other": "{count} ofertas por puntuar. Esta parte tarda un poco más.",
+ "js.search.done": "¡Caza terminada!",
+ "js.search.sum_new": "{count} nuevas",
+ "js.search.sum_passed": "{count} cumplen tus criterios",
+ "js.search.sum_scored": "{count} puntuadas",
+ "js.search.skipped": "Se omitió la puntuación: {reason}",
+ "js.search.fail_title": "La caza tuvo un tropiezo",
+ "js.search.fail_text": "Algo salió mal. Revisa tu conexión e inténtalo de nuevo.",
+ "js.search.joined": "Ya había una búsqueda en curso, así que me uní a ella.",
+ "js.search.nothing": "Nada nuevo esta vez."
+}

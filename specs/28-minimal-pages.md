@@ -1,6 +1,6 @@
 # 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
 
-**Status:** IN PROGRESS (built: companion mode, Matches, the posting page, Applications and Documents; the other pages are not)
+**Status:** IN PROGRESS (built: companion mode, Matches, the posting page, Applications, Documents and Search; Settings and the Dashboard are not)
 
 Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
 
@@ -59,6 +59,13 @@ Nothing runs by itself: every action is the person's click, as everywhere.
 
 One centred sentence and one button, in Seeker's voice, not a bordered card.
 
+### 3.5 Added after review
+
+- **After a search, only what is new.** The Search screen sends you to `/jobs?status=best&new=<start of the search>`: only postings first fetched since that moment (`jobs.fetched_at`), with a removable chip *New from your last search*; the best-matches board is off in that view (it would bring the old ones back). Nothing new → "Nothing new this time" and a button to all your matches.
+- **Filtered out:** the reason is a highlighted block on the card (an amber-tint strip with the tag *Filtered out*, the rule in plain words in bold and the detail from the posting) and one compact dropdown *Why they were filtered out* — All, Pay, Location, Seniority, Not remote, Role, Excluded words, Technologies, Dealbreakers, Work rights, Language, Too old, Blocked company — each with its count; choosing one refreshes the list in place (`?reason=<rule>`).
+- **The Filters button is gone** (it was unclear). Search, score, sort, source, posted and mode no longer have controls; they still work as address parameters, are kept in hidden fields so chips can clear them, and show as removable chips when set.
+- The header no longer says "N postings in this view".
+
 ## 4. Unchanged
 
 Matching, scoring, filtering and ranking logic; the URLs and query parameters (`status`, `q`, `min_score`, `sort`, `source`, `fresh`, `mode`, `page`); the endpoints; favorites, the block list, *Not for me* reasons; every action keeps working with the keyboard and a screen reader (the pills are links with `aria-current`, the filter panel is a labelled dialog, the grid is a list).
@@ -67,7 +74,7 @@ Matching, scoring, filtering and ranking logic; the URLs and query parameters (`
 
 1. **Companion mode.** The `sit` sprite and clips, the fixed figure, the walk between pages, the light frame as a base template other pages can opt into. Tested on Matches and one other page.
 2. **Matches.** The new header, pills, filters panel, card grid, Seeker's line, empty states; both languages.
-3. Next pages in the author's order (suggested: Applications, Documents, Search/Actions, the posting page, Settings, Dashboard), each with its own short spec section.
+3. Next pages in the author's order (Applications, Documents, Search, the posting page, then Settings and the Dashboard), each with its own short spec section.
 
 ## 6. Tests
 
@@ -81,7 +88,7 @@ Matching, scoring, filtering and ranking logic; the URLs and query parameters (`
 ## 7. Open points for the author
 
 1. **Other views:** are *Applied* and *Filtered out* fine inside an "Other views" menu, or do you want them as pills too?
-2. **Search link:** the light bar's *Search* goes to Actions (where search runs). OK until that page is redesigned?
+2. **Search link:** the light bar's *Search* opens the Search screen (§12).
 3. **Seeker's line** wording and placement (a bubble beside him in the corner) as in 3.3.
 4. **Score pill** replacing the ring on cards (the ring stays on the posting page).
 5. **Order** of the next pages after Matches.
@@ -136,3 +143,17 @@ The list of package sections becomes the same card grid.
 - **Select and delete.** A *Select* pill in the header turns on checkboxes on the cards and, in its place, a row of controls (*N selected*, *Select all*, **Delete selected**, *Done*). Deleting asks once and runs `POST /api/packages/delete {job_ids}` (up to 500 postings; the same folder-safe deletion as the single *Delete package*: only folders inside `out/`, the application records stay).
 - **Closed applications.** Cards of applications that are rejected, withdrawn or ghosted say *Application closed*, and Seeker offers one button, *Delete*, for all of them ("3 packages belong to closed applications."), after the usual confirmation. An accepted offer keeps its documents.
 - **Automatic, opt-in.** `tailoring.delete_closed_packages` (default `false`, in Settings under AI and documents as *When an application closes*): when on, moving an application to rejected, withdrawn or ghosted deletes its package in the same request (`package_deleted` in the response). Files are never deleted without this setting or a click; an Undo of the stage change does not bring the files back (the setting says so).
+
+## 12. Search (`/search`), built; the Actions page is gone
+
+**One screen for the whole find step.** Every *Search* button and link (the light bar, Home's option, Matches' footer and Seeker's line, the Dashboard) opens `/search?start=1` and the search starts there. The old Actions page (`/run`) is removed (it redirects to `/search`); its commands stay in the CLI and the API.
+
+- **What a search does:** the run `find` = `jobhunter run --stage find`: fetch every source, filter with your criteria, score what passes against your CV. **No packages**: building them belongs to Matches and the posting page. The scoring is skipped, with the reason shown, when there is no CV.
+- **The scene:** the jungle illustration (`design/jungle.jpeg`, compressed to `static/img/jungle.webp` by `scripts/build_jungle.py`) in a rounded 16:9 card; Seeker in the clearing playing the `search` clip (binoculars); company bubbles (initials and name) appear and fade around him at 13 fixed spots, at most 8 at a time, one every ~0.4 s, so a burst of results is shown at a steady pace. A progress bar fills while sources answer and becomes indeterminate while the AI scores.
+- **Texts follow the phase:** "Looking through the jungle…" with *N of M sources · K postings seen*, then "Keeping what fits you…", then "Reading the best ones against your CV…", then "Hunt finished!" with *40 new · 14 fit your criteria · 14 scored* and Seeker celebrating; a failure shows "The hunt hit a snag" with the error line and Seeker confused.
+- **At the end:** "Hunt finished!" with the summary under it while Seeker celebrates, and after about two seconds the screen goes to **See your matches** (`/jobs?status=best`) by itself: no option tickets. Only a failure stays on the screen, with *Search again* and *Back home*.
+- **Live data, no new channel:** the web runner starts the CLI with `JH_EVENTS=1` and the CLI prints one `@jh {json}` line per event (the plan, each source as it answers with up to 5 company names, the filter and score phases with the companies waiting to be scored). `pipeline.fetch_stage` takes an optional `on_source` callback, called as each source answers and never allowed to break the fetch. The screen polls `/api/runs/{id}?since=` like the dock did. `GET /api/runs/active` lets a second visit (or a second tab) join a search that is already running (the 409 case). The dock does not open on this page.
+- **Company bubbles show initials, not logos:** logos would mean outside requests, which the app never makes. They could become an opt-in later.
+- **Pace:** Seeker's clips on this screen play at about half speed (a 1.9× frame time), so the scene feels calm.
+- **Reduced motion:** no bubbles and a still Seeker; the texts and bar still tell the story.
+- **Gone with the Actions page:** the run cards and options (dry run, only some postings, limit, force), the recent runs table and the "uses AI" notes. `run --stage find|search|score|tailor|all`, `refilter`, `companies check|discover`, `cv check`, `doctor` and `stats` are unchanged on the command line.

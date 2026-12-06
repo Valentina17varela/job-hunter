@@ -53,10 +53,10 @@
       </a>
       <nav aria-label="{{ t('nav.main') }}">
         {% for key, href, icon in [
-          ('home', '/', 'home'), ('search', '/run', 'search'), ('dashboard', '/dashboard', 'grid'), ('jobs', '/jobs', 'target'),
+          ('home', '/', 'home'), ('search', '/search?start=1', 'search'), ('dashboard', '/dashboard', 'grid'), ('jobs', '/jobs', 'target'),
           ('pipeline', '/pipeline', 'board'), ('packages', '/packages', 'doc'),
-          ('run', '/run', 'play'), ('settings', '/settings', 'gear')] %}
-        {% if (nav and key in nav) or (not nav and key != 'search') %}
+          ('settings', '/settings', 'gear')] %}
+        {% if not nav or key in nav %}
         <a href="{{ href }}" class="{{ 'on' if active == key else '' }}"{% if active == key %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-{{ icon }}"/></svg>{{ t("nav." ~ key) }}</a>
         {% endif %}
         {% endfor %}

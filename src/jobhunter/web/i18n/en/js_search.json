@@ -1,0 +1,18 @@
+{
+ "js.search.looking": "Looking through the jungle…",
+ "js.search.counts": "{checked} of {total} sources · {found} postings seen",
+ "js.search.filtering": "Keeping what fits you…",
+ "js.search.filtering_text": "Checking every posting against your criteria.",
+ "js.search.scoring": "Reading the best ones against your CV…",
+ "js.search.scoring_n.one": "{count} posting to score. This one takes a little longer.",
+ "js.search.scoring_n.other": "{count} postings to score. This one takes a little longer.",
+ "js.search.done": "Hunt finished!",
+ "js.search.sum_new": "{count} new",
+ "js.search.sum_passed": "{count} fit your criteria",
+ "js.search.sum_scored": "{count} scored",
+ "js.search.skipped": "Scoring was skipped: {reason}",
+ "js.search.fail_title": "The hunt hit a snag",
+ "js.search.fail_text": "Something went wrong. Check your connection and try again.",
+ "js.search.joined": "A search was already running, so I joined it.",
+ "js.search.nothing": "Nothing new this time."
+}

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import os
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -68,13 +70,21 @@ def doctor(config: ConfigOption = Path("config/config.yaml")) -> None:
 class Stage(StrEnum):
     ALL = "all"
     SEARCH = "search"  # fetch + filter: everything that needs no LLM
+    FIND = "find"  # search + score: what the web Search does (no packages)
     FETCH = "fetch"
     FILTER = "filter"
     SCORE = "score"
     TAILOR = "tailor"
 
 
-IMPLEMENTED_STAGES = {Stage.SEARCH, Stage.FETCH, Stage.FILTER, Stage.SCORE, Stage.TAILOR}
+IMPLEMENTED_STAGES = {
+    Stage.SEARCH,
+    Stage.FIND,
+    Stage.FETCH,
+    Stage.FILTER,
+    Stage.SCORE,
+    Stage.TAILOR,
+}
 
 
 def _load(config_path: Path):  # noqa: ANN202
@@ -110,9 +120,9 @@ def run(
         raise typer.Exit(code=1)
     companies = load_companies(cfg.sources.companies_file)
     sources = build_sources(cfg, companies)
-    do_fetch = stage in (Stage.ALL, Stage.SEARCH, Stage.FETCH)
-    do_filter = stage in (Stage.ALL, Stage.SEARCH, Stage.FILTER)
-    do_score = stage in (Stage.ALL, Stage.SCORE)
+    do_fetch = stage in (Stage.ALL, Stage.SEARCH, Stage.FIND, Stage.FETCH)
+    do_filter = stage in (Stage.ALL, Stage.SEARCH, Stage.FIND, Stage.FILTER)
+    do_score = stage in (Stage.ALL, Stage.FIND, Stage.SCORE)
     do_tailor = stage in (Stage.ALL, Stage.TAILOR)
     if dry_run:
         planned = [
@@ -137,19 +147,42 @@ def run(
 
     conn = connect(cfg.paths.db)
     if do_fetch:
+        _event(k="plan", sources=len(sources))
         asyncio.run(_fetch(cfg, conn, sources))
     if do_filter:
+        _event(k="phase", name="filter")
         summary = filter_stage(conn, JobFilter(cfg.search, cfg.fx_rates_to_usd))
         _print_filter_summary(summary, conn)
     if do_score:
+        waiting = [
+            r[0]
+            for r in conn.execute(
+                "SELECT DISTINCT company FROM jobs WHERE status = 'passed' "
+                "ORDER BY id DESC LIMIT 14"
+            )
+        ]
+        total = conn.execute("SELECT COUNT(*) FROM jobs WHERE status = 'passed'").fetchone()[0]
+        _event(k="phase", name="score", n=total, c=waiting)
         _score(cfg, conn, explicit=stage == Stage.SCORE, job_ids=job)
     if do_tailor:
         _tailor(cfg, conn, explicit=stage == Stage.TAILOR, job_ids=job, force=force, limit=limit)
 
 
+def _event(**data: object) -> None:
+    """One machine-readable progress line for the web search screen (`JH_EVENTS=1` only)."""
+    if os.environ.get("JH_EVENTS") == "1":
+        typer.echo("@jh " + json.dumps(data, ensure_ascii=False))
+
+
+def _announce(source, jobs, error) -> None:  # noqa: ANN001
+    companies = list(dict.fromkeys(j.company for j in (jobs or []) if j.company))[:5]
+    _event(k="source", name=source.name, target=source.target, ok=jobs is not None,
+           n=len(jobs or []), c=companies)  # fmt: skip
+
+
 async def _fetch(cfg, conn, sources) -> None:  # noqa: ANN001
     async with _http(cfg) as http:
-        summary = await fetch_stage(conn, sources, http, cfg.sources.stale_days)
+        summary = await fetch_stage(conn, sources, http, cfg.sources.stale_days, _announce)
     up = summary.upsert
     typer.echo(
         f"fetched {summary.jobs_found} postings from {summary.sources_ok} sources "

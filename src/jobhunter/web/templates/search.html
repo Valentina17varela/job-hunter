@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ t('nav.search') }}{% endblock %}
+{% block body_class %}light-frame search-stage{% endblock %}
+{% block strip %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block companion %}{% endblock %}
+{% block content %}
+<section class="hunt" id="hunt" data-start="{{ 1 if start else 0 }}">
+  <div class="hunt-scene" style="background-image: url('{{ asset('img/jungle.webp') }}')">
+    <div class="hunt-chips" id="hunt-chips" aria-hidden="true"></div>
+    <div class="seeker hunt-seeker" id="hunt-seeker" role="img" aria-label="{{ t('guide.alt', guide=guide_name) }}"
+         style="aspect-ratio: {{ SEEKER.width }} / {{ SEEKER.height }}"
+         data-base="/static/img/seeker/" data-v="{{ sprite_v }}" data-clips='{{ SEEKER|tojson|forceescape }}'></div>
+  </div>
+  <div class="hunt-panel">
+    <h1 id="hunt-title">{{ t('sr.idle_title') }}</h1>
+    <p id="hunt-status" role="status" aria-live="polite">{{ t('sr.idle_text') }}</p>
+    <div class="hunt-bar" id="hunt-bar" hidden><span id="hunt-fill"></span></div>
+    <button class="btn primary" type="button" id="hunt-go">{{ m.icon('search') }} {{ t('sr.start') }}</button>
+    <div class="hunt-fail" id="hunt-fail" hidden>
+      <a class="btn primary" href="/search?start=1">{{ m.icon('search') }} {{ t('sr.again') }}</a>
+      <a class="btn" href="/">{{ t('sr.home') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('search.js') }}"></script>{% endblock %}

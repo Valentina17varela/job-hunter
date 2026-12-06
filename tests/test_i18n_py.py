@@ -40,7 +40,8 @@ def test_every_py_key_is_used_by_the_code():
         for name in ("web/app.py", "web/localize.py", "top.py")
     )
     families = (
-        "py.status", "py.stage", "py.flag", "py.mode", "py.rule", "py.tab", "py.nfm", "py.nfm_hint",
+        "py.status", "py.stage", "py.flag", "py.mode", "py.rule", "py.ruleshort", "py.tab",
+        "py.nfm", "py.nfm_hint",
         "py.run", "py.month", "py.field", "py.unit", "py.err_page", "py.step", "py.err",
         "py.check.name", "py.check.detail",
     )  # fmt: skip
@@ -100,8 +101,8 @@ def test_helpers_default_to_english_and_take_a_translator():
     assert web.flag_label("other", ESP) == "other"
     assert web.run_label("search", ESP) == "Buscar ofertas nuevas"
     assert web.run_verb("nope", ESP) == "Ejecutar" and web.run_verb("nope") == "Run"
-    assert [s.label for s in web.localized_specs(ESP)][0] == "Buscar ofertas nuevas"
-    assert RUN_SPECS[0].label == "Search for new jobs"
+    assert [s.label for s in web.localized_specs(ESP)][0] == "Buscar y puntuar"
+    assert RUN_SPECS[0].label == "Search and score"
 
 
 def test_dates_are_written_in_the_language():
@@ -209,10 +210,6 @@ def test_check_details_keep_paths_and_translate_the_rest():
 
 def test_pages_render_the_backend_texts_in_spanish(env):  # noqa: F811
     client = env[0]
-    run = client.get("/run", headers=ES).text
-    assert "Armar documentos" in run and "Revisar tableros" in run  # the button verbs
-    for english in ("Build packages", "Check boards", "Run everything"):
-        assert english not in run
     dash = client.get("/dashboard", headers=ES).text
     assert "listos para revisar" in dash or "listo para revisar" in dash
     for english in ("ready to review", "waiting for AI scoring", "Free, no AI", "has no tailored"):

@@ -243,5 +243,20 @@
  "py.check.detail.engine_missing": "no se encontró '{engine}' en el PATH",
  "py.check.detail.timed_out": "la compilación superó el tiempo límite de {seconds}s",
  "py.check.detail.compile_failed": "falló la compilación: {log}",
- "py.check.detail.cv_missing": "no se encontró {path} (hace falta para puntuar)"
+ "py.check.detail.cv_missing": "no se encontró {path} (hace falta para puntuar)",
+ "py.run.find.verb": "Buscar",
+ "py.run.find.label": "Buscar y puntuar",
+ "py.run.find.description": "Descarga ofertas nuevas, conserva las que cumplen tus criterios y las puntúa frente a tu CV. Usa tu plan de Claude o tu clave de API para puntuar.",
+ "py.ruleshort.salary": "Sueldo",
+ "py.ruleshort.locations_allowed": "Ubicación",
+ "py.ruleshort.seniority": "Seniority",
+ "py.ruleshort.work_mode": "No es remoto",
+ "py.ruleshort.titles_include": "Rol",
+ "py.ruleshort.titles_exclude": "Palabras excluidas",
+ "py.ruleshort.keywords_include": "Tecnologías",
+ "py.ruleshort.keywords_exclude": "Condiciones que no cumples",
+ "py.ruleshort.eligibility": "Permiso de trabajo",
+ "py.ruleshort.language": "Idioma",
+ "py.ruleshort.max_age_days": "Muy antigua",
+ "py.ruleshort.companies_exclude": "Empresa bloqueada"
 }

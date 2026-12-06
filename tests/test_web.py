@@ -100,7 +100,7 @@ def test_every_page_renders_on_a_populated_database(env):
         "/jobs/3",
         "/pipeline",
         "/packages",
-        "/run",
+        "/search",
         "/settings",
         "/jobs?q=acme&source=greenhouse&min_score=50",
         "/jobs?sort=company",
@@ -116,7 +116,7 @@ def test_pages_render_on_an_empty_database(tmp_path, monkeypatch):
     cfg = tmp_path / "config.yaml"
     cfg.write_text(f"paths:\n  db: {tmp_path}/e.db\n  out: {tmp_path}/out\n")
     client = TestClient(create_app(cfg, allowed_hosts={"testserver"}))
-    for url in ("/", "/jobs", "/pipeline", "/packages", "/run", "/settings"):
+    for url in ("/", "/jobs", "/pipeline", "/packages", "/search", "/settings"):
         assert client.get(url, headers=HOST).status_code == 200, url
 
 
@@ -422,7 +422,7 @@ def test_any_posting_can_be_packaged_by_hand_from_its_page(env):
     below = client.get("/jobs/2", headers=HOST).text  # filtered-out posting
     assert "Build package</button>" in below  # the one primary of the page
     assert "&#34;jobs&#34;: [2]" in below or '"jobs": [2]' in below  # runs only this posting
-    assert "/run?tailor" not in below  # runs in place, no navigation to the Actions page
+    assert "/run?tailor" not in below  # runs in place
     assert 'id="dock"' in below  # the live log panel exists on every page
     assert "Rebuild package" in client.get("/jobs/1", headers=HOST).text  # already packaged
 
@@ -481,7 +481,8 @@ def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
     assert 'aria-label="Your pipeline"' not in client.get("/jobs/1", headers=HOST).text
     assert 'aria-label="Your pipeline"' not in client.get("/pipeline", headers=HOST).text
     assert 'aria-label="Your pipeline"' not in client.get("/packages", headers=HOST).text
-    for url in ("/run", "/settings"):
+    assert 'aria-label="Your pipeline"' not in client.get("/search", headers=HOST).text
+    for url in ("/settings",):
         html = client.get(url, headers=HOST).text
         assert 'aria-label="Your pipeline"' in html, url
         for title in ("Search", "Score", "Package", "Apply"):
@@ -505,7 +506,7 @@ def test_pipeline_steps_are_four_with_one_current():
 
 def test_no_page_requests_an_external_asset_and_every_font_file_exists(env):
     client = env[0]
-    for url in ("/", "/jobs", "/jobs/1", "/pipeline", "/packages", "/run", "/settings"):
+    for url in ("/", "/jobs", "/jobs/1", "/pipeline", "/packages", "/search", "/settings"):
         html = client.get(url, headers=HOST).text
         external = re.findall(r'<(?:link|script|img|source)\b[^>]*(?:src|href)="https?://', html)
         assert not external, url
@@ -546,22 +547,6 @@ def test_search_is_a_whitelisted_run_that_needs_no_ai(env):
     assert res.status_code == 200
     wait_done(client, res.json()["id"])
     assert started[-1][3:7] == ["run", "--stage", "search", "--dry-run"]
-    page = client.get("/run", headers=HOST).text
-    card = page.split('data-spec="search"')[1].split("</section>")[0]
-    assert "uses AI" not in card
-
-
-def test_actions_page_groups_every_command(env):
-    html = env[0].get("/run", headers=HOST).text
-    headings = ("Search", "Score", "Package", "Everything in order", "Single steps", "Maintenance")
-    for heading in headings:
-        assert f"{heading}</h2>" in html
-    assert html.count("data-runcard=") >= 10
-    main, tools = html.split('class="more-tools"')
-    assert 'data-runcard="search"' in main and 'data-runcard="tailor"' in main
-    assert 'data-runcard="fetch"' in tools and 'data-runcard="doctor"' in tools
-    tailor = html.split('data-spec="tailor"')[1].split("</section>")[0]
-    assert 'class="opt-adv"' in tailor and 'data-opt="jobs"' in tailor.split("opt-adv")[1]
 
 
 def test_suggestion_grammar_and_funnel_scale():
@@ -661,7 +646,7 @@ def test_fetch_posting_api_refuses_private_hosts(env):
 # --- redesign smoke tests ---------------------------------------------------------
 
 PAGES = ("/", "/jobs", "/jobs?status=all", "/jobs/1", "/jobs/2", "/jobs/3", "/pipeline",
-         "/packages", "/run", "/settings")  # fmt: skip
+         "/packages", "/search", "/settings")  # fmt: skip
 
 
 def _unlabelled_controls(html: str) -> list[str]:
@@ -752,16 +737,11 @@ def test_an_applied_posting_shows_one_applied_label_not_two(env):
     assert "Interviewing" in meta
 
 
-def test_source_filter_lists_every_enabled_source_even_before_anything_is_fetched(env):
+def test_the_source_filter_still_works_from_the_address(env):
     client = env[0]
-    html = client.get("/jobs", headers=HOST).text
-    select = html.split('name="source"')[1].split("</select>")[0]
-    for label in ("Get on Board", "Himalayas", "The Muse", "Greenhouse", "Lever", "Ashby"):
-        assert label in select
-    assert "Get on Board (none fetched yet)" in select
-    assert "Greenhouse (1)" in select  # sources with postings show their count
     filtered = client.get("/jobs?status=all&source=ashby", headers=HOST).text
     assert "Platform Engineer" in filtered and "Senior Engineer" not in filtered
+    assert 'name="source"' in filtered  # kept as a hidden field so the chip can clear it
 
 
 def test_home_points_to_sources_that_exist_but_are_not_enabled(env, tmp_path):
@@ -815,32 +795,16 @@ def test_fresh_filter_combines_with_other_filters_and_turns_the_board_off(env):
     assert 'id="top-board"' in best and 'id="top-board"' not in filtered
 
 
-def test_posted_control_lists_the_options_and_marks_the_configured_rule(env):
-    client = env[0]
-    html = client.get("/jobs?fresh=14", headers=HOST).text
-    select = html.split('name="fresh"')[1].split("</select>")[0]
-    assert "Any time" in select and "last 7 days" in select
-    assert "last 30 days (your rule)" in select  # max_age_days defaults to 30
-    assert select.count("last 30 days") == 1  # no duplicate when the rule is a standard option
-    assert 'value="14" selected' in select
-
-
-def test_filters_form_one_connected_bar_that_applies_live(env):
+def test_the_live_filter_script_targets_the_form_the_template_renders(env):
     client = env[0]
     html = client.get("/jobs", headers=HOST).text
-    form = html.split('<form class="filterbar"')[1].split("</form>")[0]
-    for label in ("Source", "Posted", "Score", "Mode", "Sort", "More filters"):
-        assert label in form, label
-    assert 'name="fav"' not in form  # the Favorites tab is the one way to see them
-    assert "fb-more on" not in form  # nothing narrowed: the extra filters stay folded away
-    narrowed = client.get("/jobs?mode=remote", headers=HOST).text.split("</form>")[0]
-    assert 'class="fb-more on" open>' in narrowed  # a set extra filter opens the fold
-    assert "<noscript>" in form and "Filter</button>" not in form  # no Filter button any more
-    assert 'id="jobs-results"' in html
+    assert '<form class="filterbar reason-bar"' in html and 'id="jobs-results"' in html
+    assert "<noscript>" in html and "Filter</button>" not in html
+    assert 'name="fav"' not in html  # the Saved pill is the one way to see favorites
     js = client.get("/static/app.js", headers=HOST).text
     assert "jobs-results" in js and "setTimeout(refresh, 300)" in js and "replaceState" in js
-    assert "data-clear" in js
-    assert "form.filterbar" in js  # the script must target the form the template renders
+    assert "data-clear" in js and "form.filterbar" in js
+    assert 'name="fresh"' in html and 'class="fb-more' not in html  # no filter controls drawn
 
 
 def test_static_files_are_versioned_so_a_cached_script_cannot_hide_the_new_behaviour(env):
@@ -859,10 +823,7 @@ def test_active_filters_are_shown_as_removable_chips_and_score_is_a_choice(env):
     for text in ("Source: Ashby", "Posted: last 7 days", "Score 75+", "“platform”"):
         assert text in chips
     assert chips.count("data-clear=") == 4 and "data-clear-all" in chips
-    assert "75+ (your threshold)" in page  # the threshold is one of the options
     assert 'class="active-filters"' not in client.get("/jobs?status=all", headers=HOST).text
-    # the score control makes no sense on the filtered-out tab, which has no scores
-    assert 'name="min_score"' not in client.get("/jobs?status=filtered", headers=HOST).text
 
 
 def test_settings_points_to_the_posted_filter(env):
@@ -903,11 +864,11 @@ def test_interview_controls_have_names(env):
 
 def test_page_chrome_has_skip_link_landmarks_and_current_page(env):
     client = env[0]
-    html = client.get("/run", headers=HOST).text
+    html = client.get("/settings", headers=HOST).text
     assert 'class="skip-link" href="#main"' in html and '<main id="main"' in html
     assert '<nav aria-label="Main">' in html and 'aria-label="Job Hunter"' in html
     assert html.count('aria-current="page"') == 1
-    assert ">Actions" in html.split('aria-current="page"')[1][:300]
+    assert ">Settings" in html.split('aria-current="page"')[1][:300]
     assert 'id="theme-toggle"' in html and 'aria-pressed="false"' in html
 
 
@@ -1072,7 +1033,7 @@ def test_ago_filter():
 
 def test_voice_you_and_no_raw_tokens(env):
     client = env[0]
-    for url in ("/", "/jobs?status=all", "/jobs/1", "/pipeline", "/run", "/settings"):
+    for url in ("/", "/jobs?status=all", "/jobs/1", "/pipeline", "/search", "/settings"):
         html = client.get(url, headers=HOST).text
         text = re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.S)
         visible = re.sub(r"<[^>]+>", " ", text)
@@ -1080,14 +1041,8 @@ def test_voice_you_and_no_raw_tokens(env):
             assert phrase not in visible, (url, phrase)
         assert not re.search(r">\s*(onsite|spec_id)\s*<", html), url
         assert not re.search(r"\b20\d\d-\d\d-\d\dT\d\d", visible), url  # no ISO timestamps
-    run = client.get("/run", headers=HOST).text
-    assert run.count(">Run<") == 0 and "Search</button>" in run  # buttons carry their verb
-
-
-def test_actions_page_has_no_config_keys_or_backticks(env):
-    html = env[0].get("/run", headers=HOST).text
-    for raw in ("budget.max_llm", "config.yaml", "`", "claude_cli backend", "LLM"):
-        assert raw not in html, raw
+    search = client.get("/search", headers=HOST).text
+    assert "Start searching" in search and ">Run<" not in search  # buttons carry their verb
 
 
 def test_settings_first_paint_does_not_rewrite_the_url():
@@ -1137,7 +1092,8 @@ def test_a_filtered_out_row_says_why_in_plain_words(env):
     )
     conn.commit()
     rows = client.get("/jobs?status=filtered", headers=HOST).text
-    assert "Filtered out: Not open to your location." in rows and "Acme US" in rows
+    assert 'class="mc-filtered"' in rows and "<b>Not open to your location</b>" in rows
+    assert "Acme US" in rows
     assert "locations_allowed:" not in rows  # no raw rule id
     page = client.get("/jobs/2", headers=HOST).text
     assert "Rejected" in page and "locations_allowed:" not in page
@@ -1238,3 +1194,81 @@ def test_documents_list_the_packages_that_need_review_first(env):
     assert page.index("Needs review") < page.index("Ready to send")  # critical ones lead
     needs = page.split("Ready to send")[0]
     assert "Platform Engineer" in needs and "Senior Engineer" in page.split("Ready to send")[1]
+
+
+# --- the Search screen (spec 28 §12) ----------------------------------------------------------
+
+
+def test_search_has_its_own_screen_and_the_old_actions_page_redirects_to_it(env):
+    client = env[0]
+    res = client.get("/run", headers=HOST, follow_redirects=False)
+    assert res.status_code == 307 and res.headers["location"] == "/search"
+    page = client.get("/search?start=1", headers=HOST).text
+    assert 'id="hunt"' in page and 'data-start="1"' in page and "jungle.webp" in page
+    assert 'id="hunt-chips"' in page and 'id="hunt-seeker"' in page and "/static/search.js" in page
+    assert 'data-start="0"' in client.get("/search", headers=HOST).text
+    assert 'href="/search?start=1"' in client.get("/jobs", headers=HOST).text  # every Search link
+    assert 'class="companion"' not in page  # Seeker is the star here, not a corner companion
+    assert client.get("/static/img/jungle.webp", headers=HOST).status_code == 200
+
+
+def test_every_search_button_goes_to_the_search_screen(env):
+    js = env[0].get("/static/app.js", headers=HOST).text
+    assert "body.id === 'search'" in js and "/search?start=1" in js
+    search = env[0].get("/static/search.js", headers=HOST).text
+    for marker in ("'find'", "@jh ", "hunt-chip", "/api/runs/active"):
+        assert marker in search
+
+
+def test_the_find_run_is_search_plus_score_without_packages_and_the_active_run_is_listed(env):
+    from jobhunter.web.runner import SPECS_BY_ID
+
+    spec = SPECS_BY_ID["find"]
+    assert spec.args == ("run", "--stage", "find") and spec.llm
+    assert env[0].get("/api/runs/active", headers=HOST).json() == {"id": None}
+
+
+def test_after_a_search_only_the_postings_it_found_are_listed(env):
+    client, conn = env[0], env[1]
+    conn.execute("UPDATE jobs SET fetched_at = '2026-01-01T00:00:00+00:00'")
+    conn.execute("UPDATE jobs SET fetched_at = '2026-06-01T12:00:05.123456+00:00' WHERE id = 3")
+    conn.commit()
+    page = client.get("/jobs?status=all&new=2026-06-01T12:00:00.000Z", headers=HOST).text
+    assert "Platform Engineer" in page and "Senior Engineer" not in page  # job 3 only
+    assert "New from your last search" in page and 'name="new"' in page  # a chip to remove it
+    assert (
+        'id="top-board"'
+        not in client.get("/jobs?status=best&new=2026-06-01T12:00:00Z", headers=HOST).text
+    )  # the board is off: it would bring the old ones back
+    empty = client.get("/jobs?status=best&new=2030-01-01T00:00:00Z", headers=HOST).text
+    assert "Nothing new this time" in empty and "See all your matches" in empty
+    assert "Senior Engineer" in client.get("/jobs?status=all&new=nonsense", headers=HOST).text
+    js = client.get("/static/search.js", headers=HOST).text
+    assert "&new=" in js  # the end of a search lands on the new ones
+
+
+def test_filtered_out_postings_can_be_picked_by_the_reason_they_were_rejected(env):
+    client, conn = env[0], env[1]
+    conn.execute("UPDATE jobs SET filter_reason = 'salary: pay is below 60000' WHERE id = 2")
+    conn.execute(
+        "UPDATE jobs SET status = 'filtered', filter_reason = 'seniority: looks junior' "
+        "WHERE id = 3"
+    )
+    conn.commit()
+    page = client.get("/jobs?status=filtered", headers=HOST).text
+    select = page.split('name="reason"')[1].split("</select>")[0]
+    assert "Pay (1)" in select and "Seniority (1)" in select and "All (2)" in select
+    assert 'value="salary"' in select and 'value="seniority"' in select
+    only = client.get("/jobs?status=filtered&reason=salary", headers=HOST).text
+    assert "Pay below your minimum" in only and "Seniority does not match" not in only
+    assert "looks junior" not in only
+    assert 'value="salary" selected' in only
+    unknown = client.get("/jobs?status=filtered&reason=bogus", headers=HOST).text
+    assert "Pay below your minimum" in unknown and "Seniority does not match" in unknown
+    assert 'name="reason"' in client.get("/jobs?status=best", headers=HOST).text  # hidden
+    assert (
+        "<select"
+        not in client.get("/jobs?status=best", headers=HOST)
+        .text.split('<div id="jobs-live"')[0]
+        .split('class="m-head"')[1]
+    )

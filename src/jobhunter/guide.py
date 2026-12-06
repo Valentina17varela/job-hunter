@@ -77,7 +77,7 @@ def opening(tr: Tr, first: bool, question: Question | None, setup: Setup) -> tup
 # and `.hint`. "Search" has no hint on purpose.
 OPTIONS = [
     ("matches", "target", "/jobs?status=best", True),
-    ("search", "search", "/jobs", False),
+    ("search", "search", "/search?start=1", False),
     ("packages", "doc", "/packages", True),
     ("applications", "board", "/pipeline", True),
     ("dashboard", "grid", "/dashboard", True),

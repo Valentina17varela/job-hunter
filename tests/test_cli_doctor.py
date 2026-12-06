@@ -159,3 +159,25 @@ def test_doctor_reports_whether_the_muse_key_is_set_but_never_its_value(tmp_path
     assert "super-secret-value" not in repr(check)
     no_muse = Config.model_validate({"sources": {"aggregators": ["remotive"]}})
     assert doctor.source_key_checks(no_muse) == []
+
+
+def test_the_find_stage_is_search_and_score_without_tailoring(tmp_path):
+    from typer.testing import CliRunner
+
+    from jobhunter.cli import app
+
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(f"paths:\n  db: {tmp_path}/t.db\n  out: {tmp_path}/out\n")
+    out = CliRunner().invoke(app, ["run", "--stage", "find", "--dry-run", "--config", str(cfg)])
+    assert out.exit_code == 0 and "Stages: fetch, filter, score" in out.output
+
+
+def test_progress_lines_are_only_printed_for_the_web_runner(monkeypatch, capsys):
+    from jobhunter import cli
+
+    monkeypatch.delenv("JH_EVENTS", raising=False)
+    cli._event(k="plan", sources=3)
+    assert capsys.readouterr().out == ""
+    monkeypatch.setenv("JH_EVENTS", "1")
+    cli._event(k="plan", sources=3)
+    assert capsys.readouterr().out.strip() == '@jh {"k": "plan", "sources": 3}'

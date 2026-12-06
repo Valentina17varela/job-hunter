@@ -22,7 +22,7 @@ A navy top bar (mascot, the pages, language switch, theme toggle) and, on every 
 | **Posting** `/jobs/<id>` | One quiet column in the stage's frame (spec 28 §9): title, company, score ring, one action bar (the page's one primary, *Open posting*, *Mark as applied*, *Save*, a ⋯ menu), *Why it matches* (with the eligibility and language checks and the quoted sentences), the package when there is one, *Your application* with notes and interviews once you have applied, and the posting text. Seeker's corner line says what is next |
 | **Applications** `/pipeline` | Pills *In play* / *Ready to apply* / *Closed* (`?view=`); in play, the cards are grouped by stage in the quiet two-column style, with the stage control (Undo on every change); Seeker's corner line: next interview, quiet applications or ready packages |
 | **Documents** `/packages` | Packages as quiet cards: checks pill, the CV and cover-letter PDFs as buttons, a ⋯ menu (posting, other files, delete); Seeker's line: packages to review, or build the missing ones |
-| **Actions** `/run` | Every stage and maintenance command grouped by pipeline stage, with options, dry run, live log and history |
+| **Search** `/search` | Seeker in the jungle with his binoculars while the companies being found float around him; one run (`find` = fetch, filter, score) and then three options (*See your matches*, *Search again*, *Back home*). `/run` redirects here; every search button in the app opens `/search?start=1` |
 | **Add a posting** (dialog) | Link + *Fetch details* (one SSRF-safe request) or pasted text; saved as a `manual` posting that skips the filter |
 | **Settings** `/settings` | A side menu showing one section at a time (criteria, AI and documents, sources, CV and letter, system) and one save bar (*Save*, *Save & re-filter*) that enables itself when something changed |
 
@@ -51,6 +51,7 @@ The look is "Flight Deck", documented in the root `DESIGN.md` (palette, type, sh
 
 ### 2.4 Endpoints added by features
 
+- `GET /api/runs/active` (the running run, or `{id: null}`), the run `find` (search and score, no packages) and, for the web runner only (`JH_EVENTS=1`), `@jh {…}` progress lines in the log that the Search screen reads.
 - `POST /api/packages/delete {job_ids}` (the Documents selection) and, with `tailoring.delete_closed_packages` on, `POST /api/jobs/{id}/stage` to rejected, withdrawn or ghosted also deletes that posting's package.
 - `POST /api/postings/fetch {url}` → extracted fields (one SSRF-safe page fetch) and `POST /api/postings {fields}` → `{id, created, blocked, url}` (spec 10).
 - `GET /api/top` (top-board check after a dismissal), `POST /api/jobs/{id}/ignore` (*Not for me* with `reason`), `GET /api/health` (cached 60 s).

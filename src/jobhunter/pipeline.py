@@ -6,6 +6,7 @@ import asyncio
 import logging
 import sqlite3
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
@@ -29,11 +30,26 @@ class FetchSummary:
     failures: list[str] = field(default_factory=list)
 
 
-async def _fetch_one(source: Source, http: HttpClient) -> tuple[Source, list[Job] | None, str]:
+# Called as soon as one source answers (before anything is stored): the web search screen uses it
+# to show which companies are being found. It must never raise.
+OnSource = Callable[[Source, "list[Job] | None", str], None]
+
+
+async def _fetch_one(
+    source: Source, http: HttpClient, on_source: OnSource | None = None
+) -> tuple[Source, list[Job] | None, str]:
+    jobs: list[Job] | None = None
+    error = ""
     try:
-        return source, await source.fetch(http), ""
+        jobs = await source.fetch(http)
     except Exception as exc:  # noqa: BLE001 - one failing source must never stop the others
-        return source, None, redact(f"{type(exc).__name__}: {exc}")
+        error = redact(f"{type(exc).__name__}: {exc}")
+    if on_source is not None:
+        try:
+            on_source(source, jobs, error)
+        except Exception:  # noqa: BLE001 - progress reporting is optional
+            log.debug("progress callback failed", exc_info=True)
+    return source, jobs, error
 
 
 async def fetch_stage(
@@ -41,10 +57,11 @@ async def fetch_stage(
     sources: list[Source],
     http: HttpClient,
     stale_days: int = 7,
+    on_source: OnSource | None = None,
 ) -> FetchSummary:
     """Fetch every source concurrently, store new/changed postings and tidy up."""
     summary = FetchSummary()
-    results = await asyncio.gather(*(_fetch_one(s, http) for s in sources))
+    results = await asyncio.gather(*(_fetch_one(s, http, on_source) for s in sources))
 
     ok_by_kind: defaultdict[str, int] = defaultdict(int)
     seen_keys: set[tuple[str, str]] = set()  # the same posting can appear in several feeds/pages

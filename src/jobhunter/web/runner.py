@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import threading
@@ -26,13 +27,18 @@ class RunSpec:
 
 
 RUN_VERBS = {
-    "search": "Search", "fetch": "Fetch", "filter": "Filter", "refilter": "Re-filter",
+    "find": "Search", "search": "Search", "fetch": "Fetch", "filter": "Filter",
+    "refilter": "Re-filter",
     "score": "Score", "tailor": "Build packages", "all": "Run everything",
     "companies-check": "Check boards", "companies-discover": "Find boards",
     "cv-check": "Check your CV", "doctor": "Check setup", "stats": "Show stats",
 }  # fmt: skip
 
 RUN_SPECS: tuple[RunSpec, ...] = (
+    RunSpec("find", "Search and score", ("run", "--stage", "find"),
+            "Download new postings, keep the ones that match your criteria and score them against "
+            "your CV. Uses your Claude plan or API key for the scoring.", llm=True,
+            supports_dry_run=True),
     RunSpec("search", "Search for new jobs", ("run", "--stage", "search"),
             "Download new postings from all sources and keep the ones that match your criteria. "
             "Free and fast, no AI involved.", supports_dry_run=True),
@@ -159,7 +165,7 @@ class RunManager:
                 log_file = (self.log_dir / name).open("w")
             proc = self._popen(
                 run.argv, cwd=self.cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, bufsize=1,
+                text=True, bufsize=1, env={**os.environ, "JH_EVENTS": "1"},
             )  # fmt: skip
             assert proc.stdout is not None
             for line in proc.stdout:

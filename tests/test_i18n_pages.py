@@ -4,7 +4,6 @@ and dock (specs/27 §15)."""
 import re
 
 from jobhunter import applications, i18n, top
-from jobhunter.web.runner import RUN_SPECS
 from test_web import env  # noqa: F401  (a populated database, shared with the web tests)
 
 HOST = {"host": "testserver"}
@@ -37,20 +36,11 @@ def test_keys_built_from_a_name_exist_for_every_name_in_both_languages():
     keys += [f"nfm.reason.{r}" for r in top.REASONS]
     keys += [f"set.sen.{s}" for s in ("junior", "mid", "senior", "lead")]
     keys += [f"jobs.sort.{s}" for s in ("score", "recent", "company", "favorites")]
-    keys += [f"run.status.{s}" for s in ("ok", "failed", "running")]
-    keys += [
-        f"run.group.{g}" for g in ("search", "score", "package", "all", "single", "maintenance")
-    ]
-    for spec in RUN_SPECS:
-        keys += [f"run.spec.{spec.id}.label", f"run.spec.{spec.id}.desc"]
     for key in keys:
         assert key in EN_CAT and key in ES_CAT, key
 
 
 def test_the_english_texts_are_the_ones_the_code_had():
-    for spec in RUN_SPECS:
-        assert EN_CAT[f"run.spec.{spec.id}.label"] == spec.label
-        assert EN_CAT[f"run.spec.{spec.id}.desc"] == spec.description
     for key, text in top.REASONS.items():
         assert EN_CAT[f"nfm.reason.{key}"] == text
     for kind in applications.INTERVIEW_KINDS:
@@ -65,7 +55,7 @@ def test_plural_forms_come_in_pairs():
             assert f"{key[:-4]}.other" in EN_CAT and f"{key[:-4]}.other" in ES_CAT, key
 
 
-PAGES = ("/jobs", "/jobs?status=all", "/jobs/1", "/jobs/2", "/jobs/3", "/packages", "/run",
+PAGES = ("/jobs", "/jobs?status=all", "/jobs/1", "/jobs/2", "/jobs/3", "/packages", "/search",
          "/settings")  # fmt: skip
 
 ENGLISH = (
@@ -100,8 +90,8 @@ def test_the_main_pages_render_in_spanish_with_no_key_and_no_english_left(env): 
         "Agregar una oferta a mano", "Por qué encaja", "Documentos de la postulación",
         "Tu postulación", "Guardar notas", "Aún no hay entrevistas", "Agregar entrevista",
         "Marcar como postulada",
-        "Más filtros", "Acciones recientes", "Más herramientas", "Solo vista previa",
-        "Solo algunas ofertas", "Lo que buscas", "Roles que quieres",
+        "Más filtros",
+        "Lo que buscas", "Roles que quieres",
         "Guardar y volver a filtrar",
         "Guardar lista", "Encontrar sus tableros de empleo", "Revisión del sistema",
         "Actualizar página", "Trabajando…", "Plantilla de la carta de presentación",

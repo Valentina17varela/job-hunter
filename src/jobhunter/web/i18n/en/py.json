@@ -243,5 +243,20 @@
  "py.check.detail.engine_missing": "'{engine}' not found in PATH",
  "py.check.detail.timed_out": "compilation timed out after {seconds}s",
  "py.check.detail.compile_failed": "compilation failed: {log}",
- "py.check.detail.cv_missing": "{path} not found (needed for scoring)"
+ "py.check.detail.cv_missing": "{path} not found (needed for scoring)",
+ "py.run.find.verb": "Search",
+ "py.run.find.label": "Search and score",
+ "py.run.find.description": "Download new postings, keep the ones that match your criteria and score them against your CV. Uses your Claude plan or API key for the scoring.",
+ "py.ruleshort.salary": "Pay",
+ "py.ruleshort.locations_allowed": "Location",
+ "py.ruleshort.seniority": "Seniority",
+ "py.ruleshort.work_mode": "Not remote",
+ "py.ruleshort.titles_include": "Role",
+ "py.ruleshort.titles_exclude": "Excluded words",
+ "py.ruleshort.keywords_include": "Technologies",
+ "py.ruleshort.keywords_exclude": "Dealbreakers",
+ "py.ruleshort.eligibility": "Work rights",
+ "py.ruleshort.language": "Language",
+ "py.ruleshort.max_age_days": "Too old",
+ "py.ruleshort.companies_exclude": "Blocked company"
 }

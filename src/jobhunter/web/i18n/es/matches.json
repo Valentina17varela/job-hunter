@@ -1,8 +1,6 @@
 {
  "mt.lede.one": "{count} oferta que vale la pena revisar, de {all} evaluadas.",
  "mt.lede.other": "{count} ofertas que valen la pena revisar, de {all} evaluadas.",
- "mt.lede_view.one": "{count} oferta en esta vista.",
- "mt.lede_view.other": "{count} ofertas en esta vista.",
  "mt.views": "Vistas",
  "mt.pill.best": "Mejores",
  "mt.pill.evaluated": "Todas puntuadas",
@@ -23,5 +21,14 @@
  "mt.say.below.one": "La última está por debajo de tu puntuación mínima.",
  "mt.say.below.other": "Las últimas {count} están por debajo de tu puntuación mínima.",
  "mt.foot.add": "Agregar una oferta a mano",
- "mt.foot.search": "Buscar ofertas nuevas"
+ "mt.foot.search": "Buscar ofertas nuevas",
+ "mt.new_chip": "Nuevas de tu última búsqueda",
+ "mt.new_lede.one": "{count} oferta nueva de tu última búsqueda.",
+ "mt.new_lede.other": "{count} ofertas nuevas de tu última búsqueda.",
+ "mt.new_empty": "Nada nuevo esta vez.",
+ "mt.new_empty_text": "Todo lo que encontró la búsqueda ya estaba aquí. Tus coincidencias anteriores están a un clic.",
+ "mt.new_all": "Ver todas tus mejores ofertas",
+ "mt.filtered_tag": "Descartada",
+ "mt.why_filtered": "Por qué se descartaron",
+ "mt.reason_all": "Todas"
 }
