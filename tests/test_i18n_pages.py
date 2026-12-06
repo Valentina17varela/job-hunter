@@ -118,7 +118,6 @@ def test_english_stays_byte_identical_for_the_texts_with_markup_and_apostrophes(
     assert "<b>Save &amp; re-filter</b> applies them" in html
     assert "Letter and CV follow the posting&#39;s language" in html
     job = env[0].get("/jobs/3", headers=HOST).text
-    assert "Confirm on the company's site before you apply." in job or "Passes" in job
     assert "this is the AI's fit score" not in job.lower()
 
 

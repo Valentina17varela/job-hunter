@@ -144,7 +144,7 @@ def test_job_detail_escapes_untrusted_text_and_shows_explain_and_package(env):
     html = env[0].get("/jobs/1", headers=HOST).text
     assert "<script>alert(1)</script>" not in html and "&lt;script&gt;" in html
     assert "check &lt;i&gt;residency&lt;/i&gt;" in html
-    assert "Passes your criteria" in html and "great fit" in html
+    assert "great fit" in html and "Your criteria" not in html and "History" not in html
     assert "/files/2026-10-11/acme-eng-1/cv.pdf" in html and "letter too long" in html
     assert "Hello &lt;b&gt;there&lt;/b&gt;" in html and "Needs review" in html
     assert "Rejected" in env[0].get("/jobs/2", headers=HOST).text
@@ -419,7 +419,7 @@ def test_empty_or_invalid_numeric_filters_do_not_break_the_page(env):
 def test_any_posting_can_be_packaged_by_hand_from_its_page(env):
     client = env[0]
     below = client.get("/jobs/2", headers=HOST).text  # filtered-out posting
-    assert "Build package</button>" in below and "No package yet" in below
+    assert "Build package</button>" in below  # the one primary of the page
     assert "&#34;jobs&#34;: [2]" in below or '"jobs": [2]' in below  # runs only this posting
     assert "/run?tailor" not in below  # runs in place, no navigation to the Actions page
     assert 'id="dock"' in below  # the live log panel exists on every page
@@ -477,7 +477,8 @@ def test_dashboard_pipeline_steps_carry_their_own_state(env):
 def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
     client = env[0]
     assert 'aria-label="Your pipeline"' not in client.get("/jobs", headers=HOST).text  # light frame
-    for url in ("/jobs/1", "/pipeline", "/packages", "/run", "/settings"):
+    assert 'aria-label="Your pipeline"' not in client.get("/jobs/1", headers=HOST).text
+    for url in ("/pipeline", "/packages", "/run", "/settings"):
         html = client.get(url, headers=HOST).text
         assert 'aria-label="Your pipeline"' in html, url
         for title in ("Search", "Score", "Package", "Apply"):
@@ -618,16 +619,14 @@ def test_block_company_writes_config_keeps_comments_and_shows_badges(env):
     assert "Gamma" in client.get("/settings", headers=HOST).text
 
 
-def test_below_threshold_is_explained_as_the_ai_match_score_not_salary(env):
+def test_below_threshold_shows_the_score_against_the_bar_without_a_lecture(env):
     client, conn = env[0], env[1]
     conn.execute("UPDATE jobs SET status = 'below_threshold' WHERE id = 3")
     conn.execute("UPDATE scores SET score = 60 WHERE job_id = 3")
     conn.commit()
     html = client.get("/jobs/3", headers=HOST).text
-    assert (
-        "below your best-match threshold of 75" in html
-        and "not your salary or location criteria" in html
-    )
+    assert "below your best-match threshold" not in html  # the page no longer explains it
+    assert "Threshold 75" in html  # the ring still shows the bar next to the score
     assert "Below match score" in html
     assert "score-pill low" in client.get("/jobs?status=below_threshold", headers=HOST).text
 
@@ -743,13 +742,11 @@ def test_an_applied_posting_shows_one_applied_label_not_two(env):
     card = client.get("/jobs?status=applied", headers=HOST).text
     assert card.count(">Applied<") == 1  # one badge on the card (it used to be two)
     page = client.get("/jobs/3", headers=HOST).text
-    chips = page.split('<div class="chips">')[1].split("</div>")[0]
-    assert chips.count("Applied") == 1
+    meta = page.split('class="p-meta"')[1].split("</p>")[0]
+    assert meta.count("Applied") == 1
     apps.set_stage(conn, 3, "interviewing", None)  # a different stage still gets its own chip
-    chips = (
-        client.get("/jobs/3", headers=HOST).text.split('<div class="chips">')[1].split("</div>")[0]
-    )
-    assert "Interviewing" in chips
+    meta = client.get("/jobs/3", headers=HOST).text.split('class="p-meta"')[1].split("</p>")[0]
+    assert "Interviewing" in meta
 
 
 def test_source_filter_lists_every_enabled_source_even_before_anything_is_fetched(env):
@@ -930,7 +927,7 @@ def test_score_ring_star_and_icons_have_accessible_names(env):
     assert '<svg class="ic" aria-hidden="true" focusable="false">' in html
     page = client.get("/jobs/1", headers=HOST).text
     assert 'role="img" aria-label="AI match score 91 of 100"' in page
-    assert 'class="star' in page and 'aria-label="Favorite"' in page
+    assert "data-star" in page and 'aria-label="Favorite"' in page
     assert 'rel="noopener"' in client.get("/packages", headers=HOST).text
 
 
@@ -989,10 +986,10 @@ def test_job_cards_are_quiet_and_dismissal_is_one_action(env):
     assert len(re.findall(r'btn small primary" (?:data-run|href)', grid)) == 0  # none per card
 
 
-def test_posting_page_has_one_primary_and_a_workspace(env):
+def test_posting_page_has_one_primary_and_a_quiet_column(env):
     page = env[0].get("/jobs/3", headers=HOST).text
     assert len(re.findall(r'class="btn primary" (?:data-run|href)', page)) == 1
-    assert 'class="more"' in page and "workspace" in page
+    assert 'class="more"' in page and 'class="posting"' in page and 'class="rail"' not in page
     h1 = re.search(r"<h1>(.*?)</h1>", page, re.S).group(1)
     assert "star" not in h1  # the star left the title
     assert 'class="posting-text"' in page and '<pre class="desc"' not in page  # prose, not code

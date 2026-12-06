@@ -760,7 +760,7 @@ def create_app(
             "SELECT * FROM applications WHERE job_id = ?", (job_id,)
         ).fetchone()
         return render(
-            request, "job.html", active="jobs", job=row, verdict=verdict,
+            request, "job.html", active="jobs", nav=LIGHT_NAV, job=row, verdict=verdict,
             threshold=config.scoring.score_threshold,
             score=score, info=json.loads(score["reasons"]) if score else None,
             package=package_view(config, package, request_tr(request)), application=application,

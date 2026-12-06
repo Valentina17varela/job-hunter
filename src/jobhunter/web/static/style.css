@@ -1128,6 +1128,20 @@ body:has(.companion) main { padding-bottom: 9rem; }
 .m-empty { text-align: center; padding: 3rem 0; }
 .m-empty p { color: var(--muted); max-width: 40ch; margin: .4rem auto 1.2rem; }
 .m-foot { margin: 2rem 0 0; text-align: center; color: var(--muted); font-size: var(--text-sm); }
+.posting { width: min(60rem, calc(100vw - 26rem)); margin: 0 auto; padding: 1.6rem 0 1rem; }
+.p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.2rem; }
+.p-head h1 { margin: 0; font-size: var(--text-2xl); letter-spacing: -.03em; line-height: 1.1; }
+.p-sub { margin: .5rem 0 0; color: var(--ink-neutral); font-size: var(--text-md); }
+.p-meta { margin: .45rem 0 0; color: var(--muted); font-size: var(--text-sm); display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
+.p-score { flex: none; text-align: center; }
+.p-score p { margin: .3rem 0 0; }
+.p-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.p-fav { padding: 1rem 0; display: flex; gap: .6rem; align-items: center; border-bottom: 1px solid var(--border); }
+.p-fav[hidden] { display: none; }
+.p-fav h2 { margin: 0; font-size: var(--text-sm); white-space: nowrap; }
+.p-fav input { flex: 1; }
+.p-sec { padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
+.p-sec h2 { margin: 0 0 .8rem; font-size: var(--text-lg); letter-spacing: -.02em; }
 .guide { min-height: 0; padding: 3rem 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 2.6rem; }
 .guide-row { display: flex; align-items: center; gap: 2rem; max-width: 58rem; }
 .guide[data-mode="ask"] { align-content: start; padding-top: max(3rem, 14dvh); }
@@ -1297,7 +1311,7 @@ html[data-motion] .guide-options:not(.show) .option { transform: translateY(1.6r
 html[data-motion] .guide-options.show .option { transition-delay: calc(var(--i) * 70ms); }
 
 @media (max-width: 1100px) {
-  .matches { width: auto; padding-inline: var(--space-5); }
+  .matches, .posting { width: auto; padding-inline: var(--space-5); }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .funnel-row { grid-template-columns: 110px 1fr 56px; }
   .local-note { display: none; }
@@ -1310,6 +1324,7 @@ html[data-motion] .guide-options.show .option { transition-delay: calc(var(--i) 
 @media (max-width: 860px) {
   .guide-row { flex-direction: column; text-align: center; }
   .guide[data-mode="ask"] .bubble { margin-top: 0; width: auto; min-height: 0; }
+  .p-head { flex-direction: column; }
   .match-grid { grid-template-columns: minmax(0, 1fr); }
   .m-head { align-items: flex-start; }
   .bubble::before { left: calc(50% - .5rem); top: -.55rem; transform: rotate(135deg); }

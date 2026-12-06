@@ -256,7 +256,7 @@ What you can do there:
 
 | | |
 |---|---|
-| ![Matches](docs/images/matches.png) **Matches:** a quiet grid of cards under a short title, with Seeker reading in the corner | ![Detail](docs/images/job-detail.png) **Posting detail:** the posting on the left; a sticky rail on the right with the score, the one next action, the package, notes and interviews |
+| ![Matches](docs/images/matches.png) **Matches:** a quiet grid of cards under a short title, with Seeker reading in the corner | ![Detail](docs/images/job-detail.png) **Posting detail:** one quiet column: title, score ring, one action bar, why it fits, documents, notes and interviews |
 | ![Applications](docs/images/applications.png) **Applications:** kanban from *Ready to apply* to *Offer*, with a collapsible *Closed* group | ![Actions](docs/images/actions.png) **Actions:** one row per command, grouped by pipeline stage, with its options and dry-run |
 | ![Settings](docs/images/settings.png) **Settings:** side menu, one section at a time, one save bar | ![Dark theme](docs/images/dark.png) **Dark theme:** optional, one click in the top bar (light is the default) |
 | ![Dashboard](docs/images/dashboard.png) **Dashboard:** the pipeline, top matches, applications and the funnel | ![Mobile](docs/images/mobile.png) **Small screens:** usable down to about 390 px |

@@ -1,100 +1,78 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m %}
+{% import "_macros.html" as m with context %}
 {% block title %}{{ job.title }}{% endblock %}
+{% block body_class %}light-frame{% endblock %}
+{% block strip %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block companion_say %}{% if application %}<p>{{ t('jp.say.applied') }}</p>
+{% elif package %}<p>{{ t('jp.say.ready') }}</p>
+{% elif score %}<p>{{ t('jp.say.no_docs') }}</p>{% endif %}{% endblock %}
 {% block content %}
+{% set can_open = job.url.startswith('http://') or job.url.startswith('https://') %}
+<article class="posting">
 <p class="crumb"><a href="/jobs">{{ t('job.crumb') }}</a></p>
-<div class="decision workspace">
-<div class="decision-main">
-<header class="job-head card">
-  {{ m.avatar(job.company, 64) }}
+<header class="p-head">
   <div class="grow">
     <h1>{{ job.title }}</h1>
-    <p class="muted">{{ job.company }} · {{ job.location or t('job.no_location') }} · {{ job.remote|mode_label }} · {{ source_label(job.source) }}</p>
-    <div class="chips">
+    <p class="p-sub">{{ job.company }} · {{ job.location or t('job.no_location') }} · {{ job.remote|mode_label }}</p>
+    <p class="p-meta">{% set bits = [] %}
+      {% if job.salary_max %}{% set _ = bits.append(t('job.pay', min=job.salary_min|money(job.salary_currency), max=job.salary_max|money(job.salary_currency))) %}{% endif %}
+      {% if job.posted_at %}{% set _ = bits.append(t('job.posted', date=job.posted_at|dt)) %}{% endif %}
+      {% set _ = bits.append(source_label(job.source)) %}
+      {{ bits|join(' · ') }}
       <span class="badge st-{{ job.status }}">{{ STATUS_LABELS.get(job.status, job.status) }}</span>
       {% if job.source == 'manual' %}<span class="chip">{{ t('job.manual') }}</span>{% endif %}
       {% if favorite and job.status == 'closed' %}<span class="badge bad">{{ t('job.closed') }}</span>{% endif %}
       {% if blocked %}<span class="badge bad">{{ t('job.blocked') }}</span>{% endif %}
       {% if application and STAGE_LABELS[application.stage] != STATUS_LABELS.get(job.status, job.status) %}<span class="chip stage-{{ application.stage }}">{{ STAGE_LABELS[application.stage] }}</span>{% endif %}
-      {% if job.salary_max %}<span class="chip pay">{{ t('job.pay', min=job.salary_min|money(job.salary_currency), max=job.salary_max|money(job.salary_currency)) }}</span>{% endif %}
-      {% if job.posted_at %}<span class="chip">{{ t('job.posted', date=job.posted_at|dt) }}</span>{% endif %}
-    </div>
+    </p>
+  </div>
+  <div class="p-score">
+    {{ m.ring(score.score if score else none, 72) }}
+    <p class="muted small">{% if score %}{{ t('job.threshold', threshold=threshold) }}{% else %}{{ t('job.not_scored_yet') }}{% endif %}</p>
   </div>
 </header>
 
-<section class="card">
+<div class="p-actions">
+  {% if job.status in ['passed', 'score_failed'] and not score %}<button class="btn primary" data-run='{{ {"id": "score", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('job.scoring') }}" data-reload>{{ m.icon('spark') }} {{ t('job.score_btn') }}</button>
+  {% elif not package and not application %}<button class="btn primary" data-run='{{ {"id": "tailor", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('job.building') }}" data-reload>{{ m.icon('spark') }} {{ t('pkg.build') }}</button>
+  {% elif not application and can_open %}<a class="btn primary" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ t('job.open_apply') }} {{ m.icon('ext') }}</a>{% endif %}
+  {% if can_open and not (not application and package) %}<a class="btn" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ t('job.open') }} {{ m.icon('ext') }}</a>
+  {% elif not can_open %}<span class="muted">{{ t('job.no_link') }}</span>{% endif %}
+  {% if not application %}<button class="btn" data-post="/api/jobs/{{ job.id }}/stage" data-json='{"stage": "applied"}'>{{ t('job.mark_applied') }}</button>{% endif %}
+  <button class="save-btn{{ ' on' if favorite }}" type="button" data-star="{{ job.id }}" data-on-label="{{ t('mt.saved') }}" data-off-label="{{ t('mt.save') }}" aria-pressed="{{ 'true' if favorite else 'false' }}" aria-label="{{ t('macro.favorite') }}"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-{{ 'star-fill' if favorite else 'star' }}"/></svg><span class="save-txt">{{ t('mt.saved') if favorite else t('mt.save') }}</span></button>
+  <details class="more">
+    <summary class="icon-btn" aria-label="{{ t('job.more') }}">{{ m.icon('more') }}</summary>
+    <div class="menu">
+      {% if not package and application %}<button type="button" data-run='{{ {"id": "tailor", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('job.building') }}" data-reload>{{ t('pkg.build') }}</button>{% endif %}
+      {% if not blocked %}<button type="button" data-block-company="{{ job.company }}" data-blocked='{{ config_blocked|tojson|forceescape }}'>{{ t('job.block') }}</button>{% endif %}
+      {% if not application and job.status != 'ignored' %}<button type="button" data-post="/api/jobs/{{ job.id }}/ignore" data-json='{}' data-confirm="{{ t('job.ignore_confirm') }}">{{ t('nfm.title') }}</button>{% endif %}
+    </div>
+  </details>
+</div>
+<section class="p-fav" id="favorite-note" {{ '' if favorite else 'hidden' }}>
+  <h2>{{ m.icon('star-fill') }} {{ t('job.fav_note') }}</h2>
+  <input type="text" id="fav-note" aria-label="{{ t('job.fav_note_label') }}" maxlength="500" value="{{ favorite.note if favorite and favorite.note else '' }}" placeholder="{{ t('job.fav_note_ph') }}">
+  <button class="btn small" data-fav-note="{{ job.id }}">{{ t('job.fav_save') }}</button>
+</section>
+<section class="p-sec">
   <h2>{{ m.icon('info') }} {{ t('job.why') }}</h2>
   {% if score %}
     <p class="lead">{% if info.verdict %}<b class="verdict v-{{ info.verdict }}">{{ info.verdict }}</b>{% endif %} {{ info.reason }}</p>
     {% if info.red_flags %}<div class="callout warn"><b>{{ m.icon('alert') }} {{ t('job.verify') }}</b><ul class="flags">{% for x in info.red_flags %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
     {% if info.must_have_match %}<h3>{{ t('job.matches_profile') }}</h3><div class="chips">{% for x in info.must_have_match %}<span class="chip good">{{ x }}</span>{% endfor %}</div>{% endif %}
     {% if info.gaps %}<h3>{{ t('job.gaps') }}</h3><div class="chips">{% for x in info.gaps %}<span class="chip warn">{{ x }}</span>{% endfor %}</div>{% endif %}
-    {% if score.score < threshold %}<p class="muted small mt">{{ t('job.below', score=score.score, threshold=threshold)|safe }}</p>{% endif %}
-    <p class="muted small mt">{{ t('job.scored_by', model=score.model, date=score.created_at|dt) }}</p>
   {% elif job.status in ['passed', 'score_failed'] %}
     <p class="muted">{{ t('job.not_scored_hint', action=t('job.score_btn'))|safe }}</p>
   {% else %}<p class="muted">{{ t('job.not_scored_manual') }}</p>{% endif %}
-</section>
-
-<section class="card">
-  <h2>{{ t('job.posting_text') }}</h2>
-  <div class="posting-text">{{ job.description }}</div>
-</section>
-
-<section class="card">
-  <h2>{{ t('job.criteria') }}</h2>
-  {% if verdict.passed %}<p><span class="badge good">{{ t('job.passes') }}</span></p>
-  {% else %}<p><span class="badge bad">{{ t('job.rejected') }}</span> {{ verdict.reason|reason_text }}</p>{% endif %}
-  {% if verdict.flags %}<div class="chips">{% for x in verdict.flags %}<span class="chip warn">{{ x|flag_label }}</span>{% endfor %}</div>{% endif %}
+  {% if not verdict.passed %}<p class="callout warn"><span class="badge bad">{{ t('job.rejected') }}</span> {{ verdict.reason|reason_text }}</p>{% endif %}
+  {% if verdict.flags %}<div class="chips mt">{% for x in verdict.flags %}<span class="chip warn">{{ x|flag_label }}</span>{% endfor %}</div>{% endif %}
   {% if verdict.notes %}<ul class="flags">{% for kind, items in verdict.notes.items() %}{% for it in items %}<li><b>{{ kind|flag_label }}:</b> {{ it }}</li>{% endfor %}{% endfor %}</ul>
   <p class="muted small">{{ t('job.check_note')|safe }}</p>{% endif %}
-  <p class="muted small mt">{{ t('job.checked_live') }}</p>
 </section>
-
-<section class="card" id="favorite-note" {{ '' if favorite else 'hidden' }}>
-  <h2>{{ m.icon('star-fill') }} {{ t('job.fav_note') }}</h2>
-  <input type="text" id="fav-note" aria-label="{{ t('job.fav_note_label') }}" maxlength="500" value="{{ favorite.note if favorite and favorite.note else '' }}" placeholder="{{ t('job.fav_note_ph') }}">
-  <button class="btn small" data-fav-note="{{ job.id }}">{{ t('job.fav_save') }}</button>
-</section>
-
-<section class="card">
-  <h2>{{ t('job.history') }}</h2>
-  <table class="compact"><tbody>
-  {% for e in events %}<tr><td class="muted nowrap">{{ e.created_at|dt }}</td><td class="nowrap">{% if e.from_status %}{{ e.from_status|state_label }} → {% endif %}{{ e.to_status|state_label }}</td><td class="muted">{{ e.note }}</td></tr>{% endfor %}
-  </tbody></table>
-</section>
-</div>
-
-<aside class="rail" aria-label="{{ t('job.rail') }}">
-<section class="card rail-score">
-  {{ m.ring(score.score if score else none, 96) }}
-  <div>
-    <p class="rail-label">{{ t('job.ai_score') }}</p>
-    <p class="rail-note">{% if score %}{% if info.verdict %}<b class="verdict v-{{ info.verdict }}">{{ info.verdict }}</b>{% endif %} {{ t('job.threshold', threshold=threshold) }}{% else %}{{ t('job.not_scored_yet') }}{% endif %}</p>
-  </div>
-  <div class="rail-actions">
-    {% set can_open = job.url.startswith('http://') or job.url.startswith('https://') %}
-    {% if job.status in ['passed', 'score_failed'] and not score %}<button class="btn primary" data-run='{{ {"id": "score", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('job.scoring') }}" data-reload>{{ m.icon('spark') }} {{ t('job.score_btn') }}</button>
-    {% elif not package and not application %}<button class="btn primary" data-run='{{ {"id": "tailor", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('job.building') }}" data-reload>{{ m.icon('spark') }} {{ t('pkg.build') }}</button>
-    {% elif not application and can_open %}<a class="btn primary" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ t('job.open_apply') }} {{ m.icon('ext') }}</a>{% endif %}
-    <div class="actions">
-      {% if can_open and not (not application and package) %}<a class="btn grow" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ t('job.open') }} {{ m.icon('ext') }}</a>
-      {% elif not can_open %}<span class="muted grow">{{ t('job.no_link') }}</span>{% endif %}
-      {{ m.star(job.id, favorite) }}
-      <details class="more">
-        <summary class="icon-btn" aria-label="{{ t('job.more') }}">{{ m.icon('more') }}</summary>
-        <div class="menu">
-          {% if not blocked %}<button type="button" data-block-company="{{ job.company }}" data-blocked='{{ config_blocked|tojson|forceescape }}'>{{ t('job.block') }}</button>{% endif %}
-          {% if not application and job.status != 'ignored' %}<button type="button" data-post="/api/jobs/{{ job.id }}/ignore" data-json='{}' data-confirm="{{ t('job.ignore_confirm') }}">{{ t('nfm.title') }}</button>{% endif %}
-        </div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="card" id="package">
+{% if package %}
+<section class="p-sec" id="package">
   <h2>{{ m.icon('doc') }} {{ t('pkg.title') }}</h2>
-  {% if package %}
     <p>{% if package.verified %}<span class="badge good">{{ t('pkg.passed') }}</span>{% else %}<span class="badge bad">{{ t('pkg.review') }}</span>{% endif %}
        <span class="muted">{{ t('pkg.meta', language=package.meta.get('language', 'en'), pages=package.meta.get('cv_pages', '?')) }}</span></p>
     {% if package.meta.get('problems') %}<ul class="flags">{% for p in package.meta.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
@@ -106,15 +84,11 @@
     {% endif %}
     <div class="actions mt"><button class="btn small" data-run='{{ {"id": "tailor", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('pkg.rebuilding') }}" data-reload>{{ t('pkg.rebuild') }}</button>
       <button class="btn small danger" data-post="/api/jobs/{{ job.id }}/package/delete" data-json='{}' data-confirm="{{ t('pkg.delete_confirm') }}">{{ t('pkg.delete_pkg') }}</button></div>
-  {% else %}
-    <p class="muted">{{ t('pkg.none') }}</p>
-    {% if application %}<button class="btn" data-run='{{ {"id": "tailor", "jobs": [job.id]}|tojson|forceescape }}' data-label="{{ t('job.building') }}" data-reload>{{ t('pkg.build') }}</button>{% endif %}
-  {% endif %}
 </section>
-
-<section class="card">
+{% endif %}
+{% if application %}
+<section class="p-sec">
   <h2>{{ m.icon('send') }} {{ t('job.app') }}</h2>
-  {% if application %}
     <div class="row">
       <label>{{ t('job.stage') }}
         <select data-stage-job="{{ job.id }}">{% for s in STAGES %}<option value="{{ s }}" {{ 'selected' if application.stage == s }}>{{ STAGE_LABELS[s] }}</option>{% endfor %}</select></label>
@@ -141,11 +115,11 @@
       <input type="text" name="notes" placeholder="{{ t('job.notes') }}" aria-label="{{ t('job.iv_new_notes') }}">
       <button class="btn small" type="submit">{{ t('job.iv_add') }}</button>
     </form>
-  {% else %}
-    <p class="muted">{{ t('job.not_applied') }}</p>
-    <button class="btn" data-post="/api/jobs/{{ job.id }}/stage" data-json='{"stage": "applied"}'>{{ t('job.mark_applied') }}</button>
-  {% endif %}
 </section>
-</aside>
-</div>
+{% endif %}
+<section class="p-sec">
+  <h2>{{ t('job.posting_text') }}</h2>
+  <div class="posting-text">{{ job.description }}</div>
+</section>
+</article>
 {% endblock %}

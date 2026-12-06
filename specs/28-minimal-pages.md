@@ -1,6 +1,6 @@
 # 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
 
-**Status:** IN PROGRESS (slices 1 and 2 are built: companion mode and Matches; the other pages are not)
+**Status:** IN PROGRESS (built: companion mode, Matches and the posting page; the other pages are not)
 
 Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
 
@@ -93,3 +93,17 @@ Matching, scoring, filtering and ranking logic; the URLs and query parameters (`
 - **Companion.** `static/companion.js` and the `companion` block in `base.html` (the stage empties it). The figure is `aria-hidden`; the page gets bottom padding while he is there. A page fills `companion_say` with one line and at most one button.
 - **Matches.** `templates/jobs.html` and `_match.html`: pills, **Other views** menu, a **Filters** popover that holds the same form as before (so live filtering, chips and the query parameters are unchanged), the card grid (the board first, then the rest; id `top-board` is the grid when the board applies), Seeker's line in priority order (documents missing, fewer scored than the target, nothing left, below threshold), a quiet empty state and the old pager. The grid is at most 84rem wide and keeps 13rem free on each side so the corner companion never covers a card on wide screens.
 - **Changes from §3 as written.** The favourite note and every applicable note share one line under the reason; the per-card package button is only in the ⋯ menu.
+
+## 9. The posting page (`/jobs/<id>`), built
+
+Where *Review role* lands. Same frame as Matches (light bar, footer, Seeker in the corner), **one centred column** and no right rail.
+
+- **Header:** a back link to Matches, the title, company · location · mode, one quiet line (pay, posted date, source, status and the few badges that apply) and the **score ring** with the threshold on the right.
+- **Action bar** (replaces the rail): the page's **one primary** by state (*Score this posting*, *Build package*, or *Open posting to apply*), then *Open posting*, *Mark as applied* (until you have applied), **Save / Saved** and a ⋯ menu (*Build package* after applying, *Block this company*, *Not for me*).
+- **Why it matches:** verdict and reason, what matches your profile, the gaps, the things to verify, the model and date. It also carries the checks that used to live under *Your criteria*, only when there is something to say: the rule that rejected a filtered posting, the *Check eligibility* / *Check language* chips with the quoted sentence and the reminder that silence is never read as eligible.
+- **Application package:** only when one exists (files, checks, the recruiter message with *Copy*, *Rebuild*, *Delete*). With none, the action bar's primary builds it and Seeker says "No documents for this one yet."
+- **Your application:** only once you have applied (stage, dates, notes, interviews with the same controls as before). Before that, *Mark as applied* is a button in the action bar.
+- **Favorite note** appears next to the action bar when the posting is saved.
+- **Posting text** closes the page.
+- **Seeker's line:** "No documents for this one yet." / "Documents are ready. Apply on the company site, then mark it here." / "Add notes and interviews as this one moves." No buttons: the action bar has them.
+- **Removed:** the *Your criteria* card (pass or reject badge, the live-check note) and the *History* table of status changes (the events stay in the database), and the rail with its three cards.
