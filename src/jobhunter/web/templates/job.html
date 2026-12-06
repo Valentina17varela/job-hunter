@@ -2,7 +2,6 @@
 {% import "_macros.html" as m with context %}
 {% block title %}{{ job.title }}{% endblock %}
 {% block body_class %}light-frame{% endblock %}
-{% block strip %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block companion_say %}{% if application %}<p>{{ t('jp.say.applied') }}</p>
 {% elif package %}<p>{{ t('jp.say.ready') }}</p>

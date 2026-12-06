@@ -2,7 +2,6 @@
 {% import "_macros.html" as m with context %}
 {% block title %}{{ t('nav.packages') }}{% endblock %}
 {% block body_class %}light-frame{% endblock %}
-{% block strip %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block companion_say %}{% if review %}<p>{{ t('dc.say.review', count=review) }}</p>
 {% elif closed_ids %}<p>{{ t('dc.say.closed', count=closed_ids|length) }}</p><button class="btn small" data-post="/api/packages/delete" data-json='{{ {"job_ids": closed_ids}|tojson|forceescape }}' data-confirm="{{ t('dc.delete_closed_confirm', count=closed_ids|length) }}">{{ t('dc.say.delete') }}</button>

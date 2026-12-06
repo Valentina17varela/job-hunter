@@ -120,15 +120,6 @@ def test_pages_render_on_an_empty_database(tmp_path, monkeypatch):
         assert client.get(url, headers=HOST).status_code == 200, url
 
 
-def test_dashboard_shows_funnel_and_filter_reasons(env):
-    html = env[0].get("/dashboard", headers=HOST).text
-    assert "From postings to offers" in html and "Match your criteria" in html
-    assert "Title is not one of your target roles" in html  # friendly rule names, not ids
-    assert "Search for new jobs" in html and "Your pipeline" in html
-    assert len(re.findall(r'btn primary" data-run', html)) == 1  # one primary action on Home
-    assert re.search(r"(Score|Build) \d+ (posting|package)", html)  # buttons say how much
-
-
 def test_jobs_filters(env):
     client = env[0]
     active = client.get("/jobs", headers=HOST).text
@@ -456,52 +447,10 @@ def test_tabs_show_counts(env):
         assert label in html
 
 
-def test_dashboard_pipeline_steps_carry_their_own_state(env):
-    client, conn = env[0], env[1]
-    html = client.get("/dashboard", headers=HOST).text
-    assert "What to do next" not in html  # the steps replace the separate list
-    assert "top match has no tailored CV" in html  # job 3 is selected without a package
-    assert "package is ready to review" in html  # job 1 is packaged and not applied yet
-    assert "as applied here" not in html  # job 3 still needs a package
-    conn.execute("UPDATE jobs SET status = 'passed' WHERE id = 3")
-    conn.commit()
-    html = client.get("/dashboard", headers=HOST).text
-    assert "mark it as applied here" in html  # nothing left to build: the next move is yours
-    assert "waiting for AI scoring" in html
-    assert len(re.findall(r'class="pipe-n on"', html)) == 1  # exactly one current step
-    # the current step's own row carries the page's single primary; the header has none
-    assert len(re.findall(r'class="btn primary" data-run', html)) == 1
-    head = re.search(r'<header class="home-head">.*?</header>', html, re.S).group(0)
-    assert "btn" not in head  # the headline band carries no button
-
-
-def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
+def test_no_page_shows_the_pipeline_strip_any_more(env):
     client = env[0]
-    assert 'aria-label="Your pipeline"' not in client.get("/jobs", headers=HOST).text  # light frame
-    assert 'aria-label="Your pipeline"' not in client.get("/jobs/1", headers=HOST).text
-    assert 'aria-label="Your pipeline"' not in client.get("/pipeline", headers=HOST).text
-    assert 'aria-label="Your pipeline"' not in client.get("/packages", headers=HOST).text
-    assert 'aria-label="Your pipeline"' not in client.get("/search", headers=HOST).text
-    for url in ("/settings",):
-        html = client.get(url, headers=HOST).text
-        assert 'aria-label="Your pipeline"' in html, url
-        for title in ("Search", "Score", "Package", "Apply"):
-            assert f'<span class="stage-title">{title}</span>' in html, (url, title)
-        assert html.count('class="stage now"') == 1, url
-    home = client.get("/dashboard", headers=HOST).text
-    assert 'class="strip"' not in home and home.count('class="pipe-row now"') == 1
-    assert home.count("<h1") == 1
-
-
-def test_pipeline_steps_are_four_with_one_current():
-    from jobhunter.web.app import pipeline_steps
-
-    funnel = {"fetched": 12, "scored": 5, "packaged": 2, "applied": 1}
-    data = {"by_status": {"passed": 3, "selected": 1}, "funnel": funnel, "last_fetch": []}
-    steps = pipeline_steps(data, {"ready": 2, "matches": 4}, "score")
-    assert [s["title"] for s in steps] == ["Search", "Score", "Package", "Apply"]
-    assert [s["current"] for s in steps] == [False, True, False, False]
-    assert steps[0]["count"] == 12 and steps[3]["href"] == "/pipeline"
+    for url in ("/jobs", "/jobs/1", "/pipeline", "/packages", "/search", "/settings", "/"):
+        assert 'aria-label="Your pipeline"' not in client.get(url, headers=HOST).text, url
 
 
 def test_no_page_requests_an_external_asset_and_every_font_file_exists(env):
@@ -514,30 +463,6 @@ def test_no_page_requests_an_external_asset_and_every_font_file_exists(env):
     assert "https://" not in tokens and "http://" not in tokens
     for path in re.findall(r'url\("(/static/fonts/[^"]+)"\)', tokens):
         assert client.get(path, headers=HOST).status_code == 200, path
-
-
-def test_dashboard_on_empty_db_invites_the_first_search(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    cfg = tmp_path / "config.yaml"
-    cfg.write_text(f"paths:\n  db: {tmp_path}/e.db\n  out: {tmp_path}/out\n")
-    html = (
-        TestClient(create_app(cfg, allowed_hosts={"testserver"}))
-        .get("/dashboard", headers=HOST)
-        .text
-    )
-    assert "Run your first search" in html
-
-
-def test_upcoming_interviews_appear_on_the_dashboard(env):
-    client = env[0]
-    client.post("/api/jobs/1/stage", json={"stage": "interviewing"}, headers=HOST)
-    client.post(
-        "/api/jobs/1/interviews",
-        headers=HOST,
-        json={"kind": "system_design", "scheduled_at": "2026-10-22T09:30"},
-    )
-    html = client.get("/dashboard", headers=HOST).text
-    assert "System design" in html and "Oct 22, 2026 09:30" in html
 
 
 def test_search_is_a_whitelisted_run_that_needs_no_ai(env):
@@ -572,7 +497,6 @@ def test_favorites_api_tab_chip_sort_and_badges(env):
     first = client.get("/jobs?status=all&sort=favorites", headers=HOST).text
     assert first.index("Platform Engineer") < first.index("Senior Engineer")
     assert 'href="/jobs?status=favorites"' in client.get("/jobs", headers=HOST).text
-    assert "favorites without an application" in client.get("/dashboard", headers=HOST).text
     page = client.get("/jobs/3", headers=HOST).text
     assert 'aria-pressed="true"' in page and "Block this company" in page
     conn.execute("UPDATE jobs SET status='closed' WHERE id=3")
@@ -742,18 +666,6 @@ def test_the_source_filter_still_works_from_the_address(env):
     filtered = client.get("/jobs?status=all&source=ashby", headers=HOST).text
     assert "Platform Engineer" in filtered and "Senior Engineer" not in filtered
     assert 'name="source"' in filtered  # kept as a hidden field so the chip can clear it
-
-
-def test_home_points_to_sources_that_exist_but_are_not_enabled(env, tmp_path):
-    client = env[0]
-    html = client.get("/dashboard", headers=HOST).text
-    assert "available but not enabled" not in html  # the default config has them all on
-    cfg_path = next(tmp_path.glob("config.yaml"))
-    cfg_path.write_text(cfg_path.read_text() + "  aggregators: [remotive]\n")
-    html = client.get("/dashboard", headers=HOST).text
-    assert "available but not enabled" in html and "Get on Board" in html and "Himalayas" in html
-    assert "/settings#sources" in html
-    assert 'class="todo-ic info"' in html  # information is sky, not amber
 
 
 # --- freshness filter and live filtering -------------------------------------------
@@ -991,7 +903,7 @@ def test_matches_and_settings_are_composed_pages(env):
     jobs = client.get("/jobs", headers=HOST).text
     assert 'class="m-head"' in jobs and 'class="match-grid"' in jobs and 'class="pills"' in jobs
     settings = client.get("/settings", headers=HOST).text
-    assert 'class="settings-ws"' in settings and 'class="settings-panels"' in settings
+    assert 'settings-ws"' in settings and 'class="settings-panels"' in settings
     assert settings.index('id="settings-tabs"') < settings.index('class="settings-panels"')
 
 
@@ -1009,16 +921,6 @@ def test_ring_animates_once_and_respects_reduced_motion():
     assert "@property --pct" in css and "@keyframes sweep" in css
     assert "animation: sweep" in css
     assert "animation: none !important" in css  # the reduced-motion rule covers it
-
-
-def test_home_brush_is_a_static_mask_not_inline_markup(env):
-    client = env[0]
-    html = client.get("/dashboard", headers=HOST).text
-    assert '<span class="brush" aria-hidden="true"></span>' in html
-    assert '<svg class="brush"' not in html and len(html) < 40_000
-    art = client.get("/static/img/brush.svg", headers=HOST)
-    assert art.status_code == 200 and art.headers["content-type"].startswith("image/svg+xml")
-    assert "http://" not in art.text.replace("http://www.w3.org/2000/svg", "")  # no external refs
 
 
 def test_ago_filter():
@@ -1147,11 +1049,9 @@ def test_the_stage_offers_the_options_once_setup_is_done(tmp_path):
         assert label in html
 
 
-def test_the_old_home_lives_at_dashboard_and_the_nav_has_both(env):
-    client = env[0]
-    html = client.get("/dashboard", headers=HOST).text
-    assert "Your pipeline" in html and 'href="/dashboard"' in html and 'href="/"' in html
-    assert 'class="guide-options' not in html
+def test_the_old_dashboard_redirects_home(env):
+    res = env[0].get("/dashboard", headers=HOST, follow_redirects=False)
+    assert res.status_code == 307 and res.headers["location"] == "/"
 
 
 def test_the_guide_sprites_exist_and_describe_every_clip():
@@ -1178,8 +1078,7 @@ def test_the_guide_page_hides_the_menu_and_shows_the_options_as_a_carousel(tmp_p
     html = client.get("/", headers=HOST).text
     assert '<body class="light-frame guide-page">' in html  # the light frame of the stage
     assert 'role="region" aria-roledescription="carousel"' in html
-    assert html.count('class="option"') == 6 and "Previous option" in html and "Next option" in html
-    assert '<body class="">' in client.get("/dashboard", headers=HOST).text  # other pages keep it
+    assert html.count('class="option"') == 5 and "Previous option" in html and "Next option" in html
 
 
 def test_documents_list_the_packages_that_need_review_first(env):

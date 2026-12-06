@@ -286,5 +286,10 @@
  "set.delete_closed": "Cuando una postulación se cierra",
  "set.delete_closed.hint": "Rechazada, retirada o sin respuesta: borra su CV, carta y notas generados. El registro de la postulación se conserva. Deshacer no devuelve los archivos.",
  "set.opt.delete_closed_no": "Conservar los documentos",
- "set.opt.delete_closed_yes": "Borrar los documentos"
+ "set.opt.delete_closed_yes": "Borrar los documentos",
+ "set.say": "¿Cambiaste lo que buscas? Pulsa Guardar y volver a filtrar y reviso todo de nuevo.",
+ "set.g.role": "El rol",
+ "set.g.where": "Dónde y permisos de trabajo",
+ "set.g.pay": "Sueldo y antigüedad",
+ "set.g.never": "Qué dejar fuera"
 }

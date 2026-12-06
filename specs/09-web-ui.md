@@ -89,5 +89,5 @@ the guided stage and setup conversation with the guide ([27](27-guided-hunter.md
 
 - [x] `jobhunter ui` starts on localhost and every page loads without console errors.
 - [x] A stage can be started from the Run page and its log streams until completion.
-- [x] An application can be moved through every stage and an interview scheduled, and the dashboard funnel reflects it.
+- [x] An application can be moved through every stage and an interview scheduled, and Applications reflects it.
 - [x] Requests with a foreign `Host`/`Origin` are rejected; files outside `out/` cannot be fetched.

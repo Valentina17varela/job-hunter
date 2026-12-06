@@ -56,8 +56,6 @@ from jobhunter.web.runner import (
 )
 
 HERE = Path(__file__).parent
-# The pages of the light top bar (the stage and the redesigned pages).
-LIGHT_NAV = ("home", "search", "jobs", "pipeline", "settings")
 # The author, shown in the stage footer. A link with an empty address is not drawn.
 AUTHOR = {
     "name": "Valentina Varela",
@@ -328,135 +326,6 @@ def bar_width(n: int, total: int) -> float:
     return max(3.0, round(100 * math.log10(n + 1) / math.log10(total + 1), 1))
 
 
-def kpis(conn: sqlite3.Connection, data: dict[str, Any]) -> dict[str, int]:
-    """The two counts the Home pipeline states are built from."""
-    by = data["by_status"]
-    ready = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE status = 'packaged' AND id NOT IN "
-        "(SELECT job_id FROM applications)"
-    ).fetchone()[0]
-    return {
-        "matches": by.get("selected", 0) + by.get("packaged", 0) + by.get("scored", 0),
-        "ready": ready,
-    }
-
-
-def pipeline_steps(
-    data: dict[str, Any], counts: dict[str, int], next_id: str, tr: Translator | None = None
-) -> list[dict[str, Any]]:
-    """The four pipeline stages (strip on every page, steps on Home); `current` is the next one."""
-    tr = _tr(tr)
-    by = data["by_status"]
-    funnel = data["funnel"]
-    fetched = funnel["fetched"]
-    unscored = by.get("passed", 0) + by.get("score_failed", 0)
-    unpackaged = by.get("selected", 0)
-    ready = counts["ready"]
-    if not fetched:
-        search = tr("py.step.search.none")
-    elif data["last_fetch"]:
-        search = tr(
-            "py.step.search.dated", n=f"{fetched:,}", when=fmt_dt(data["last_fetch"][0]["at"], tr)
-        )
-    else:
-        search = tr("py.step.search.found", n=f"{fetched:,}")
-    if unscored:
-        review = tr("py.step.score.waiting", count=unscored)
-    elif counts["matches"]:
-        review = tr("py.step.score.matches", count=counts["matches"])
-    else:
-        review = tr("py.step.score.idle")
-    if unpackaged:
-        package = tr("py.step.package.todo", count=unpackaged)
-    else:
-        package = tr("py.step.package.idle")
-    apply_parts = []
-    if ready:
-        apply_parts.append(tr("py.step.apply.ready", count=ready))
-        if not unpackaged:
-            apply_parts.append(tr("py.step.apply.mark", count=ready))
-    if not apply_parts:
-        apply_parts.append(tr("py.step.apply.idle"))
-    current = {"search": 1, "score": 2, "tailor": 3}.get(next_id, 4 if ready else 1)
-    stages = (
-        (1, "search", search, fetched, "found", "/jobs?status=all"),
-        (2, "score", review, funnel["scored"], "scored", "/jobs?status=best"),
-        (3, "package", package, funnel["packaged"], "packages", "/packages"),
-        (4, "apply", " ".join(apply_parts), funnel["applied"], "applied", "/pipeline"),
-    )
-    return [
-        {
-            "n": n, "title": tr(f"py.step.{step}"), "state": state, "count": count,
-            "unit": tr(f"py.unit.{unit}"), "href": href, "current": current == n,
-        }
-        for n, step, state, count, unit, href in stages
-    ]  # fmt: skip
-
-
-def build_suggestions(
-    conn: sqlite3.Connection, data: dict[str, Any], config: Config | None = None,
-    tr: Translator | None = None,
-) -> list[dict[str, Any]]:  # fmt: skip
-    """The Home header action (`run`) first, then side notes (`note`) the steps do not cover."""
-    tr = _tr(tr)
-    by = data["by_status"]
-    out: list[dict[str, Any]] = []
-    if data["total"] == 0:
-        return [{"run": {"id": "search", "label": tr("py.sugg.search")}}]
-    unscored = by.get("passed", 0) + by.get("score_failed", 0)
-    if unscored:
-        out.append(
-            {
-                "run": {
-                    "id": "score",
-                    "label": tr("py.sugg.score", count=unscored),
-                    "llm": True,
-                }
-            }
-        )
-    unpackaged = by.get("selected", 0)
-    if unpackaged:
-        out.append(
-            {
-                "run": {
-                    "id": "tailor",
-                    "label": tr("py.sugg.package", count=unpackaged),
-                    "llm": True,
-                }
-            }
-        )
-    stale = conn.execute(
-        "SELECT COUNT(*) FROM applications WHERE stage IN ('applied', 'screening') AND "
-        "updated_at < ?",
-        ((datetime.now(UTC) - timedelta(days=7)).isoformat(),),
-    ).fetchone()[0]
-    if stale:
-        out.append(
-            {
-                "note": True,
-                "tone": "warn",
-                "text": tr("py.sugg.stale", count=stale),
-                "link": {"href": "/pipeline", "label": tr("py.sugg.stale.link")},
-            }
-        )
-    if config is not None:
-        off = [n for n in sources_registry.aggregators() if n not in config.sources.aggregators]
-        if off:
-            names = ", ".join(source_label(n, tr) for n in off)
-            out.append(
-                {
-                    "note": True,
-                    "tone": "info",
-                    "text": tr("py.sugg.sources", count=len(off), names=names),
-                    "link": {"href": "/settings#sources", "label": tr("py.sugg.sources.link")},
-                }
-            )
-    last = conn.execute("SELECT MAX(created_at) FROM fetch_log").fetchone()[0]
-    if last and datetime.fromisoformat(last) < datetime.now(UTC) - timedelta(days=2):
-        out.append({"run": {"id": "search", "label": tr("py.sugg.search_again")}})
-    return out
-
-
 class LocalOnlyMiddleware(BaseHTTPMiddleware):
     """Reject foreign Host/Origin (DNS rebinding, cross-site posts) and non-JSON writes."""
 
@@ -546,16 +415,7 @@ def create_app(
         return {n for n in map(normalize_company, config.search.companies_exclude) if n}
 
     def render(request: Request, name: str, **ctx: Any) -> Any:
-        config = cfg()
-        conn = db(config)
-        data = applications.stats(conn)
-        tr = request_tr(request)
-        suggestions = build_suggestions(conn, data, config, tr)
-        nxt = next((x["run"] for x in suggestions if "run" in x), None)
-        strip = pipeline_steps(data, kpis(conn, data), nxt["id"] if nxt else "search", tr)
-        return templates.TemplateResponse(
-            request, name, {"active": ctx.pop("active", ""), "strip": strip, **ctx}
-        )
+        return templates.TemplateResponse(request, name, {"active": ctx.pop("active", ""), **ctx})
 
     @app.exception_handler(ConfigError)
     async def config_error(request: Request, exc: ConfigError) -> Any:
@@ -594,8 +454,8 @@ def create_app(
         line, ask = guide.opening(i18n.translator(lang), first, question, setup)
         return render(
             request, "stage.html", active="home", setup=setup, line=line, ask=ask,
- guide_name=guide.GUIDE_NAME, options=guide.OPTIONS,
-            nav=LIGHT_NAV, question=question, can_resume=bool(guide.skipped(conn)),
+            guide_name=guide.GUIDE_NAME, options=guide.OPTIONS, question=question,
+            can_resume=bool(guide.skipped(conn)),
         )  # fmt: skip
 
     @app.post("/api/guide/{action}")
@@ -624,23 +484,9 @@ def create_app(
         return result
 
     @app.get("/dashboard")
-    def dashboard(request: Request) -> Any:
-        config = cfg()
-        conn = db(config)
-        data = applications.stats(conn)
-        suggestions = build_suggestions(conn, data, config, request_tr(request))
-        nxt = next((x["run"] for x in suggestions if "run" in x), None)
-        return render(
-            request, "dashboard.html", active="dashboard", stats=data,
-            notes=[x for x in suggestions if x.get("note")], nxt=nxt,
-            upcoming=applications.upcoming_interviews(conn),
-            rule_labels=LocalizedLabels("py.rule", RULE_LABELS),
-            max_calls=config.budget.max_llm_calls_per_run, backend=config.llm.backend,
-            running=manager.active(), favorites_open=favorites.count_without_application(conn),
-            plan=top_board.plan(conn, config),
-            unscored=data["by_status"].get("passed", 0) + data["by_status"].get("score_failed", 0),
-            unpackaged=data["by_status"].get("selected", 0),
-        )  # fmt: skip
+    def dashboard_page() -> Any:
+        """The old summary page is gone: Home, Matches and Applications say it better."""
+        return RedirectResponse("/", status_code=307)
 
     @app.get("/jobs")
     def jobs_page(
@@ -756,7 +602,7 @@ def create_app(
             board_ids = {r["id"] for r in plan["board"]}
             rows = [r for r in rows if r["id"] not in board_ids]
         return render(
-            request, "jobs.html", active="jobs", nav=LIGHT_NAV,
+            request, "jobs.html", active="jobs",
             threshold=config.scoring.score_threshold,
             rows=rows, total=total, page=page,
             reasons=reasons, plan=plan,
@@ -808,7 +654,7 @@ def create_app(
             "SELECT * FROM applications WHERE job_id = ?", (job_id,)
         ).fetchone()
         return render(
-            request, "job.html", active="jobs", nav=LIGHT_NAV, job=row, verdict=verdict,
+            request, "job.html", active="jobs", job=row, verdict=verdict,
             threshold=config.scoring.score_threshold,
             score=score, info=json.loads(score["reasons"]) if score else None,
             package=package_view(config, package, request_tr(request)), application=application,
@@ -854,7 +700,7 @@ def create_app(
         else:
             say = None
         return render(
-            request, "pipeline.html", active="pipeline", nav=LIGHT_NAV, cards=cards, ready=ready,
+            request, "pipeline.html", active="pipeline", cards=cards, ready=ready,
             threshold=config.scoring.score_threshold,
             view=view, in_play=in_play, closed=closed, open_stages=open_stages,
             closed_stages=closed_stages, say=say,
@@ -878,7 +724,7 @@ def create_app(
         ]
         missing = conn.execute("SELECT COUNT(*) FROM jobs WHERE status = 'selected'").fetchone()[0]
         return render(
-            request, "packages.html", active="packages", nav=LIGHT_NAV, items=items,
+            request, "packages.html", active="packages", items=items,
             threshold=config.scoring.score_threshold, missing=missing,
             review=sum(1 for i in items if not i["row"]["verified"]), closed_ids=closed_ids,
         )  # fmt: skip
@@ -889,7 +735,6 @@ def create_app(
             request,
             "search.html",
             active="search",
-            nav=LIGHT_NAV,
             start=bool(start),
             guide_name=guide.GUIDE_NAME,
         )
@@ -909,8 +754,9 @@ def create_app(
             except latex.CvError as exc:
                 cv = localize_error(str(exc), request_tr(request))
         return render(
-            request, "settings.html", active="settings", config=config.model_dump(mode="json"),
-            config_path=str(config_path), cv=cv, source_keys=source_keys(config),
+            request, "settings.html", active="settings",
+            config=config.model_dump(mode="json"), config_path=str(config_path), cv=cv,
+            source_keys=source_keys(config),
         )  # fmt: skip
 
     # -- files -----------------------------------------------------------------------------

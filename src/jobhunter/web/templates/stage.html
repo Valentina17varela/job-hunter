@@ -2,7 +2,6 @@
 {% import "_macros.html" as m %}
 {% block title %}{{ t("nav.home") }}{% endblock %}
 {% block body_class %}light-frame guide-page{% endblock %}
-{% block strip %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block companion %}{% endblock %}
 {% block content %}
@@ -58,7 +57,6 @@
   {% else %}
   <div class="guide-todo guide-options" id="guide-options">
     <a class="btn primary" href="/settings" data-option="setup">{{ t('guide.setup_go') }}</a>
-    <a class="btn" href="/dashboard" data-option="dashboard">{{ t('guide.dashboard') }}</a>
     {% if can_resume %}<button class="btn" type="button" id="resume">{{ t('guide.resume') }}</button>{% endif %}
   </div>
   {% endif %}

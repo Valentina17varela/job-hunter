@@ -1,6 +1,9 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m %}
+{% import "_macros.html" as m with context %}
 {% block title %}{{ t('nav.settings') }}{% endblock %}
+{% block body_class %}light-frame{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block companion_say %}<p>{{ t('set.say') }}</p>{% endblock %}
 
 {% set ids = namespace(n=0) %}
 {% macro field(label, hint='') -%}
@@ -21,32 +24,39 @@
 
 {% block content %}
 {% set s = config.search %}
-<header class="page-head"><div><h1>{{ t('nav.settings') }}</h1>
-  <p class="muted">{{ t('set.lede', path=config_path|e)|safe }}</p></div></header>
-
+<div class="s-wrap">
+<header class="m-head">
+  <div><h1>{{ t('nav.settings') }}</h1>
+  <p class="m-lede">{{ t('set.lede', path=config_path|e)|safe }}</p></div>
+</header>
 <div class="settings-ws">
-<nav class="tabs" id="settings-tabs" aria-label="{{ t('set.sections') }}">
-  <a href="#looking" class="on">{{ t('set.tab.looking')|safe }}</a><a href="#ai">{{ t('set.tab.ai')|safe }}</a><a href="#sources">{{ t('set.tab.sources') }}</a><a href="#files">{{ t('set.tab.files')|safe }}</a><a href="#system">{{ t('set.tab.system') }}</a>
+<nav class="pills" id="settings-tabs" aria-label="{{ t('set.sections') }}">
+  <a class="pill on" href="#looking">{{ t('set.tab.looking')|safe }}</a><a class="pill" href="#ai">{{ t('set.tab.ai')|safe }}</a><a class="pill" href="#sources">{{ t('set.tab.sources') }}</a><a class="pill" href="#files">{{ t('set.tab.files')|safe }}</a><a class="pill" href="#system">{{ t('set.tab.system') }}</a>
 </nav>
 <div class="settings-panels">
 
-<section class="card" id="looking" data-card tabindex="-1">
+<section class="s-panel" id="looking" data-card tabindex="-1">
   <h2>{{ m.icon('target') }} {{ t('set.tab.looking')|safe }}</h2>
   <p class="muted">{{ t('set.looking.lede')|safe }}</p>
+  <h3 class="s-h">{{ t('set.g.role') }}</h3>
   <div class="form-grid">
     {% call(fid, hid, lbl) field(t('set.roles_you_want'), t('set.roles_you_want.hint')) %}{{ tags('search.titles_include', s.titles_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.words_you_do_not'), t('set.words_you_do_not.hint')) %}{{ tags('search.titles_exclude', s.titles_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field_group(t('set.seniority'), t('set.seniority.hint')) %}{{ checks('search.seniority', s.seniority, ['junior', 'mid', 'senior', 'lead'], 'seniority') }}{% endcall %}
     {% call(fid, hid, lbl) field_group(t('set.work_mode')) %}{{ checks('search.work_mode', s.work_mode, ['remote', 'hybrid', 'onsite'], 'plain') }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.technologies_you_want_to'), t('set.technologies_you_want_to.hint')) %}{{ tags('search.keywords_include', s.keywords_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
+  </div>
+  <h3 class="s-h">{{ t('set.g.where') }}</h3>
+  <div class="form-grid">
     {% call(fid, hid, lbl) field(t('set.where_you_can_work'), t('set.where_you_can_work.hint')) %}{{ tags('search.locations_allowed', s.locations_allowed, label=lbl, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.where_you_hold_work'), t('set.where_you_hold_work.hint')) %}{{ tags('search.eligibility.can_work_in', s.eligibility.can_work_in, label=lbl, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.when_a_posting_asks'), t('set.when_a_posting_asks.hint')) %}{{ select('search.eligibility.mode', s.eligibility.mode, [('flag', t('set.opt.flag')), ('reject', t('set.opt.reject'))], id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.security_clearance')) %}{{ select('search.eligibility.clearance', 'true' if s.eligibility.clearance else 'false', [('false', t('set.opt.clearance_no')), ('true', t('set.opt.clearance_yes'))], id=fid, desc=hid, type='bool') }}{% endcall %}
     {% call(fid, hid, lbl) field_group(t('set.languages_you_speak'), t('set.languages_you_speak.hint')) %}{{ langs('search.languages', s.languages) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.when_a_posting_requires'), t('set.when_a_posting_requires.hint')) %}{{ select('search.language_mode', s.language_mode, [('flag', t('set.opt.flag')), ('reject', t('set.opt.reject'))], id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field(t('set.companies_you_never_want'), t('set.companies_you_never_want.hint')) %}{{ tags('search.companies_exclude', s.companies_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field(t('set.technologies_you_want_to'), t('set.technologies_you_want_to.hint')) %}{{ tags('search.keywords_include', s.keywords_include, label=lbl, id=fid, desc=hid) }}{% endcall %}
-    {% call(fid, hid, lbl) field(t('set.things_that_rule_a'), t('set.things_that_rule_a.hint')) %}{{ tags('search.keywords_exclude', s.keywords_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
+  </div>
+  <h3 class="s-h">{{ t('set.g.pay') }}</h3>
+  <div class="form-grid">
     {% call(fid, hid, lbl) field(t('set.minimum_yearly_pay_usd'), t('set.minimum_yearly_pay_usd.hint')) %}{{ number('search.salary.min_usd', s.salary.min_usd, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.postings_without_a_published')) %}{{ select('search.salary.on_missing', s.salary.on_missing, [('pass', t('set.opt.keep')), ('reject', t('set.opt.drop'))], id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.freshness_days'), t('set.freshness_days.hint')) %}
@@ -54,9 +64,14 @@
       {{ number('search.max_age_days_ats', s.max_age_days_ats, nullable=true, min=1, width='7rem', id=fid ~ '-ats', label=t('set.fresh.ats_label')) }} <span class="muted small">{{ t('set.fresh.ats') }}</span></div>
       <p class="hint">{{ t('set.fresh.tip', filters='<b>' ~ t('jobs.more_filters') ~ '</b>', matches='<a href="/jobs">' ~ t('nav.jobs') ~ '</a>', posted='<b>' ~ t('jobs.posted') ~ '</b>')|safe }}</p>{% endcall %}
   </div>
+  <h3 class="s-h">{{ t('set.g.never') }}</h3>
+  <div class="form-grid">
+    {% call(fid, hid, lbl) field(t('set.companies_you_never_want'), t('set.companies_you_never_want.hint')) %}{{ tags('search.companies_exclude', s.companies_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.things_that_rule_a'), t('set.things_that_rule_a.hint')) %}{{ tags('search.keywords_exclude', s.keywords_exclude, label=lbl, id=fid, desc=hid) }}{% endcall %}
+  </div>
 </section>
 
-<section class="card" id="ai" data-card tabindex="-1">
+<section class="s-panel" id="ai" data-card tabindex="-1">
   <h2>{{ m.icon('doc') }} {{ t('set.tab.ai')|safe }}</h2>
   <div class="form-grid">
     {% call(fid, hid, lbl) field(t('set.ai_engine'), t('set.ai_engine.hint')) %}{{ select('llm.backend', config.llm.backend, [('claude_cli', t('set.backend.claude_cli')), ('anthropic_api', t('set.backend.anthropic_api'))], id=fid, desc=hid) }}{% endcall %}
@@ -81,7 +96,7 @@
   </div></details>
 </section>
 
-<section class="card" id="sources" data-card tabindex="-1">
+<section class="s-panel" id="sources" data-card tabindex="-1">
   <h2>{{ m.icon('search') }} {{ t('set.tab.sources') }}</h2>
   <div class="form-grid">
     {% call(fid, hid, lbl) field_group(t('set.job_boards_to_search'), t('set.job_boards_to_search.hint')) %}{{ checks('sources.aggregators', config.sources.aggregators, AGGREGATORS, 'source') }}{% endcall %}
@@ -100,7 +115,7 @@
   </div>
 </section>
 
-<section class="card" id="files" tabindex="-1">
+<section class="s-panel" id="files" tabindex="-1">
   <h2>{{ m.icon('doc') }} {{ t('set.files.title') }}</h2>
   <p class="muted">{{ t('set.files.lede') }}</p>
   <h3>{{ t('set.files.cv') }} <code>{{ config.paths.cv_master }}</code></h3>
@@ -119,7 +134,7 @@
   {% elif cv is string %}<p><span class="badge bad">{{ t('set.files.invalid') }}</span> {{ cv }}</p>{% endif %}
 </section>
 
-<section class="card" id="system" tabindex="-1">
+<section class="s-panel" id="system" tabindex="-1">
   <h2>{{ t('set.system.title') }}</h2>
   <ul id="health" class="health"><li class="muted">{{ t('set.system.checking') }}</li></ul>
 </section>
@@ -127,6 +142,7 @@
   <span class="save-state muted small" role="status" aria-live="polite"></span>
   <button class="btn primary" data-save-cfg disabled>{{ t('set.save') }}</button>
   <button class="btn" data-save-cfg data-then="refilter" disabled>{{ t('set.save_refilter')|safe }}</button>
+</div>
 </div>
 </div>
 </div>

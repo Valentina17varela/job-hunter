@@ -2,7 +2,6 @@
 {% import "_macros.html" as m with context %}
 {% block title %}{{ t("nav.pipeline") }}{% endblock %}
 {% block body_class %}light-frame{% endblock %}
-{% block strip %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block companion_say %}{% if say %}<p>{% if say.key == 'ap.say.interview' %}{{ t('ap.say.interview', kind=t('dash.kind.' ~ say.kind)|lower, company=say.company) }}{% else %}{{ t(say.key, count=say.count) }}{% endif %}</p>{% endif %}{% endblock %}
 {% macro acard(c) %}

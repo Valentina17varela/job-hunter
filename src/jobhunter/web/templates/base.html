@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="{{ asset('style.css') }}">
   <script src="{{ asset('theme.js') }}"></script>
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}light-frame{% endblock %}">
   <a class="skip-link" href="#main">{{ t("nav.skip") }}</a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -53,12 +53,9 @@
       </a>
       <nav aria-label="{{ t('nav.main') }}">
         {% for key, href, icon in [
-          ('home', '/', 'home'), ('search', '/search?start=1', 'search'), ('dashboard', '/dashboard', 'grid'), ('jobs', '/jobs', 'target'),
-          ('pipeline', '/pipeline', 'board'), ('packages', '/packages', 'doc'),
-          ('settings', '/settings', 'gear')] %}
-        {% if not nav or key in nav %}
+          ('home', '/', 'home'), ('search', '/search?start=1', 'search'), ('jobs', '/jobs', 'target'),
+          ('pipeline', '/pipeline', 'board'), ('settings', '/settings', 'gear')] %}
         <a href="{{ href }}" class="{{ 'on' if active == key else '' }}"{% if active == key %} aria-current="page"{% endif %}><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-{{ icon }}"/></svg>{{ t("nav." ~ key) }}</a>
-        {% endif %}
         {% endfor %}
       </nav>
       <span class="local-note" title="{{ t('nav.local_tip') }}">{{ t("nav.local") }}</span>
@@ -69,10 +66,8 @@
     </div>
   </header>
 
-  {% block strip %}{% include "_strip.html" %}{% endblock %}
-
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
-  {% block footer %}{% endblock %}
+  {% block footer %}{% include "_footer.html" %}{% endblock %}
   {% block companion %}
   <div class="companion" id="companion" aria-hidden="true">
     <div class="companion-say" id="companion-say">{% block companion_say %}{% endblock %}</div>

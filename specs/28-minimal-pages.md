@@ -1,6 +1,6 @@
 # 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
 
-**Status:** IN PROGRESS (built: companion mode, Matches, the posting page, Applications, Documents and Search; Settings and the Dashboard are not)
+**Status:** IN PROGRESS (built: companion mode, Matches, the posting page, Applications, Documents, Search and Settings)
 
 Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
 
@@ -74,7 +74,7 @@ Matching, scoring, filtering and ranking logic; the URLs and query parameters (`
 
 1. **Companion mode.** The `sit` sprite and clips, the fixed figure, the walk between pages, the light frame as a base template other pages can opt into. Tested on Matches and one other page.
 2. **Matches.** The new header, pills, filters panel, card grid, Seeker's line, empty states; both languages.
-3. Next pages in the author's order (Applications, Documents, Search, the posting page, then Settings and the Dashboard), each with its own short spec section.
+3. Next pages in the author's order (Applications, Documents, Search, the posting page, then Settings; the Dashboard is removed), each with its own short spec section.
 
 ## 6. Tests
 
@@ -157,3 +157,10 @@ The list of package sections becomes the same card grid.
 - **Pace:** Seeker's clips on this screen play at about half speed (a 1.9× frame time), so the scene feels calm.
 - **Reduced motion:** no bubbles and a still Seeker; the texts and bar still tell the story.
 - **Gone with the Actions page:** the run cards and options (dry run, only some postings, limit, force), the recent runs table and the "uses AI" notes. `run --stage find|search|score|tailor|all`, `refilter`, `companies check|discover`, `cv check`, `doctor` and `stats` are unchanged on the command line.
+
+## 13. Settings, and the Dashboard is gone
+
+- **Dashboard removed.** The summary page with the pipeline numbers (`/dashboard`, the "Panel") no longer exists: the route redirects to Home (307), the pipeline strip is gone from every page and Seeker's menu has five options. What it showed lives elsewhere: next steps in Seeker's lines, scores and reasons in Matches, stages in Applications.
+- **Settings in the light frame.** Same top bar and footer as the other pages, a short title, the side menu kept.
+- **Less coarse, same fields.** Each section is a few grouped panels with a quiet heading, laid out in two columns on wide screens and one on small ones; long explanations become hints that appear on hover or focus.
+- **Save pill.** A floating **Save** pill (with **Save & re-filter**) shows only while something is unsaved; invalid values are reported on their tab.

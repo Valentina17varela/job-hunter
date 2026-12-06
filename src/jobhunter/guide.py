@@ -80,7 +80,6 @@ OPTIONS = [
     ("search", "search", "/search?start=1", False),
     ("packages", "doc", "/packages", True),
     ("applications", "board", "/pipeline", True),
-    ("dashboard", "grid", "/dashboard", True),
     ("settings", "gear", "/settings", True),
 ]
 

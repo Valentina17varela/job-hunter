@@ -130,7 +130,7 @@ Job hunting is a pipeline with four stages: Search, Score, Package, Apply. The i
 Surfaces are flat. Job lists are rows with dividers; cards appear for real groupings (a form section, a package, a decision rail). Light is the default theme; dark is an opt-in toggle in the top bar with the same roles, applied before first paint. The voice is plain and addressed to you ("Your application", "Mark as applied", "Score 12 postings"): buttons carry their verb and the amount. Nothing suggests the tool acts for the person, and it is local: fonts are bundled, icons are inline SVG, nothing is fetched from outside.
 
 **Key Characteristics:**
-- Navy top bar, four-stage pipeline strip, white panels on a cool canvas (`#f2f5f9`), hairline `#dbe2eb` borders, shadows only on state.
+- Navy top bar, white panels on a cool canvas (`#f2f5f9`), hairline `#dbe2eb` borders, shadows only on state.
 - One amber voice: the filled primary button (at most one per area), match rings, the current-stage marker and the "Hunter" in the wordmark. Navy text on amber, never white. Avatars, tags, chips, counts and tabs are neutral.
 - Status hues (green, amber-brown, red, teal) are separated from the accent by use: warnings are tinted chips and callouts, never filled buttons or stage markers.
 - Three bundled variable fonts with distinct jobs: Bricolage Grotesque for display, Atkinson Hyperlegible Next for the interface, Spline Sans Mono for scores, counts and logs.

@@ -286,5 +286,10 @@
  "set.delete_closed": "When an application closes",
  "set.delete_closed.hint": "Rejected, withdrawn or ghosted: delete its generated CV, letter and notes. The application record stays. An Undo does not bring the files back.",
  "set.opt.delete_closed_no": "Keep the documents",
- "set.opt.delete_closed_yes": "Delete the documents"
+ "set.opt.delete_closed_yes": "Delete the documents",
+ "set.say": "Changed what you look for? Press Save & re-filter and I will check everything again.",
+ "set.g.role": "The role",
+ "set.g.where": "Where and work rights",
+ "set.g.pay": "Pay and freshness",
+ "set.g.never": "What to leave out"
 }

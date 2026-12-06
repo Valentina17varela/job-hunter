@@ -42,7 +42,7 @@ def test_every_py_key_is_used_by_the_code():
     families = (
         "py.status", "py.stage", "py.flag", "py.mode", "py.rule", "py.ruleshort", "py.tab",
         "py.nfm", "py.nfm_hint",
-        "py.run", "py.month", "py.field", "py.unit", "py.err_page", "py.step", "py.err",
+        "py.run", "py.month", "py.field", "py.unit", "py.err_page", "py.err",
         "py.check.name", "py.check.detail",
     )  # fmt: skip
     unused = []
@@ -210,10 +210,6 @@ def test_check_details_keep_paths_and_translate_the_rest():
 
 def test_pages_render_the_backend_texts_in_spanish(env):  # noqa: F811
     client = env[0]
-    dash = client.get("/dashboard", headers=ES).text
-    assert "listos para revisar" in dash or "listo para revisar" in dash
-    for english in ("ready to review", "waiting for AI scoring", "Free, no AI", "has no tailored"):
-        assert english not in dash
     jobs = client.get("/jobs?status=all&min_score=70&fresh=7", headers=ES).text
     assert "Puntaje 70+" in jobs and "últimos 7 días" in jobs
     assert "Score 70+" not in jobs
