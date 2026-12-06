@@ -2,7 +2,6 @@
  "dc.lede.one": "{count} paquete, listo para abrir.",
  "dc.lede.other": "{count} paquetes, listos para abrir.",
  "dc.review": "Por revisar",
- "dc.other_files": "Otros archivos",
  "dc.say.review.one": "{count} paquete necesita una revisión antes de enviarlo.",
  "dc.say.review.other": "{count} paquetes necesitan una revisión antes de enviarlos.",
  "dc.say.missing.one": "{count} de tus mejores ofertas aún no tiene documentos.",
@@ -16,7 +15,6 @@
  "dc.say.delete": "Borrar",
  "dc.closed_note": "Postulación cerrada",
  "dc.select": "Seleccionar",
- "dc.done": "Listo",
  "dc.delete_closed_confirm.one": "¿Borrar los documentos de {count} postulación cerrada? El registro de la postulación se conserva.",
  "dc.delete_closed_confirm.other": "¿Borrar los documentos de {count} postulaciones cerradas? Los registros de las postulaciones se conservan.",
  "dc.select_label": "Seleccionar {title}"

@@ -16,7 +16,6 @@ from jobhunter.config import SearchConfig
 from jobhunter.gates import Finding, eligibility_findings, language_findings
 from jobhunter.models import ATS_SOURCES, Job
 
-SENIORITY_LEVELS = ("junior", "mid", "senior", "lead")
 _LEAD_RE = re.compile(r"\b(staff|principal|lead|head of|architect|distinguished)\b", re.I)
 _SENIOR_RE = re.compile(r"\b(senior|sr)\b", re.I)
 _JUNIOR_RE = re.compile(

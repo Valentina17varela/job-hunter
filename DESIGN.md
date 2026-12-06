@@ -180,7 +180,7 @@ Surfaces are flat. Job lists are rows with dividers; cards appear for real group
 
 ## Layout
 
-A sticky 56px navy top bar (wordmark, the links, "100% local" note, theme toggle), then the pipeline strip, then one centred column (max 78rem). Home: a header with the value proposition and the one next action, the large four-column pipeline, notes when something needs attention, the top matches, "Your applications", then the funnel and the "left out" bars. Matches: tabs, a connected filter bar, the top board, then rows (avatar, title, chips, reason, ring, one button and a ⋯ menu). The posting page: the posting on the left (header, "Why it matches", posting text, criteria, history) and a sticky decision rail on the right (score ring, the one primary action, package, your application). The remaining pages (Applications, Documents, Actions, Settings) use the same shell and tokens.
+Every page uses the stage's light frame: a light top bar (the "Job Hunter" wordmark, five pages, language switch, theme toggle), one centred column and a footer with the author's links; Seeker sits in the bottom-left corner outside Home. Home is Seeker's stage; Matches, Applications, Documents, Search, the posting page and Settings follow the quiet card style described below.
 
 Spacing uses the `--space-1…8` scale. Below 1100px the grids narrow; below 860px the top bar wraps with the nav as a scrolling second row, the strip becomes 2x2, the rail drops under the posting, and everything is one column. Targets are at least 24px; there is a skip link, landmarks, and `aria-current` on the active nav item and tab.
 
@@ -198,10 +198,6 @@ Shape follows role: containers are 14px, inner tiles 10px, controls 6px, badges 
 - **Primary** (at most one filled per area): amber fill, navy text, weight 600, pill, halo; the pressed state scales to 98%.
 - **Secondary:** white fill, 1px Button Border, 6px radius, ink text. **Ghost** and **Danger** (red text) for the rest.
 - **Icon button / ⋯ menu:** 24px+ target; `details.more` menu closes on outside click, item click and Esc.
-
-### Pipeline strip and Home flight deck
-- **Strip:** an ordered list of four links (number chip, stage title, mono count). The current stage has a faint amber wash and an amber number chip; the others have neutral chips.
-- **Flight deck (Home):** the same four stages as large columns with a display-size count, one state line and count-aware buttons ("Score 12 postings"). The current stage has the wash and a "Next" badge and no extra primary button. The columns rise in once on load (reduced-motion safe).
 
 ### Chips, Badges and Tags
 Chips: Mist fill, hairline border, 6px (variants good, warn, link, stage colours). Badges: status rectangles with soft fills, neutral by default. Tags and active filters: neutral pills with a remove button; no amber.

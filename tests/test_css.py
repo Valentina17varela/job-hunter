@@ -104,7 +104,7 @@ def test_every_posting_status_and_stage_has_a_style_rule():
 
 def test_orange_is_not_the_default_tint():
     """Neutral by default: avatars, badges, tags, filter chips and tiles use neutral tokens."""
-    for selector in (".avatar", ".badge", ".tag", ".afchip", ".pipe-n", ".empty-ic"):
+    for selector in (".badge", ".tag", ".afchip", ".empty-ic"):
         block = STYLE.split(f"\n{selector} {{")[1].split("}")[0]
         assert "badge-soft" not in block and "orange" not in block, selector
     assert "--surface-neutral:" in TOKENS and "--ink-neutral:" in TOKENS

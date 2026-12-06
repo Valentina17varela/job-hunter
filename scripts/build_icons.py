@@ -51,10 +51,10 @@ def draw_icon(size: int) -> Image.Image:
 
 
 def main() -> None:
-    for size in (32, 48, 180):
+    for size in (32, 180):
         draw_icon(size).save(STATIC / "img" / f"icon-{size}.png", optimize=True)
     draw_icon(256).save(STATIC / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-    print("wrote icon-32/48/180.png and favicon.ico")
+    print("wrote icon-32/180.png and favicon.ico")
 
 
 if __name__ == "__main__":

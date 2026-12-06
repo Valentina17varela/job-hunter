@@ -19,7 +19,6 @@ class RunSpec:
     id: str
     label: str
     args: tuple[str, ...]
-    description: str
     llm: bool = False  # uses the LLM backend (counts against your plan / budget)
     supports_dry_run: bool = False
     supports_jobs: bool = False  # accepts --job/--limit/--force (tailor)
@@ -35,39 +34,22 @@ RUN_VERBS = {
 }  # fmt: skip
 
 RUN_SPECS: tuple[RunSpec, ...] = (
-    RunSpec("find", "Search and score", ("run", "--stage", "find"),
-            "Download new postings, keep the ones that match your criteria and score them against "
-            "your CV. Uses your Claude plan or API key for the scoring.", llm=True,
+    RunSpec("find", "Search and score", ("run", "--stage", "find"), llm=True,
             supports_dry_run=True),
-    RunSpec("search", "Search for new jobs", ("run", "--stage", "search"),
-            "Download new postings from all sources and keep the ones that match your criteria. "
-            "Free and fast, no AI involved.", supports_dry_run=True),
-    RunSpec("fetch", "Fetch postings", ("run", "--stage", "fetch"),
-            "Download postings from every configured source and store new or changed ones. "
-            "No cost.", supports_dry_run=True),
-    RunSpec("filter", "Filter new postings", ("run", "--stage", "filter"),
-            "Apply your search criteria to postings that are still new. No cost.",
-            supports_dry_run=True),
-    RunSpec("refilter", "Re-filter everything", ("refilter",),
-            "Check every stored posting again after you change what you look for. No network."),
-    RunSpec("score", "Score postings with AI", ("run", "--stage", "score"),
-            "Rate postings that passed your criteria against your CV, in batches. Uses your Claude "
-            "plan or API key, up to your per-run call limit.", llm=True, supports_dry_run=True,
-            supports_job_ids=True),
-    RunSpec("tailor", "Build application packages", ("run", "--stage", "tailor"),
-            "For selected postings, pick CV bullets, write the cover letter and compile the PDFs. "
-            "One AI call per posting.", llm=True, supports_dry_run=True, supports_jobs=True),
-    RunSpec("all", "Run everything", ("run",),
-            "Search, score and build packages in one go.", llm=True, supports_dry_run=True),
-    RunSpec("companies-check", "Check company boards", ("companies", "check"),
-            "Check that every company job board you follow still exists."),
-    RunSpec("companies-discover", "Discover company boards", ("companies", "discover"),
-            "Look for job boards of the companies on your list and add the ones found."),
-    RunSpec("cv-check", "Check your LaTeX CV", ("cv", "check"),
-            "Check your CV's structure markers and compile it."),
-    RunSpec("doctor", "Check the environment", ("doctor",),
-            "Python, your config, your AI login and the LaTeX engine."),
-    RunSpec("stats", "Show stats", ("stats",), "Your funnel and AI usage as text."),
+    RunSpec("search", "Search for new jobs", ("run", "--stage", "search"), supports_dry_run=True),
+    RunSpec("fetch", "Fetch postings", ("run", "--stage", "fetch"), supports_dry_run=True),
+    RunSpec("filter", "Filter new postings", ("run", "--stage", "filter"), supports_dry_run=True),
+    RunSpec("refilter", "Re-filter everything", ("refilter",)),
+    RunSpec("score", "Score postings with AI", ("run", "--stage", "score"), llm=True,
+            supports_dry_run=True, supports_job_ids=True),
+    RunSpec("tailor", "Build application packages", ("run", "--stage", "tailor"), llm=True,
+            supports_dry_run=True, supports_jobs=True),
+    RunSpec("all", "Run everything", ("run",), llm=True, supports_dry_run=True),
+    RunSpec("companies-check", "Check company boards", ("companies", "check")),
+    RunSpec("companies-discover", "Discover company boards", ("companies", "discover")),
+    RunSpec("cv-check", "Check your LaTeX CV", ("cv", "check")),
+    RunSpec("doctor", "Check the environment", ("doctor",)),
+    RunSpec("stats", "Show stats", ("stats",)),
 )  # fmt: skip
 SPECS_BY_ID = {s.id: s for s in RUN_SPECS}
 

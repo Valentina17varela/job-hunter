@@ -48,13 +48,12 @@
   --shadow-modal: 0 30px 80px rgba(15, 27, 45, .35);
   --shadow-toast: 0 10px 30px rgba(0, 0, 0, .25);
   --scrim: rgba(15, 27, 45, .55);
-  --brush: #ef7b1d;
   --sprite-shadow: rgba(15, 27, 45, .34); --sprite-rim: rgba(15, 27, 45, 0); --sprite-ground: rgba(15, 27, 45, .28);
   --glow-wash: rgba(245, 165, 36, .1);
   --overlay-hover: rgba(0, 0, 0, .12);
 
   /* shape: tighter and more engineered than before */
-  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px; --r-full: 999px; --radius: 14px;
+  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px; --r-full: 999px;
 
   /* type scale: tight body, large display steps for numerals and the page title */
   --text-xs: .75rem; --text-sm: .8125rem; --text-base: .9375rem; --text-md: 1.125rem;
@@ -91,7 +90,6 @@
   --warn: #f2c14e; --warn-soft: #3a2f12; --warn-fill: #f2c14e;
   --bad: #ff9d92; --bad-soft: #4a1b22;
 
-  --brush: #f08a2c;
   --sprite-shadow: rgba(0, 0, 0, .7); --sprite-rim: rgba(205, 220, 245, .55); --sprite-ground: rgba(0, 0, 0, .55);
   --shadow: none; --shadow-hover: 0 8px 24px rgba(0, 0, 0, .4); --halo: 0 6px 18px rgba(245, 177, 58, .22);
 }

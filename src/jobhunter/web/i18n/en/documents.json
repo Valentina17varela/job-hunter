@@ -2,7 +2,6 @@
  "dc.lede.one": "{count} package, ready to open.",
  "dc.lede.other": "{count} packages, ready to open.",
  "dc.review": "Needs review",
- "dc.other_files": "Other files",
  "dc.say.review.one": "{count} package needs a look before you send it.",
  "dc.say.review.other": "{count} packages need a look before you send them.",
  "dc.say.missing.one": "{count} of your best matches has no documents yet.",
@@ -16,7 +15,6 @@
  "dc.say.delete": "Delete",
  "dc.closed_note": "Application closed",
  "dc.select": "Select",
- "dc.done": "Done",
  "dc.delete_closed_confirm.one": "Delete the documents of {count} closed application? The application record is kept.",
  "dc.delete_closed_confirm.other": "Delete the documents of {count} closed applications? The application records are kept.",
  "dc.select_label": "Select {title}"

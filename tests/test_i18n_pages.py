@@ -35,7 +35,6 @@ def test_keys_built_from_a_name_exist_for_every_name_in_both_languages():
     keys += [f"job.outcome.{o}" for o in applications.INTERVIEW_OUTCOMES]
     keys += [f"nfm.reason.{r}" for r in top.REASONS]
     keys += [f"set.sen.{s}" for s in ("junior", "mid", "senior", "lead")]
-    keys += [f"jobs.sort.{s}" for s in ("score", "recent", "company", "favorites")]
     for key in keys:
         assert key in EN_CAT and key in ES_CAT, key
 

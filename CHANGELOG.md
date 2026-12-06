@@ -5,6 +5,7 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 ## Unreleased
 
 ### Added
+- **Cleanup after the redesign:** removed unused CSS rules, tokens, templates macros (avatar, star), images (`logo.png`, `brush.svg`, `icon-48.png`), translation keys (about 280), the run-card descriptions and a few helpers; Settings no longer prints the config path.
 - **Settings redesigned and the Dashboard removed** (spec 28 §13): Settings uses the light frame with grouped two-column panels, hover hints and a floating save pill that appears only when something changed; the Dashboard page and the pipeline strip are gone (`/dashboard` redirects to Home) and Seeker's menu has five options.
 - Pipeline: public sources (Greenhouse, Lever, Ashby and five aggregators), hard filter, LLM scoring, tailored LaTeX CV and cover letter with verification, application tracking.
 - Local web UI with settings editor, favorites, block list, postings added by hand, and the Kinetic Horizon visual identity (optional dark theme).

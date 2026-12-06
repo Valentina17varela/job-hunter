@@ -9,7 +9,6 @@ import sqlite3
 import time
 from collections.abc import Callable, Iterator, Mapping
 from contextvars import ContextVar
-from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -47,7 +46,6 @@ from jobhunter.web.localize import (
     localize_error,
 )
 from jobhunter.web.runner import (
-    RUN_SPECS,
     RUN_VERBS,
     SPECS_BY_ID,
     Busy,
@@ -255,14 +253,6 @@ def state_label(value: Any, tr: Translator | None = None) -> str:
     if value in STAGE_LABELS:
         return tr(f"py.stage.{value}")
     return value or "—"
-
-
-def localized_specs(tr: Translator) -> list[Any]:
-    """The run cards in the person's language (the specs themselves stay in English)."""
-    return [
-        replace(s, label=tr(f"py.run.{s.id}.label"), description=tr(f"py.run.{s.id}.description"))
-        for s in RUN_SPECS
-    ]
 
 
 JOB_TABS = (

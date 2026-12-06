@@ -820,7 +820,7 @@ def test_theme_is_applied_before_first_paint_and_the_toggle_keeps_the_key(env):
 def test_css_honours_reduced_motion_and_minimum_target_sizes():
     css = (STATIC_DIR / "style.css").read_text()
     assert "prefers-reduced-motion: reduce" in css and "animation: none" in css
-    for selector in (".star", ".icon-btn", ".afchip button", ".tag button"):
+    for selector in (".icon-btn", ".afchip button", ".tag button"):
         block = css.split(f"{selector} {{")[1].split("}")[0]
         assert "1.5rem" in block, f"{selector} must be at least 24px (1.5rem)"
     assert ".skip-link:focus" in css and ".sr-only" in css

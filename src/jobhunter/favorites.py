@@ -63,10 +63,3 @@ def list_favorites(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         "FROM favorites f JOIN jobs j ON j.id = f.job_id ORDER BY f.created_at DESC, j.id DESC"
     ).fetchall()
     return [dict(r) for r in rows]
-
-
-def count_without_application(conn: sqlite3.Connection) -> int:
-    """Favorites the person has not applied to yet (shown on Home)."""
-    return conn.execute(
-        "SELECT COUNT(*) FROM favorites WHERE job_id NOT IN (SELECT job_id FROM applications)"
-    ).fetchone()[0]

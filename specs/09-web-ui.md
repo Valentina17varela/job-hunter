@@ -13,12 +13,12 @@ Goal: one place, on `http://127.0.0.1:<port>`, to **see** the whole flow (funnel
 
 ## 2. Pages
 
-A navy top bar (mascot, the pages, language switch, theme toggle) and, on every page but Home, a four-stage pipeline strip (Search, Score, Package, Apply) with a live count per stage and the next step marked.
+A light top bar (the wordmark, five pages, language switch, theme toggle) and a footer on every page; there is no pipeline strip.
 
 | Page | What it shows / does |
 |---|---|
-| **Home** `/` | Headline banner, the four-stage pipeline (each stage with its count, state and action; the current one is marked *Next* and carries the page's one filled button), notes (quiet applications, a source not enabled), the top matches, applications and upcoming interviews, and the funnel and filter reasons behind a disclosure. The system check appears only when something required fails |
-| **Matches** `/jobs` | Tabs (Best matches, All evaluated, Applied, Filtered out, Everything, Favorites), a filter bar that applies as you choose (search, score, sort; *More filters*: source, posted, mode, favorites only), the **top board** and rows. On *Filtered out* each row says which rule discarded it |
+| **Home** `/` | Seeker's stage: he greets you, asks the setup questions while something is missing, then offers five options as a carousel (matches, search, documents, applications, settings). `/dashboard` redirects here |
+| **Matches** `/jobs` | Pills (Best, All scored, Saved; *Other views*: Applied, Filtered out, Everything) over a two-column card grid; on *Filtered out* each card says which rule discarded it and a dropdown picks a reason. The other filters (search, score, source, posted, mode) work from the address and show as removable chips |
 | **Posting** `/jobs/<id>` | One quiet column in the stage's frame (spec 28 §9): title, company, score ring, one action bar (the page's one primary, *Open posting*, *Mark as applied*, *Save*, a ⋯ menu), *Why it matches* (with the eligibility and language checks and the quoted sentences), the package when there is one, *Your application* with notes and interviews once you have applied, and the posting text. Seeker's corner line says what is next |
 | **Applications** `/pipeline` | Pills *In play* / *Ready to apply* / *Closed* (`?view=`); in play, the cards are grouped by stage in the quiet two-column style, with the stage control (Undo on every change); Seeker's corner line: next interview, quiet applications or ready packages |
 | **Documents** `/packages` | Packages as quiet cards: checks pill, the CV and cover-letter PDFs as buttons, a ⋯ menu (posting, other files, delete); Seeker's line: packages to review, or build the missing ones |

@@ -73,9 +73,8 @@ def test_label_families_exist_for_every_member_and_english_is_unchanged():
     assert EN("py.tab.favorites") == "Favorites"
     for spec in RUN_SPECS:
         assert EN(f"py.run.{spec.id}.label") == spec.label
-        assert EN(f"py.run.{spec.id}.description") == spec.description
         assert EN(f"py.run.{spec.id}.verb") == RUN_VERBS[spec.id]
-        assert all(_both(f"py.run.{spec.id}.{p}") for p in ("label", "description", "verb"))
+        assert all(_both(f"py.run.{spec.id}.{p}") for p in ("label", "verb"))
     assert all(_both(f"py.month.{m}") for m in range(1, 13))
 
 
@@ -101,7 +100,6 @@ def test_helpers_default_to_english_and_take_a_translator():
     assert web.flag_label("other", ESP) == "other"
     assert web.run_label("search", ESP) == "Buscar ofertas nuevas"
     assert web.run_verb("nope", ESP) == "Ejecutar" and web.run_verb("nope") == "Run"
-    assert [s.label for s in web.localized_specs(ESP)][0] == "Buscar y puntuar"
     assert RUN_SPECS[0].label == "Search and score"
 
 
