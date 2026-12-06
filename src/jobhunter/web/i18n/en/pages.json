@@ -165,7 +165,7 @@
  "set.minimum_yearly_pay_usd.hint": "Compared with the top of the published range. Monthly pay × 12. 0 turns it off.",
  "set.postings_without_a_published": "Postings without a published salary",
  "set.freshness_days": "Freshness (days)",
- "set.freshness_days.hint": "Older aggregator postings are dropped. A company-board posting that is still listed is open, so leave that empty unless you want a limit.",
+ "set.freshness_days.hint": "Postings published longer ago than this are dropped, from every source (company boards included). Postings without a date are kept.",
  "set.ai_engine": "AI engine",
  "set.ai_engine.hint": "Your Claude subscription (run “claude auth login” once) or an Anthropic API key.",
  "set.what_the_ai_should": "What the AI should know about you",
@@ -203,8 +203,6 @@
  "set.backend.anthropic_api": "Anthropic API key",
  "set.opt.select_safe": "select (safe)",
  "set.opt.automatic": "automatic",
- "set.fresh.agg_label": "Freshness for aggregators, in days",
- "set.fresh.ats_label": "Freshness for company boards, in days",
  "set.no_limit": "no limit",
  "set.sen.junior": "Junior",
  "set.sen.mid": "Mid",
@@ -218,8 +216,6 @@
  "set.tab.files": "Your CV &amp; letter",
  "set.tab.system": "System",
  "set.looking.lede": "A posting is kept only if it passes all of these. <b>Save &amp; re-filter</b> applies them to everything already downloaded.",
- "set.fresh.agg": "aggregators",
- "set.fresh.ats": "company boards",
  "set.fresh.tip": "To narrow only what you see, open {filters} in {matches} and use the {posted} filter.",
  "set.advanced": "Advanced",
  "set.keys.lede": "Keys read from your environment (only “set / not set” is shown, never the value):",
@@ -228,7 +224,7 @@
  "set.keys.not_set": "not set",
  "set.keys.optional": " (optional)",
  "set.cand.title": "Companies to look at",
- "set.cand.help": "One company name per line. “Find their job boards” checks which of them publish on Greenhouse, Lever or Ashby and adds the ones found to your list. The company is only a way to discover boards: filtering ignores it.",
+ "set.cand.help": "One company name per line. “Find their job boards” checks which of them publish on Greenhouse, Lever, Ashby, Workable, Recruitee or SmartRecruiters and adds the ones found to your list. The company is only a way to discover boards: filtering ignores it.",
  "set.cand.label": "Company candidates list",
  "set.cand.save": "Save list",
  "set.cand.finding": "Finding company job boards",
@@ -259,5 +255,6 @@
  "set.g.role": "The role",
  "set.g.where": "Where and work rights",
  "set.g.pay": "Pay and freshness",
- "set.g.never": "What to leave out"
+ "set.g.never": "What to leave out",
+ "set.fresh.unit": "days, counted from the day it was published"
 }

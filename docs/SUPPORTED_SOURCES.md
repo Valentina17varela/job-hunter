@@ -14,4 +14,7 @@ Generated from the source registry by `scripts/check_docs.py --write`; do not ed
 | `greenhouse` | company board (`ats:` in companies.yaml) | Company job boards on Greenhouse (boards API) | [link](https://developers.greenhouse.io/job-board.html) | none |
 | `himalayas` | aggregator | Himalayas: remote jobs worldwide, searched by your queries and seniority | [link](https://himalayas.app/api) | none |
 | `lever` | company board (`ats:` in companies.yaml) | Company postings on Lever | [link](https://github.com/lever/postings-api) | none |
+| `recruitee` | company board (`ats:` in companies.yaml) | Company job boards on Recruitee | [link](https://docs.recruitee.com/reference/intro-to-careers-site-api) | none |
+| `smartrecruiters` | company board (`ats:` in companies.yaml) | Company job boards on SmartRecruiters | [link](https://developers.smartrecruiters.com/docs/posting-api) | none |
 | `themuse` | aggregator | Jobs from The Muse, filtered by category, level and remote (optional key) | [link](https://www.themuse.com/developers/api/v2) | `THEMUSE_API_KEY` |
+| `workable` | company board (`ats:` in companies.yaml) | Company job boards on Workable | [link](https://help.workable.com/hc/en-us/articles/115012771647) | none |

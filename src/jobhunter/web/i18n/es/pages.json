@@ -165,7 +165,7 @@
  "set.minimum_yearly_pay_usd.hint": "Se compara con el tope del rango publicado. Pago mensual × 12. 0 lo desactiva.",
  "set.postings_without_a_published": "Ofertas sin salario publicado",
  "set.freshness_days": "Antigüedad (días)",
- "set.freshness_days.hint": "Se descartan las ofertas antiguas de los agregadores. Una oferta del tablero de una empresa que sigue publicada está abierta, así que déjalo vacío salvo que quieras un límite.",
+ "set.freshness_days.hint": "Se descartan las ofertas publicadas hace más que esto, de todas las fuentes (también los tableros de empresas). Las que no traen fecha se conservan.",
  "set.ai_engine": "Motor de IA",
  "set.ai_engine.hint": "Tu suscripción de Claude (ejecuta “claude auth login” una vez) o una clave de API de Anthropic.",
  "set.what_the_ai_should": "Lo que la IA debe saber de ti",
@@ -203,8 +203,6 @@
  "set.backend.anthropic_api": "Clave de API de Anthropic",
  "set.opt.select_safe": "select (seguro)",
  "set.opt.automatic": "automático",
- "set.fresh.agg_label": "Antigüedad para agregadores, en días",
- "set.fresh.ats_label": "Antigüedad para tableros de empresas, en días",
  "set.no_limit": "sin límite",
  "set.sen.junior": "Junior",
  "set.sen.mid": "Semi senior",
@@ -218,8 +216,6 @@
  "set.tab.files": "Tu CV y tu carta",
  "set.tab.system": "Sistema",
  "set.looking.lede": "Una oferta se conserva solo si cumple todo esto. <b>Guardar y volver a filtrar</b> lo aplica a todo lo que ya se descargó.",
- "set.fresh.agg": "agregadores",
- "set.fresh.ats": "tableros de empresas",
  "set.fresh.tip": "Para acotar solo lo que ves, abre {filters} en {matches} y usa el filtro {posted}.",
  "set.advanced": "Avanzado",
  "set.keys.lede": "Claves leídas de tu entorno (solo se muestra “definida / sin definir”, nunca el valor):",
@@ -228,7 +224,7 @@
  "set.keys.not_set": "sin definir",
  "set.keys.optional": " (opcional)",
  "set.cand.title": "Empresas que revisar",
- "set.cand.help": "Un nombre de empresa por línea. “Encontrar sus tableros de empleo” revisa cuáles publican en Greenhouse, Lever o Ashby y agrega las encontradas a tu lista. La empresa es solo una forma de descubrir tableros: el filtrado la ignora.",
+ "set.cand.help": "Un nombre de empresa por línea. “Encontrar sus tableros de empleo” revisa cuáles publican en Greenhouse, Lever, Ashby, Workable, Recruitee o SmartRecruiters y agrega las encontradas a tu lista. La empresa es solo una forma de descubrir tableros: el filtrado la ignora.",
  "set.cand.label": "Lista de empresas candidatas",
  "set.cand.save": "Guardar lista",
  "set.cand.finding": "Buscando los tableros de empleo de las empresas",
@@ -259,5 +255,6 @@
  "set.g.role": "El rol",
  "set.g.where": "Dónde y permisos de trabajo",
  "set.g.pay": "Sueldo y antigüedad",
- "set.g.never": "Qué dejar fuera"
+ "set.g.never": "Qué dejar fuera",
+ "set.fresh.unit": "días, contados desde que se publicó"
 }

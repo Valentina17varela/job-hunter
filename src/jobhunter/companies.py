@@ -93,8 +93,9 @@ def _count_jobs(data: object) -> int:
     if isinstance(data, list):
         return len(data)
     if isinstance(data, dict):
-        jobs = data.get("jobs")
-        return len(jobs) if isinstance(jobs, list) else 0
+        for key in ("jobs", "offers", "content"):  # each board type names its list differently
+            if isinstance(data.get(key), list):
+                return len(data[key])
     return 0
 
 

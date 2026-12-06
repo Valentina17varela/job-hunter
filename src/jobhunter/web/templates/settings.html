@@ -59,8 +59,7 @@
     {% call(fid, hid, lbl) field(t('set.minimum_yearly_pay_usd'), t('set.minimum_yearly_pay_usd.hint')) %}{{ number('search.salary.min_usd', s.salary.min_usd, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.postings_without_a_published')) %}{{ select('search.salary.on_missing', s.salary.on_missing, [('pass', t('set.opt.keep')), ('reject', t('set.opt.drop'))], id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.freshness_days'), t('set.freshness_days.hint')) %}
-      <div class="row">{{ number('search.max_age_days', s.max_age_days, min=1, width='7rem', id=fid, desc=hid, label=t('set.fresh.agg_label')) }} <span class="muted small">{{ t('set.fresh.agg') }}</span>
-      {{ number('search.max_age_days_ats', s.max_age_days_ats, nullable=true, min=1, width='7rem', id=fid ~ '-ats', label=t('set.fresh.ats_label')) }} <span class="muted small">{{ t('set.fresh.ats') }}</span></div>
+      <div class="row">{{ number('search.max_age_days', s.max_age_days, min=1, width='7rem', id=fid, desc=hid) }} <span class="muted small">{{ t('set.fresh.unit') }}</span></div>
       <p class="hint">{{ t('set.fresh.tip', filters='<b>' ~ t('jobs.more_filters') ~ '</b>', matches='<a href="/jobs">' ~ t('nav.jobs') ~ '</a>', posted='<b>' ~ t('jobs.posted') ~ '</b>')|safe }}</p>{% endcall %}
   </div>
   <h3 class="s-h">{{ t('set.g.never') }}</h3>

@@ -19,8 +19,8 @@ search:
   salary:
     min_usd: 0                           # ← filled in with the person
     on_missing: "pass"                   # pass | reject
-  max_age_days: 30                       # aggregators only (dated feeds)
-  max_age_days_ats: null                 # company boards; null = no limit
+  max_age_days: 30                       # every source, by the published date
+  max_age_days_ats: null                 # company boards only; null = same as max_age_days
   eligibility:                           # spec 26: work-rights gate; off while can_work_in is empty
     mode: "flag"                         # flag | reject
     can_work_in: ["Colombia", "LATAM"]
@@ -33,7 +33,7 @@ search:
 
 Evaluated in order, stopping at the first failure and storing `filter_reason`:
 
-1. Age: `max_age_days` for aggregator postings, `max_age_days_ats` for Greenhouse/Lever/Ashby ones (default: none — a posting still listed on a company board is open however old its first-publish date; on real data 65% of ATS postings were older than 30 days). Unknown posting date passes
+1. Age: `max_age_days` for every source, or `max_age_days_ats` for Greenhouse/Lever/Ashby when set (it can only loosen or tighten the boards; `null` = same limit). Unknown posting date passes
 2. `companies_exclude` — block list (normalized whole-name equality, spec 11)
 3. `titles_exclude`
 4. `titles_include`

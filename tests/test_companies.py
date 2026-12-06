@@ -68,3 +68,13 @@ def test_discover_finds_boards_and_skips_known(tmp_path):
         ("Linear", "lever", "linear"),
     }
     assert set(missing) == {"EmptyCo", "Nope Inc"}
+
+
+def test_job_count_reads_every_board_shape():
+    from jobhunter.companies import _count_jobs
+
+    assert _count_jobs({"jobs": [1, 2]}) == 2  # greenhouse, ashby, workable
+    assert _count_jobs({"offers": [1]}) == 1  # recruitee
+    assert _count_jobs({"content": [1, 2, 3], "totalFound": 3}) == 3  # smartrecruiters
+    assert _count_jobs({"content": []}) == 0  # a SmartRecruiters slug that does not exist
+    assert _count_jobs([1]) == 1  # lever

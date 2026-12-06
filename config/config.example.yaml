@@ -38,7 +38,7 @@ search:
   salary:
     min_usd: 0
     on_missing: pass
-  max_age_days: 30          # aggregators only (they publish fresh dates)
+  max_age_days: 30          # drop postings published longer ago than this (every source)
   # Work rights: postings that ask for citizenship, residency, clearance or work authorization
   # in a country outside `can_work_in` are checked. Empty `can_work_in` turns the check off.
   eligibility:
@@ -48,7 +48,7 @@ search:
   # Languages you work in, with your level (A1..C2 or native). Empty turns the check off.
   languages: {}             # e.g. {es: native, en: B2}
   language_mode: flag       # for a language you do not list; a higher level is only ever flagged
-  max_age_days_ats: null    # company boards: a listed posting is open; set e.g. 120 to skip evergreen ones
+  max_age_days_ats: null    # company boards only: null = same as max_age_days; set e.g. 60 for a looser limit
 
 llm:
   backend: claude_cli          # claude_cli = your Claude subscription (run `claude auth login` once)

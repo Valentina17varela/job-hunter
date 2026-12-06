@@ -29,7 +29,7 @@ Everything runs on your machine and **only when you press a button**: nothing is
 
 | Step | What happens | Uses AI? |
 |---|---|---|
-| **1. Search** | Downloads postings from public job boards (Greenhouse, Lever, Ashby and five remote-job aggregators) and removes everything that does not match your criteria: role, seniority, remote, location, salary, key technologies | No |
+| **1. Search** | Downloads postings from public job boards (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters and several remote-job aggregators) and removes everything that does not match your criteria: role, seniority, remote, location, salary, key technologies | No |
 | **2. Review matches** | An LLM reads each survivor against your CV, scores it 0-100 and flags **explicit blockers** (country restrictions, work authorization, required time zone) | Yes |
 | **3. Prepare** | For the best matches, picks and orders the bullets of your CV, writes a one-page cover letter and a recruiter message in the **posting's language**, compiles both PDFs and checks them for invented facts | Yes |
 | **4. Apply & track** | You apply on the company site. You record it here and follow the application through screening, interviews and offer | No |
@@ -72,7 +72,7 @@ You can also build a package **by hand for any posting** you like, whatever its 
 }}%%
 graph TD
     subgraph Sources["Public job boards"]
-        ATS["Company boards<br/>Greenhouse · Lever · Ashby"]
+        ATS["Company boards<br/>Greenhouse · Lever · Ashby<br/>Workable · Recruitee · SmartRecruiters"]
         AGG["Aggregators<br/>Remotive · RemoteOK · WWR<br/>Arbeitnow · Jobicy · The Muse<br/>Get on Board · Himalayas"]
     end
 
@@ -358,7 +358,7 @@ search:
   salary:
     min_usd: 80000       # ANNUAL USD (monthly × 12); hourly/monthly pay is annualized, other currencies converted
     on_missing: pass     # keep postings that do not publish a salary
-  max_age_days: 30       # aggregator postings only
+  max_age_days: 30       # every source, by the published date
   eligibility:           # work rights: citizenship / residency / clearance asked in another country
     mode: flag           # flag = keep and mark it; reject = filter it out
     can_work_in: ["Colombia", "LATAM"]   # empty turns the check off
@@ -403,7 +403,7 @@ Only public APIs and feeds (the full table with terms links is [`docs/SUPPORTED_
 
 | Source | Notes |
 |---|---|
-| Greenhouse, Lever, Ashby | Company boards from your company list (`companies discover`) |
+| Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters | Company boards from your company list (`companies discover`) |
 | Remotive, RemoteOK, We Work Remotely, Arbeitnow, Jobicy | Remote and EU aggregators; no keys |
 | **Get on Board** | Tech jobs, LATAM-heavy, often with a published salary (monthly USD, shown annualized). Configure `sources.getonboard` (`categories`, `max_pages`); no key |
 | **Himalayas** | Remote jobs worldwide. The feed has 100,000+ postings, so it is searched with `sources.himalayas.queries` and `seniority` (one request set per level; `max_pages`, 20 postings per page); an empty location restriction is shown as *Worldwide*; expired postings are skipped; no key |

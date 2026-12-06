@@ -52,10 +52,8 @@ class SearchConfig(_Strict):
     work_mode: list[Literal["remote", "hybrid", "onsite"]] = ["remote"]
     locations_allowed: list[str] = []
     salary: SalaryConfig = SalaryConfig()
-    max_age_days: PositiveInt = 30  # aggregators (dated feeds)
-    max_age_days_ats: PositiveInt | None = (
-        None  # company boards; None = no limit (still listed = open)
-    )
+    max_age_days: PositiveInt = 30  # every source, by the posting's published date
+    max_age_days_ats: PositiveInt | None = None  # company boards only; None = max_age_days
     eligibility: EligibilityConfig = EligibilityConfig()
     languages: dict[str, str] = {}  # language code -> A1..C2 or native; empty = gate off
     language_mode: Literal["flag", "reject"] = "flag"

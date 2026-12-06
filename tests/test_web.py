@@ -755,7 +755,6 @@ def test_settings_labels_are_associated_with_their_controls(env):
     for fid in labels:
         assert f'id="{fid}"' in html or f'data-input-id="{fid}"' in html, fid  # a target exists
     assert html.count("<legend") >= 3  # checkbox groups are fieldsets with a legend
-    assert 'aria-label="Freshness for company boards, in days"' in html
     hinted = re.findall(r'aria-describedby="(f-\d+-hint)"', html) + re.findall(
         r'data-desc="(f-\d+-hint)"', html
     )

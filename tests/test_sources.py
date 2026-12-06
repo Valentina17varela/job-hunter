@@ -5,10 +5,13 @@ import respx
 
 from jobhunter.http import HttpClient
 from jobhunter.sources import aggregators as agg
-from jobhunter.sources import ashby, greenhouse, lever
+from jobhunter.sources import ashby, greenhouse, lever, recruitee, smartrecruiters, workable
 from jobhunter.sources.ashby import AshbySource
 from jobhunter.sources.greenhouse import GreenhouseSource
 from jobhunter.sources.lever import LeverSource
+from jobhunter.sources.recruitee import RecruiteeSource
+from jobhunter.sources.smartrecruiters import SmartRecruitersSource
+from jobhunter.sources.workable import WorkableSource
 
 
 def fetch(source):
@@ -85,6 +88,58 @@ def test_ashby_compensation_and_unlisted():
     )  # fmt: skip
 
 
+def test_workable_parse(fixture_json):
+    jobs = workable.parse(fixture_json("workable.json"), "Hugging Face")
+    assert_valid(jobs, "workable")
+    assert jobs[0].remote == "remote" and jobs[0].posted_at is not None
+    assert jobs[2].posted_at is not None  # published_on missing: created_at is used
+
+
+def test_recruitee_parse(fixture_json):
+    jobs = recruitee.parse(fixture_json("recruitee.json"), "bunq")
+    assert_valid(jobs, "recruitee")
+    assert jobs[0].remote == "hybrid" and jobs[0].posted_at.year == 2026
+    assert jobs[0].url.startswith("https://careers.bunq.com/")
+
+
+def test_recruitee_salary_is_annualized_and_unpublished_offers_are_dropped():
+    base = {
+        "title": "Eng", "location": "Remote", "remote": True, "careers_url": "https://x.test/o/1",
+        "description": "<p>d</p>", "published_at": "2026-01-01 10:00:00 UTC",
+    }  # fmt: skip
+    pay = {"min": 4000, "max": 5000, "period": "month", "currency": "EUR"}
+    data = {"offers": [
+        {**base, "id": 1, "status": "published", "salary": pay},
+        {**base, "id": 2, "status": "draft"},
+    ]}  # fmt: skip
+    jobs = recruitee.parse(data, "Acme")
+    assert [j.external_id for j in jobs] == ["1"]
+    assert (jobs[0].salary_min, jobs[0].salary_max, jobs[0].salary_currency) == (
+        48000, 60000, "EUR",
+    )  # fmt: skip
+
+
+def test_smartrecruiters_parse(fixture_json):
+    detail = fixture_json("smartrecruiters_detail.json")
+    jobs = smartrecruiters.parse([detail], "SmartRecruiters")
+    assert_valid(jobs, "smartrecruiters", count=1)
+    assert jobs[0].remote == "remote" and jobs[0].posted_at.year == 2026
+    assert jobs[0].url.startswith("https://jobs.smartrecruiters.com/")
+
+
+@respx.mock
+def test_smartrecruiters_opens_each_listed_posting_and_skips_a_broken_one(fixture_json):
+    listing = fixture_json("smartrecruiters.json")
+    detail = fixture_json("smartrecruiters_detail.json")
+    base = "https://api.smartrecruiters.com/v1/companies/acme/postings"
+    first, second = (item["id"] for item in listing["content"][:2])
+    respx.get(base).mock(return_value=httpx.Response(200, json=listing))
+    respx.get(f"{base}/{first}").mock(return_value=httpx.Response(200, json=detail))
+    respx.get(f"{base}/{second}").mock(return_value=httpx.Response(404))
+    jobs = fetch(SmartRecruitersSource("Acme", "acme"))
+    assert [j.external_id for j in jobs] == [detail["id"]]
+
+
 def test_malformed_item_is_skipped_not_fatal(fixture_json):
     data = fixture_json("greenhouse.json")
     data["jobs"].insert(1, {"id": 1})  # missing title/absolute_url
@@ -105,6 +160,15 @@ def test_ats_fetch_calls_expected_endpoints(fixture_json):
     assert len(fetch(GreenhouseSource("Stripe", "stripe"))) == 3
     assert len(fetch(LeverSource("Palantir", "palantir"))) == 3
     assert len(fetch(AshbySource("Linear", "linear"))) == 3
+    wk = respx.get("https://apply.workable.com/api/v1/widget/accounts/hf").mock(
+        return_value=httpx.Response(200, json=fixture_json("workable.json"))
+    )
+    rc = respx.get("https://bunq.recruitee.com/api/offers/").mock(
+        return_value=httpx.Response(200, json=fixture_json("recruitee.json"))
+    )
+    assert len(fetch(WorkableSource("Hugging Face", "hf"))) == 3
+    assert len(fetch(RecruiteeSource("bunq", "bunq"))) == 3
+    assert wk.calls.last.request.url.params["details"] == "true" and rc.called
     assert gh.calls.last.request.url.params["content"] == "true"
     assert lv.calls.last.request.url.params["mode"] == "json"
     assert ab.calls.last.request.url.params["includeCompensation"] == "true"

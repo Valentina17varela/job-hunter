@@ -132,7 +132,10 @@ class JobFilter:
     # -- rules: each returns a rejection reason or None --------------------------------------
 
     def _age(self, job: Job, flags: list[str], now: datetime) -> str | None:
-        limit = self.cfg.max_age_days_ats if job.source in ATS_SOURCES else self.cfg.max_age_days
+        ats = self.cfg.max_age_days_ats if job.source in ATS_SOURCES else None
+        limit = (
+            ats or self.cfg.max_age_days
+        )  # company boards follow the main limit unless overridden
         if limit is not None and job.posted_at and job.posted_at < now - timedelta(days=limit):
             return f"max_age_days: posted {job.posted_at.date()}, older than {limit} days"
         return None

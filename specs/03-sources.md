@@ -13,7 +13,7 @@ The person wants **any posting that matches their criteria, regardless of compan
 | Layer | What | Why |
 |---|---|---|
 | 1. Multi-company aggregators | Remotive, RemoteOK, We Work Remotely, Arbeitnow, Jobicy | One call returns postings from many companies; fastest to results |
-| 2. Per-company ATS boards | Greenhouse, Lever, Ashby | Depth: thousands of companies publish here, often not mirrored on aggregators |
+| 2. Per-company ATS boards | Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters | Depth: thousands of companies publish here, often not mirrored on aggregators |
 | 3. Self-growing company list | `jobhunter companies discover` | Replaces a hand-maintained company list |
 
 The Muse is built (see [14](14-new-sources-api-keys.md)). Later: Adzuna and Jooble (need a personal free key) — see [14-new-sources-api-keys.md](14-new-sources-api-keys.md). Also later: Himalayas, GetOnBoard, Torre, HN "Who is hiring", Workable, Recruitee, SmartRecruiters.
@@ -44,11 +44,14 @@ companies:
 | Greenhouse | `GET https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true` | Description is returned HTML-escaped (unescape, then clean). No structured salary → regex on text |
 | Lever | `GET https://api.lever.co/v0/postings/{slug}?mode=json` | `workplaceType`, optional `salaryRange` (annualized from its interval) |
 | Ashby | `GET https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true` | `isRemote`/`workplaceType`, salary from compensation tiers; unlisted postings skipped |
+| Workable | `GET https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true` | Public widget feed; `telecommuting` marks remote, description is HTML |
+| Recruitee | `GET https://{slug}.recruitee.com/api/offers/` | Careers-site feed; `remote`/`hybrid`/`on_site` flags, optional salary with period; dates are `YYYY-MM-DD HH:MM:SS UTC` |
+| SmartRecruiters | `GET https://api.smartrecruiters.com/v1/companies/{slug}/postings` then `/postings/{id}` | The list has no description, so up to 100 newest postings are opened one by one; an unknown slug answers 200 with no postings |
 
 ## 4. Company discovery
 
 - `config/company_candidates.txt` — plain list of company names (committed; public names only, any company the person likes can be added).
-- `jobhunter companies discover` probes each unknown name against Greenhouse, Lever and Ashby using slug variants (`huggingface`, `hugging-face`) and adds boards that exist **and have at least one posting** to `companies.yaml`. Names without a public board are reported and ignored.
+- `jobhunter companies discover` probes each unknown name against every registered board type (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters) using slug variants (`huggingface`, `hugging-face`) and adds boards that exist **and have at least one posting** to `companies.yaml`. Names without a public board are reported and ignored.
 - `jobhunter companies check` re-validates every slug (200 vs 404) and exits non-zero if any is broken.
 - A slug match is name-based, so a rare false match (a different company with the same slug) is possible; since filtering ignores the company, the cost is just some irrelevant postings.
 

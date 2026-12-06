@@ -91,7 +91,8 @@ SOURCE_LABELS = {
     "getonboard": "Get on Board", "himalayas": "Himalayas", "themuse": "The Muse",
     "weworkremotely": "We Work Remotely", "remoteok": "RemoteOK", "remotive": "Remotive",
     "arbeitnow": "Arbeitnow", "jobicy": "Jobicy", "greenhouse": "Greenhouse", "lever": "Lever",
-    "ashby": "Ashby", "manual": "Added by hand",
+    "ashby": "Ashby", "workable": "Workable", "recruitee": "Recruitee",
+    "smartrecruiters": "SmartRecruiters", "manual": "Added by hand",
 }  # fmt: skip
 
 Translator = Callable[..., str]

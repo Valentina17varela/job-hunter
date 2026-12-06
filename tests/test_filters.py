@@ -36,13 +36,16 @@ def test_max_age_days():
     assert verdict({"max_age_days": 30}, job(posted_at=None)).passed  # unknown date passes
 
 
-def test_age_limit_applies_to_aggregators_but_ats_postings_are_open_by_definition():
+def test_age_limit_applies_to_every_source_and_boards_can_have_their_own():
     old = NOW - timedelta(days=300)
     assert not verdict({"max_age_days": 30}, job(source="remotive", posted_at=old)).passed
-    assert verdict({"max_age_days": 30}, job(source="greenhouse", posted_at=old)).passed
-    limited = {"max_age_days": 30, "max_age_days_ats": 120}
-    assert not verdict(limited, job(source="lever", posted_at=old)).passed
-    assert verdict(limited, job(source="ashby", posted_at=NOW - timedelta(days=100))).passed
+    assert not verdict({"max_age_days": 30}, job(source="greenhouse", posted_at=old)).passed
+    assert not verdict({"max_age_days": 30}, job(source="ashby", posted_at=old)).passed
+    assert verdict({"max_age_days": 30}, job(source="ashby", posted_at=None)).passed
+    looser = {"max_age_days": 30, "max_age_days_ats": 120}
+    assert not verdict(looser, job(source="lever", posted_at=old)).passed
+    assert verdict(looser, job(source="ashby", posted_at=NOW - timedelta(days=100))).passed
+    assert not verdict(looser, job(source="remotive", posted_at=NOW - timedelta(days=100))).passed
 
 
 # --- titles ------------------------------------------------------------------------------

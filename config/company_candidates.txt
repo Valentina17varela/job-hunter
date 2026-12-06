@@ -1,5 +1,5 @@
 # Candidate company names probed by `jobhunter companies discover`.
-# One per line. Names that expose a public Greenhouse/Lever/Ashby board are added to
+# One per line. Names that expose a public Greenhouse, Lever, Ashby, Workable, Recruitee or SmartRecruiters board are added to
 # companies.yaml; the rest are ignored. Add any company you like — it is only a discovery aid.
 Stripe
 Linear
@@ -333,3 +333,30 @@ Vanta
 Drata
 Secureframe
 Tines
+Workable
+bunq
+Mollie
+Kushki
+EPAM
+BairesDev
+Wizeline
+Encora
+Tiger Analytics
+GitHub
+Neon
+Airplane
+Framer
+Sanity
+Strapi
+Ghost
+Mattermost
+RudderStack
+Redpanda
+Cockroach Labs
+Pulumi
+Teleport
+Chainalysis
+Anchorage
+Synthesia
+Grammarly
+Freshworks
