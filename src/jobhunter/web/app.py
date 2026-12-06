@@ -824,7 +824,12 @@ def create_app(
         ).fetchall()
         tr = request_tr(request)
         items = [{"row": r, "pkg": package_view(config, r, tr)} for r in rows]
-        return render(request, "packages.html", active="packages", items=items)
+        missing = conn.execute("SELECT COUNT(*) FROM jobs WHERE status = 'selected'").fetchone()[0]
+        return render(
+            request, "packages.html", active="packages", nav=LIGHT_NAV, items=items,
+            threshold=config.scoring.score_threshold, missing=missing,
+            review=sum(1 for i in items if not i["row"]["verified"]),
+        )  # fmt: skip
 
     @app.get("/run")
     def run_page(request: Request) -> Any:

@@ -1,33 +1,51 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m %}
+{% import "_macros.html" as m with context %}
 {% block title %}{{ t('nav.packages') }}{% endblock %}
+{% block body_class %}light-frame{% endblock %}
+{% block strip %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block companion_say %}{% if review %}<p>{{ t('dc.say.review', count=review) }}</p>
+{% elif missing %}<p>{{ t('dc.say.missing', count=missing) }}</p><button class="btn small primary" data-run='{"id":"tailor"}' data-label="{{ t('pkg.building_all') }}" data-reload>{{ t('dc.say.build') }}</button>{% endif %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><h1>{{ t('nav.packages') }}</h1>
-  <p class="muted">{{ t('pkg.lede') }}</p></div></header>
-{% if items %}<div class="doc-list">{% endif %}
-{% for it in items %}
-<section class="pkg">
-  <div class="row between">
-    <div class="row">{{ m.avatar(it.row.company, 52) }}
-      <div><a class="strong big-link" href="/jobs/{{ it.row.id }}">{{ it.row.title }}</a>
-        <div class="muted">{{ it.row.company }} · {{ t('pkg.built', date=it.row.created_at|dt) }}</div></div></div>
-    <div class="row">
-      {{ m.ring(it.row.score, 44) }}
-      <button class="btn small danger" data-post="/api/jobs/{{ it.row.id }}/package/delete" data-json='{}' data-confirm="{{ t('pkg.delete_confirm') }}">{{ t('pkg.delete') }}</button>
-      {% if it.row.verified %}<span class="badge good">{{ t('pkg.passed') }}</span>{% else %}<span class="badge bad">{{ t('pkg.review') }}</span>{% endif %}
-      <span class="badge st-{{ it.row.status }}">{{ STATUS_LABELS.get(it.row.status, it.row.status) }}</span>
+<section class="matches">
+<header class="m-head">
+  <div><h1>{{ t('opt.packages.label') }}</h1>
+    <p class="m-lede">{% if items %}{{ t('dc.lede', count=items|length) }}{% if review %} {{ t('dc.lede_review', review=review) }}{% endif %}{% else %}{{ t('pkg.lede') }}{% endif %}</p></div>
+</header>
+{% if items %}
+{% macro card(it) %}
+<li class="match-card">
+  <div class="mc-top">
+    <a class="mc-title" href="/jobs/{{ it.row.id }}">{{ it.row.title }}</a>
+    {% if it.row.verified %}<span class="score-pill">{{ t('pkg.passed') }}</span>{% else %}<span class="score-pill low">{{ t('dc.review') }}</span>{% endif %}
+  </div>
+  <div class="mc-sub">{{ it.row.company }} · {{ t('pkg.built', date=it.row.created_at|dt) }}</div>
+  {% if it.pkg and it.pkg.meta.get('problems') %}<p class="mc-why">{{ it.pkg.meta.problems|join(' · ') }}</p>{% elif not it.pkg %}<p class="mc-why">{{ t('pkg.gone') }}</p>{% endif %}
+  <div class="mc-foot">
+    <span class="mc-pay">{% if it.row.score is not none %}{{ t("mt.score", score=it.row.score) }}{% endif %}</span>
+    <div class="mc-actions">
+      {% if it.pkg %}{% for file in it.pkg.files|sort(attribute='name', reverse=true) if file.name.endswith('.pdf') %}<a class="mc-review" href="{{ file.url }}" target="_blank" rel="noopener">{{ t('pkg.cv') if file.name == 'cv.pdf' else t('pkg.letter') }} {{ m.icon('ext') }}</a>{% endfor %}{% endif %}
+      <details class="more">
+        <summary class="icon-btn" aria-label="{{ t('board.more', title=it.row.title) }}">{{ m.icon('more') }}</summary>
+        <div class="menu">
+          <a href="/jobs/{{ it.row.id }}">{{ t('mt.review') }}</a>
+          {% if it.pkg %}{% for file in it.pkg.files if not file.name.endswith('.pdf') %}<a href="{{ file.url }}" target="_blank" rel="noopener">{{ file.name }}</a>{% endfor %}{% endif %}
+          <button type="button" class="danger" data-post="/api/jobs/{{ it.row.id }}/package/delete" data-json='{}' data-confirm="{{ t('pkg.delete_confirm') }}">{{ t('pkg.delete_pkg') }}</button>
+        </div>
+      </details>
     </div>
   </div>
-  {% if it.pkg %}
-  {% if it.pkg.meta.get('problems') %}<ul class="flags">{% for p in it.pkg.meta.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
-  <div class="chips mt">
-    {% for file in it.pkg.files if file.name.endswith('.pdf') %}<a class="btn small" href="{{ file.url }}" target="_blank" rel="noopener">{{ m.icon('doc') }} {{ t('pkg.cv') if file.name == 'cv.pdf' else t('pkg.letter') }}</a>{% endfor %}
-    {% for file in it.pkg.files if not file.name.endswith('.pdf') %}<a class="chip link" href="{{ file.url }}" target="_blank" rel="noopener">{{ file.name }}</a>{% endfor %}
-  </div>
-  {% else %}<p class="muted">{{ t('pkg.gone') }}</p>{% endif %}
-</section>
+</li>
+{% endmacro %}
+{% set needs = items|rejectattr('row.verified')|list %}
+{% set ready = items|selectattr('row.verified')|list %}
+{% if needs %}<h2 class="ap-h">{{ t('dc.group.review') }} <span class="n">{{ needs|length }}</span></h2>
+<ul class="match-grid">{% for it in needs %}{{ card(it) }}{% endfor %}</ul>{% endif %}
+{% if ready %}{% if needs %}<h2 class="ap-h">{{ t('dc.group.ready') }} <span class="n">{{ ready|length }}</span></h2>{% endif %}
+<ul class="match-grid">{% for it in ready %}{{ card(it) }}{% endfor %}</ul>{% endif %}
 {% else %}
-{% call m.empty('doc', t('pkg.empty_title'), t('pkg.empty_text')) %}<button class="btn primary" data-run='{"id":"tailor"}' data-label="{{ t('pkg.building_all') }}" data-reload>{{ t('pkg.build_all') }}</button>{% endcall %}
-{% endfor %}
-{% if items %}</div>{% endif %}
+<div class="m-empty"><b>{{ t('pkg.empty_title') }}</b><p>{{ t('pkg.empty_text') }}</p>
+  <button class="btn primary" data-run='{"id":"tailor"}' data-label="{{ t('pkg.building_all') }}" data-reload>{{ t('pkg.build_all') }}</button></div>
+{% endif %}
+</section>
 {% endblock %}

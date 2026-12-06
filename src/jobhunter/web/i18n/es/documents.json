@@ -1,0 +1,14 @@
+{
+ "dc.lede.one": "{count} paquete, listo para abrir.",
+ "dc.lede.other": "{count} paquetes, listos para abrir.",
+ "dc.review": "Por revisar",
+ "dc.other_files": "Otros archivos",
+ "dc.say.review.one": "{count} paquete necesita una revisión antes de enviarlo.",
+ "dc.say.review.other": "{count} paquetes necesitan una revisión antes de enviarlos.",
+ "dc.say.missing.one": "{count} de tus mejores ofertas aún no tiene documentos.",
+ "dc.say.missing.other": "{count} de tus mejores ofertas aún no tienen documentos.",
+ "dc.say.build": "Armarlos",
+ "dc.lede_review": "{review} por revisar antes de enviar.",
+ "dc.group.review": "Por revisar",
+ "dc.group.ready": "Listos para enviar"
+}

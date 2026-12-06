@@ -1,6 +1,6 @@
 # 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
 
-**Status:** IN PROGRESS (built: companion mode, Matches, the posting page and Applications; the other pages are not)
+**Status:** IN PROGRESS (built: companion mode, Matches, the posting page, Applications and Documents; the other pages are not)
 
 Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
 
@@ -118,3 +118,15 @@ The five-column kanban becomes the same calm card grid as Matches.
 - **Seeker's line:** the next pending interview ("Next interview: technical at Lumen Health."), else the applications quiet for 7 days ("1 application has had no update for a week. Time to follow up?"), else the number of packages waiting to be applied.
 - **Empty states:** one sentence each, no card.
 - **Gone:** the five columns, the collapsed closed group (it is the *Closed* pill) and the page's pipeline strip.
+
+## 11. Documents (`/packages`), built
+
+The list of package sections becomes the same card grid.
+
+- **Header:** "Your documents" and one sentence ("2 packages, ready to open. 1 to look at before you send.", the second part only when something needs review).
+- **Card:** title (link to the posting) and a pill (*Checks passed* amber, *Needs review* grey); company · built date; the review problems in one short line when there are any; the score and, on the right, the **CV** and **Cover letter** PDFs as the two dark pills; a ⋯ menu with *Review role*, the other files (`.tex`, `notes.md`, `recruiter_message.md`, `meta.json`) and **Delete package** (same confirmation as before).
+- **Seeker's line:** packages that need a review first; otherwise, when best matches have no documents, how many and a *Build them* button (the same run as the empty state).
+- **Order:** two groups, **Needs review** first (the critical ones), then **Ready to send**, each newest first; the group headings only appear when there is something to review.
+- **Empty state:** one sentence and *Build packages*.
+- **Gone:** the pipeline strip on this page and the per-card ring and avatar.
+- The footer text moves right on every page with the corner companion so Seeker never covers it.

@@ -1092,6 +1092,7 @@ details.closed-group[open] summary { margin-bottom: 1rem; }
 .companion.from-stage .companion-say, .companion.to-stage .companion-say { opacity: 0; }
 .companion .seeker.flip { scale: -1 1; }
 body:has(.companion) main { padding-bottom: 9rem; }
+body:has(.companion) .stage-foot-in { padding-left: max(var(--space-5), 11rem); }
 .matches { width: min(84rem, calc(100vw - 26rem)); margin: 0 auto; padding: 2.4rem 0 1rem; }
 .m-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; flex-wrap: wrap; padding-bottom: 1.4rem; border-bottom: 1px solid var(--border); }
 .m-head h1 { margin: 0; font-size: var(--text-3xl); letter-spacing: -.03em; }

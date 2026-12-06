@@ -480,7 +480,8 @@ def test_pipeline_strip_is_on_every_page_but_home_owns_a_big_one(env):
     assert 'aria-label="Your pipeline"' not in client.get("/jobs", headers=HOST).text  # light frame
     assert 'aria-label="Your pipeline"' not in client.get("/jobs/1", headers=HOST).text
     assert 'aria-label="Your pipeline"' not in client.get("/pipeline", headers=HOST).text
-    for url in ("/packages", "/run", "/settings"):
+    assert 'aria-label="Your pipeline"' not in client.get("/packages", headers=HOST).text
+    for url in ("/run", "/settings"):
         html = client.get(url, headers=HOST).text
         assert 'aria-label="Your pipeline"' in html, url
         for title in ("Search", "Score", "Package", "Apply"):
@@ -902,11 +903,11 @@ def test_interview_controls_have_names(env):
 
 def test_page_chrome_has_skip_link_landmarks_and_current_page(env):
     client = env[0]
-    html = client.get("/packages", headers=HOST).text
+    html = client.get("/run", headers=HOST).text
     assert 'class="skip-link" href="#main"' in html and '<main id="main"' in html
     assert '<nav aria-label="Main">' in html and 'aria-label="Job Hunter"' in html
     assert html.count('aria-current="page"') == 1
-    assert ">Documents" in html.split('aria-current="page"')[1][:300]
+    assert ">Actions" in html.split('aria-current="page"')[1][:300]
     assert 'id="theme-toggle"' in html and 'aria-pressed="false"' in html
 
 
@@ -1223,3 +1224,17 @@ def test_the_guide_page_hides_the_menu_and_shows_the_options_as_a_carousel(tmp_p
     assert 'role="region" aria-roledescription="carousel"' in html
     assert html.count('class="option"') == 6 and "Previous option" in html and "Next option" in html
     assert '<body class="">' in client.get("/dashboard", headers=HOST).text  # other pages keep it
+
+
+def test_documents_list_the_packages_that_need_review_first(env):
+    client, conn = env[0], env[1]
+    conn.execute(
+        "INSERT INTO packages(job_id, path, model, created_at, verified) "
+        "VALUES (3, 'p', 'm', '2020-01-01T00:00:00+00:00', 0)"
+    )  # an older, unchecked one
+    conn.execute("UPDATE packages SET verified = 1 WHERE job_id = 1")  # one that passed
+    conn.commit()
+    page = client.get("/packages", headers=HOST).text
+    assert page.index("Needs review") < page.index("Ready to send")  # critical ones lead
+    needs = page.split("Ready to send")[0]
+    assert "Platform Engineer" in needs and "Senior Engineer" in page.split("Ready to send")[1]

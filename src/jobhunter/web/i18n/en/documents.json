@@ -1,0 +1,14 @@
+{
+ "dc.lede.one": "{count} package, ready to open.",
+ "dc.lede.other": "{count} packages, ready to open.",
+ "dc.review": "Needs review",
+ "dc.other_files": "Other files",
+ "dc.say.review.one": "{count} package needs a look before you send it.",
+ "dc.say.review.other": "{count} packages need a look before you send them.",
+ "dc.say.missing.one": "{count} of your best matches has no documents yet.",
+ "dc.say.missing.other": "{count} of your best matches have no documents yet.",
+ "dc.say.build": "Build them",
+ "dc.lede_review": "{review} to look at before you send.",
+ "dc.group.review": "Needs review",
+ "dc.group.ready": "Ready to send"
+}
