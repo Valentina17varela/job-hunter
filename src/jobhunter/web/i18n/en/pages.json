@@ -332,5 +332,9 @@
  "set.system.title": "System check",
  "set.system.checking": "Checking…",
  "set.save": "Save",
- "set.save_refilter": "Save &amp; re-filter"
+ "set.save_refilter": "Save &amp; re-filter",
+ "set.delete_closed": "When an application closes",
+ "set.delete_closed.hint": "Rejected, withdrawn or ghosted: delete its generated CV, letter and notes. The application record stays. An Undo does not bring the files back.",
+ "set.opt.delete_closed_no": "Keep the documents",
+ "set.opt.delete_closed_yes": "Delete the documents"
 }

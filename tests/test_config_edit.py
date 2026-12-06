@@ -409,3 +409,70 @@ def test_delete_package_keeps_the_row_when_the_folder_cannot_be_removed(pkg_env,
     assert conn.execute("SELECT status FROM jobs WHERE id = 1").fetchone()[0] == "packaged"
     monkeypatch.setattr(tailoring.shutil, "rmtree", real_rmtree)
     assert delete_packages(conn, tmp / "out", 1) == 1
+
+
+def _two_packages(tmp, conn):
+    upsert_jobs(
+        conn,
+        [
+            Job(source="s", external_id="1", company="Acme", title="Eng", url="u"),
+            Job(source="s", external_id="2", company="Beta", title="Dev", url="u2"),
+        ],
+    )
+    return make_package(tmp, conn, 1), make_package(tmp, conn, 2)
+
+
+def test_several_packages_can_be_deleted_at_once_from_the_documents_page(client):
+    c, tmp, _ = client
+    conn = connect(tmp / "t.db")
+    one, two = _two_packages(tmp, conn)
+    page = c.get("/packages", headers=HOST).text
+    assert page.count('data-pick="') == 2 and 'id="select-toggle"' in page  # a box per card
+    assert 'id="sel-delete"' in page
+    for bad in ({}, {"job_ids": []}, {"job_ids": ["1"]}, {"job_ids": [True]}, {"job_ids": 5}):
+        assert c.post("/api/packages/delete", json=bad, headers=HOST).status_code == 400
+    assert one.exists() and two.exists()
+    res = c.post("/api/packages/delete", json={"job_ids": [1]}, headers=HOST)
+    assert res.json() == {"ok": True, "deleted": 1} and not one.exists() and two.exists()
+    res = c.post("/api/packages/delete", json={"job_ids": [1, 2, 2]}, headers=HOST)
+    assert res.json()["deleted"] == 1 and not two.exists()  # the one already gone is skipped
+
+
+def test_closing_an_application_deletes_its_package_only_when_the_setting_is_on(client):
+    c, tmp, cfg = client
+    conn = connect(tmp / "t.db")
+    one, two = _two_packages(tmp, conn)
+    res = c.post("/api/jobs/1/stage", json={"stage": "rejected"}, headers=HOST)
+    assert res.json() == {"ok": True, "package_deleted": False} and one.exists()  # off by default
+    save_updates(cfg, {"tailoring": {"delete_closed_packages": True}})
+    assert (
+        c.post("/api/jobs/2/stage", json={"stage": "applied"}, headers=HOST).json()[
+            "package_deleted"
+        ]
+        is False
+        and two.exists()
+    )  # an open stage never deletes
+    res = c.post("/api/jobs/2/stage", json={"stage": "ghosted"}, headers=HOST)
+    assert res.json() == {"ok": True, "package_deleted": True} and not two.exists()
+    assert (
+        conn.execute("SELECT stage FROM applications WHERE job_id = 2").fetchone()[0] == "ghosted"
+    )
+
+
+def test_documents_offer_to_delete_the_packages_of_closed_applications(client):
+    c, tmp, _ = client
+    conn = connect(tmp / "t.db")
+    _two_packages(tmp, conn)
+    c.post("/api/jobs/1/stage", json={"stage": "rejected"}, headers=HOST)
+    page = c.get("/packages", headers=HOST).text
+    assert "Application closed" in page  # the card says so
+    assert "belongs to a closed application" in page and "/api/packages/delete" in page
+
+
+def test_the_setting_is_in_settings_and_off_by_default(client):
+    c, _, cfg = client
+    from jobhunter.config import load_config
+
+    assert load_config(cfg).tailoring.delete_closed_packages is False
+    page = c.get("/settings", headers=HOST).text
+    assert 'data-cfg="tailoring.delete_closed_packages"' in page

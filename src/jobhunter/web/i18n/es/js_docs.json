@@ -1,0 +1,10 @@
+{
+ "js.docs.selected.one": "{count} seleccionado",
+ "js.docs.selected.other": "{count} seleccionados",
+ "js.docs.delete": "Borrar seleccionados",
+ "js.docs.cancel": "Listo",
+ "js.docs.all": "Seleccionar todo",
+ "js.docs.confirm.one": "¿Borrar los documentos de {count} oferta? Los registros de postulación se conservan.",
+ "js.docs.confirm.other": "¿Borrar los documentos de {count} ofertas? Los registros de postulación se conservan.",
+ "js.docs.failed": "No se pudieron borrar los documentos."
+}

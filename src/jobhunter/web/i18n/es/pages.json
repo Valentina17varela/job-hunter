@@ -332,5 +332,9 @@
  "set.system.title": "Revisión del sistema",
  "set.system.checking": "Revisando…",
  "set.save": "Guardar",
- "set.save_refilter": "Guardar y volver a filtrar"
+ "set.save_refilter": "Guardar y volver a filtrar",
+ "set.delete_closed": "Cuando una postulación se cierra",
+ "set.delete_closed.hint": "Rechazada, retirada o sin respuesta: borra su CV, carta y notas generados. El registro de la postulación se conserva. Deshacer no devuelve los archivos.",
+ "set.opt.delete_closed_no": "Conservar los documentos",
+ "set.opt.delete_closed_yes": "Borrar los documentos"
 }

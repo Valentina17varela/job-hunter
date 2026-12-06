@@ -73,6 +73,7 @@ tailoring:
   languages: ["en", "es"]          # package language = posting language if it is in the list, else "en"
   tone: ""                         # ← defined by the person
   max_cv_pages: 1
+  delete_closed_packages: false    # true = delete the package when its application is closed
 
 latex:
   engine: auto                     # auto (tectonic, else latexmk) | tectonic | latexmk

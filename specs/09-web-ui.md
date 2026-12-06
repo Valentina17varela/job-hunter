@@ -51,6 +51,7 @@ The look is "Flight Deck", documented in the root `DESIGN.md` (palette, type, sh
 
 ### 2.4 Endpoints added by features
 
+- `POST /api/packages/delete {job_ids}` (the Documents selection) and, with `tailoring.delete_closed_packages` on, `POST /api/jobs/{id}/stage` to rejected, withdrawn or ghosted also deletes that posting's package.
 - `POST /api/postings/fetch {url}` → extracted fields (one SSRF-safe page fetch) and `POST /api/postings {fields}` → `{id, created, blocked, url}` (spec 10).
 - `GET /api/top` (top-board check after a dismissal), `POST /api/jobs/{id}/ignore` (*Not for me* with `reason`), `GET /api/health` (cached 60 s).
 - Favorites and block-list endpoints (spec 11): star, note, block company.

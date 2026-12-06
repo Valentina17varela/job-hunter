@@ -10,5 +10,14 @@
  "dc.say.build": "Build them",
  "dc.lede_review": "{review} to look at before you send.",
  "dc.group.review": "Needs review",
- "dc.group.ready": "Ready to send"
+ "dc.group.ready": "Ready to send",
+ "dc.say.closed.one": "{count} package belongs to a closed application.",
+ "dc.say.closed.other": "{count} packages belong to closed applications.",
+ "dc.say.delete": "Delete",
+ "dc.closed_note": "Application closed",
+ "dc.select": "Select",
+ "dc.done": "Done",
+ "dc.delete_closed_confirm.one": "Delete the documents of {count} closed application? The application record is kept.",
+ "dc.delete_closed_confirm.other": "Delete the documents of {count} closed applications? The application records are kept.",
+ "dc.select_label": "Select {title}"
 }

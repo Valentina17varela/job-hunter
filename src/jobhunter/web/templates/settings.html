@@ -67,6 +67,7 @@
     {% call(fid, hid, lbl) field(t('set.letter_tone')) %}{{ text('tailoring.tone', config.tailoring.tone, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.languages'), t('set.languages.hint')) %}{{ tags('tailoring.languages', config.tailoring.languages, label=lbl, id=fid, desc=hid) }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.cv_length_pages')) %}{{ number('tailoring.max_cv_pages', config.tailoring.max_cv_pages, min=1, width='6rem', id=fid, desc=hid) }}{% endcall %}
+    {% call(fid, hid, lbl) field(t('set.delete_closed'), t('set.delete_closed.hint')) %}{{ select('tailoring.delete_closed_packages', 'true' if config.tailoring.delete_closed_packages else 'false', [('false', t('set.opt.delete_closed_no')), ('true', t('set.opt.delete_closed_yes'))], id=fid, desc=hid, type='bool') }}{% endcall %}
     {% call(fid, hid, lbl) field(t('set.ai_calls_per_run'), t('set.ai_calls_per_run.hint')) %}{{ number('budget.max_llm_calls_per_run', config.budget.max_llm_calls_per_run, min=1, id=fid, desc=hid) }}{% endcall %}
   </div>
   <details class="advanced"><summary>{{ t('set.advanced') }}</summary>

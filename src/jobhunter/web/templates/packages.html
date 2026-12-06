@@ -5,21 +5,31 @@
 {% block strip %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block companion_say %}{% if review %}<p>{{ t('dc.say.review', count=review) }}</p>
+{% elif closed_ids %}<p>{{ t('dc.say.closed', count=closed_ids|length) }}</p><button class="btn small" data-post="/api/packages/delete" data-json='{{ {"job_ids": closed_ids}|tojson|forceescape }}' data-confirm="{{ t('dc.delete_closed_confirm', count=closed_ids|length) }}">{{ t('dc.say.delete') }}</button>
 {% elif missing %}<p>{{ t('dc.say.missing', count=missing) }}</p><button class="btn small primary" data-run='{"id":"tailor"}' data-label="{{ t('pkg.building_all') }}" data-reload>{{ t('dc.say.build') }}</button>{% endif %}{% endblock %}
 {% block content %}
-<section class="matches">
+<section class="matches docs" id="docs">
 <header class="m-head">
   <div><h1>{{ t('opt.packages.label') }}</h1>
     <p class="m-lede">{% if items %}{{ t('dc.lede', count=items|length) }}{% if review %} {{ t('dc.lede_review', review=review) }}{% endif %}{% else %}{{ t('pkg.lede') }}{% endif %}</p></div>
+  {% if items %}<button class="pill" type="button" id="select-toggle" aria-pressed="false">{{ t('dc.select') }}</button>{% endif %}
+  <div class="sel-bar" id="sel-bar" hidden>
+    <span id="sel-count" role="status"></span>
+    <button class="btn small" type="button" id="sel-all">{{ t('js.docs.all') }}</button>
+    <button class="btn small danger" type="button" id="sel-delete" disabled>{{ t('js.docs.delete') }}</button>
+    <button class="btn small" type="button" id="sel-done">{{ t('js.docs.cancel') }}</button>
+  </div>
 </header>
 {% if items %}
 {% macro card(it) %}
 <li class="match-card">
   <div class="mc-top">
+    <label class="pick"><input type="checkbox" data-pick="{{ it.row.id }}" aria-label="{{ t('dc.select_label', title=it.row.title) }}"></label>
     <a class="mc-title" href="/jobs/{{ it.row.id }}">{{ it.row.title }}</a>
     {% if it.row.verified %}<span class="score-pill">{{ t('pkg.passed') }}</span>{% else %}<span class="score-pill low">{{ t('dc.review') }}</span>{% endif %}
   </div>
   <div class="mc-sub">{{ it.row.company }} · {{ t('pkg.built', date=it.row.created_at|dt) }}</div>
+  {% if it.row.id in closed_ids %}<p class="mc-note">{{ t('dc.closed_note') }}</p>{% endif %}
   {% if it.pkg and it.pkg.meta.get('problems') %}<p class="mc-why">{{ it.pkg.meta.problems|join(' · ') }}</p>{% elif not it.pkg %}<p class="mc-why">{{ t('pkg.gone') }}</p>{% endif %}
   <div class="mc-foot">
     <span class="mc-pay">{% if it.row.score is not none %}{{ t("mt.score", score=it.row.score) }}{% endif %}</span>
@@ -49,3 +59,4 @@
 {% endif %}
 </section>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('documents.js') }}"></script>{% endblock %}

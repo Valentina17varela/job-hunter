@@ -1,0 +1,10 @@
+{
+ "js.docs.selected.one": "{count} selected",
+ "js.docs.selected.other": "{count} selected",
+ "js.docs.delete": "Delete selected",
+ "js.docs.cancel": "Done",
+ "js.docs.all": "Select all",
+ "js.docs.confirm.one": "Delete the documents of {count} posting? Their application records are kept.",
+ "js.docs.confirm.other": "Delete the documents of {count} postings? Their application records are kept.",
+ "js.docs.failed": "Could not delete the documents."
+}

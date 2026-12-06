@@ -104,6 +104,9 @@ class TailoringConfig(_Strict):
     languages: list[str] = ["en", "es"]
     tone: str = ""
     max_cv_pages: PositiveInt = 1
+    # Delete a posting's generated files when its application is closed (rejected, withdrawn,
+    # ghosted). Off by default: files are only ever deleted when the person asks.
+    delete_closed_packages: bool = False
 
 
 class LatexConfig(_Strict):

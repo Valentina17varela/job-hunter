@@ -1102,6 +1102,7 @@ body:has(.companion) .stage-foot-in { padding-left: max(var(--space-5), 11rem); 
 .pill:hover { text-decoration: none; border-color: var(--control-border); }
 .pill.on { background: var(--badge-soft); border-color: var(--orange-border); }
 .pill .n { color: var(--muted); }
+.pill[aria-pressed="true"] { background: var(--badge-soft); border-color: var(--orange-border); }
 .m-tools { display: flex; align-items: flex-start; margin: 1.1rem 0 .2rem; }
 .filters-pop { width: 100%; }
 .filters-pop > summary { list-style: none; cursor: pointer; display: inline-flex; width: auto; }
@@ -1147,6 +1148,12 @@ body:has(.companion) .stage-foot-in { padding-left: max(var(--space-5), 11rem); 
 .ap-h .n { margin-left: .3rem; color: var(--muted); font-weight: var(--weight-regular); }
 .ap-note { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
 .stage-select { padding: .4rem .9rem; border-radius: var(--r-full); font-size: var(--text-sm); width: auto; min-width: 9rem; }
+.pick { display: none; align-items: center; margin-right: .6rem; }
+.docs.selecting .pick { display: inline-flex; }
+.pick input { width: 1.15rem; height: 1.15rem; }
+.sel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.sel-bar[hidden], #select-toggle[hidden] { display: none; }
+.sel-bar .danger:not([disabled]) { background: var(--bad); border-color: var(--bad); color: var(--panel); }
 .guide { min-height: 0; padding: 3rem 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 2.6rem; }
 .guide-row { display: flex; align-items: center; gap: 2rem; max-width: 58rem; }
 .guide[data-mode="ask"] { align-content: start; padding-top: max(3rem, 14dvh); }

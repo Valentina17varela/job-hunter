@@ -819,16 +819,20 @@ def create_app(
         rows = conn.execute(
             "SELECT j.id, j.company, j.title, j.status, p.path, p.verified, p.created_at, "
             "(SELECT score FROM scores WHERE job_id = j.id ORDER BY created_at DESC LIMIT 1) "
-            "AS score FROM packages p JOIN jobs j ON j.id = p.job_id AND p.created_at = "
+            "AS score, (SELECT stage FROM applications WHERE job_id = j.id) AS stage "
+            "FROM packages p JOIN jobs j ON j.id = p.job_id AND p.created_at = "
             "(SELECT MAX(created_at) FROM packages WHERE job_id = j.id) ORDER BY p.created_at DESC"
         ).fetchall()
         tr = request_tr(request)
         items = [{"row": r, "pkg": package_view(config, r, tr)} for r in rows]
+        closed_ids = [
+            i["row"]["id"] for i in items if i["row"]["stage"] in applications.CLOSED_STAGES
+        ]
         missing = conn.execute("SELECT COUNT(*) FROM jobs WHERE status = 'selected'").fetchone()[0]
         return render(
             request, "packages.html", active="packages", nav=LIGHT_NAV, items=items,
             threshold=config.scoring.score_threshold, missing=missing,
-            review=sum(1 for i in items if not i["row"]["verified"]),
+            review=sum(1 for i in items if not i["row"]["verified"]), closed_ids=closed_ids,
         )  # fmt: skip
 
     @app.get("/run")
@@ -983,6 +987,23 @@ def create_app(
         removed = tailoring.delete_packages(db(config), config.paths.out, job_id)
         return {"ok": True, "deleted": removed}
 
+    @app.post("/api/packages/delete")
+    async def api_delete_packages(request: Request) -> Any:
+        """Delete the packages of several postings at once (the Documents page's selection)."""
+        body = await read_json(request)
+        ids = body.get("job_ids") if isinstance(body, dict) else None
+        if (
+            not isinstance(ids, list)
+            or not ids
+            or len(ids) > 500
+            or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)
+        ):
+            return JSONResponse({"error": "job_ids: a list of posting ids"}, status_code=400)
+        config = cfg()
+        conn = db(config)
+        deleted = sum(tailoring.delete_packages(conn, config.paths.out, i) for i in set(ids))
+        return {"ok": True, "deleted": deleted}
+
     @app.post("/api/postings/fetch")
     async def api_fetch_posting(request: Request) -> Any:
         """Fetch ONE page and pre-fill the form; the person reviews before saving."""
@@ -1019,8 +1040,14 @@ def create_app(
     @app.post("/api/jobs/{job_id}/stage")
     async def api_stage(request: Request, job_id: int) -> Any:
         body = await request.json()
-        applications.set_stage(db(cfg()), job_id, str(body.get("stage", "")), body.get("note"))
-        return {"ok": True}
+        config = cfg()
+        conn = db(config)
+        stage = str(body.get("stage", ""))
+        applications.set_stage(conn, job_id, stage, body.get("note"))
+        deleted = 0
+        if stage in applications.CLOSED_STAGES and config.tailoring.delete_closed_packages:
+            deleted = tailoring.delete_packages(conn, config.paths.out, job_id)  # opt-in setting
+        return {"ok": True, "package_deleted": deleted > 0}
 
     @app.post("/api/jobs/{job_id}/ignore")
     async def api_ignore(request: Request, job_id: int) -> Any:

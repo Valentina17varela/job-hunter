@@ -10,5 +10,14 @@
  "dc.say.build": "Armarlos",
  "dc.lede_review": "{review} por revisar antes de enviar.",
  "dc.group.review": "Por revisar",
- "dc.group.ready": "Listos para enviar"
+ "dc.group.ready": "Listos para enviar",
+ "dc.say.closed.one": "{count} paquete pertenece a una postulación cerrada.",
+ "dc.say.closed.other": "{count} paquetes pertenecen a postulaciones cerradas.",
+ "dc.say.delete": "Borrar",
+ "dc.closed_note": "Postulación cerrada",
+ "dc.select": "Seleccionar",
+ "dc.done": "Listo",
+ "dc.delete_closed_confirm.one": "¿Borrar los documentos de {count} postulación cerrada? El registro de la postulación se conserva.",
+ "dc.delete_closed_confirm.other": "¿Borrar los documentos de {count} postulaciones cerradas? Los registros de las postulaciones se conservan.",
+ "dc.select_label": "Seleccionar {title}"
 }

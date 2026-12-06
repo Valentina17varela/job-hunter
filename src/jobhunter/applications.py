@@ -10,6 +10,8 @@ STAGES = (
     "applied", "screening", "interviewing", "offer", "accepted", "rejected", "withdrawn", "ghosted",
 )  # fmt: skip
 ACTIVE_STAGES = ("applied", "screening", "interviewing", "offer")
+# stages after which the generated documents are no longer needed (an accepted offer keeps them)
+CLOSED_STAGES = ("rejected", "withdrawn", "ghosted")
 STATUS_FOR_STAGE = {
     "applied": "applied",
     "screening": "replied",

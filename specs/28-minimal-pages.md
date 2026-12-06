@@ -130,3 +130,9 @@ The list of package sections becomes the same card grid.
 - **Empty state:** one sentence and *Build packages*.
 - **Gone:** the pipeline strip on this page and the per-card ring and avatar.
 - The footer text moves right on every page with the corner companion so Seeker never covers it.
+
+### 11.1 Deleting documents you no longer need
+
+- **Select and delete.** A *Select* pill in the header turns on checkboxes on the cards and, in its place, a row of controls (*N selected*, *Select all*, **Delete selected**, *Done*). Deleting asks once and runs `POST /api/packages/delete {job_ids}` (up to 500 postings; the same folder-safe deletion as the single *Delete package*: only folders inside `out/`, the application records stay).
+- **Closed applications.** Cards of applications that are rejected, withdrawn or ghosted say *Application closed*, and Seeker offers one button, *Delete*, for all of them ("3 packages belong to closed applications."), after the usual confirmation. An accepted offer keeps its documents.
+- **Automatic, opt-in.** `tailoring.delete_closed_packages` (default `false`, in Settings under AI and documents as *When an application closes*): when on, moving an application to rejected, withdrawn or ghosted deletes its package in the same request (`package_deleted` in the response). Files are never deleted without this setting or a click; an Undo of the stage change does not bring the files back (the setting says so).

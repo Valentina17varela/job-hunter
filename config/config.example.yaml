@@ -80,6 +80,7 @@ tailoring:
   languages: ["en", "es"]
   tone: "formal but warm, concrete and confident"
   max_cv_pages: 1
+  delete_closed_packages: false  # true = delete a package when its application is rejected, withdrawn or ghosted
 
 latex:
   engine: auto                 # auto = tectonic if installed, else latexmk
