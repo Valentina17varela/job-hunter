@@ -9,11 +9,8 @@
 
 Everything runs on your machine and **only when you press a button**: nothing is scheduled, nothing is sent for you.
 
-<div align="center">
+https://github.com/user-attachments/assets/99d58912-e4e1-4bec-a933-22ac70caa182
 
-![Home with Seeker](docs/images/stage.png)
-
-</div>
 
 <br>
 
@@ -25,9 +22,6 @@ Everything runs on your machine and **only when you press a button**: nothing is
 | **2. Review matches** | An LLM reads each survivor against your CV, scores it 0-100 and flags **explicit blockers** (country restrictions, work authorization, required time zone) |
 | **3. Prepare** | For the best matches, picks and orders the bullets of your CV, writes a one-page cover letter and a recruiter message in the **posting's language**, compiles both PDFs and checks them for invented facts |
 | **4. Apply & track** | You apply on the company site. You record it here and follow the application through screening, interviews and offer |
-
-
-https://github.com/user-attachments/assets/e158e0aa-4f0e-445d-bd9e-4bf64f3481d4
 
 <br>
 
