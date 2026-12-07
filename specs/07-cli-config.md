@@ -129,3 +129,50 @@ LLM cost today: $0.18 / $1.00
 - [x] Without a logged-in `claude` (or an API key for the API backend), the fetch and filter stages work; score/tailor fail with an actionable message (`claude auth login`) (`tests/test_cli_doctor.py` missing-CV cases, message in `llm.py`).
 - [x] Marked items with detected sensitive data → warning (`cv check`; `tests/test_latex.py::test_sensitive_warnings_only_look_at_marked_text`).
 - [x] `jobhunter doctor` reports the LaTeX engine found, compiles a minimal document and `master.tex`, and exits non-zero with an actionable message if either fails. Each failing check also prints a `fix:` line for the detected system (`macos`, `linux`, `wsl`, `docker`, `windows`), with the exact install command and a link into `docs/SETUP.md` (`tests/test_cli_doctor.py`).
+
+## 8. Command reference and CV markers (moved from the README)
+
+### 8.1 Commands
+
+Every command that reads settings accepts `--config FILE` (default `config/config.yaml`).
+
+| Command | What it does |
+|---|---|
+| `jobhunter init [FOLDER] [--sample-cv]` | Create `config/` (config, letter template, optional sample CV) from the bundled examples; never overwrites, updates `.gitignore` |
+| `jobhunter demo [FOLDER] [--port N] [--open] [--no-serve]` | Create a workspace with fictional data and start the UI on it |
+| `jobhunter ui [--port N] [--open] [--bind ADDRESS] [--allow-host HOST]` | Local web UI on `127.0.0.1`. `--bind` and `--allow-host` exist for containers only (a warning is printed); the UI still refuses any other Host |
+| `jobhunter add --title T --company C [--url U] [--location L] [--remote MODE] [--salary-min N] [--salary-max N] [--currency CUR] [--text-file F] [--score] [--package]` | Add a posting you found elsewhere |
+| `jobhunter run [--stage search\|fetch\|filter\|score\|tailor] [--dry-run]` | Run the pipeline or one stage. `search` = fetch + filter |
+| `jobhunter run --stage tailor --job ID [--limit N] [--force]` | Build packages for exactly these postings, whatever their status |
+| `jobhunter refilter` | Re-evaluate every stored posting after changing `search` |
+| `jobhunter explain ID` | Why a posting passed or was rejected, with the matching text |
+| `jobhunter review` | Packages waiting for you |
+| `jobhunter mark ID STAGE [--note]` | `applied`, `screening`, `interviewing`, `offer`, `accepted`, `rejected`, `withdrawn`, `ghosted` |
+| `jobhunter top [--count N] [--fill] [--dry-run]` | Show your best matches; `--fill` scores the most promising unscored postings when there are fewer than the target (`--dry-run` says what would run) |
+| `jobhunter favorite ID [--note TEXT] [--remove]` | Star a posting (any status), optionally with a note, or remove its star |
+| `jobhunter favorites` | List starred postings, newest first |
+| `jobhunter stats` | Funnel, rejections by rule, applications by stage, LLM usage |
+| `jobhunter calibrate [--count N]` | Say y/n to the AI's verdicts to measure how well it matches your judgement |
+| `jobhunter cv check \| init [--output FILE] \| translate` | Validate/compile your CV, propose markers, translate once |
+| `jobhunter letter init` | Create your cover-letter template from the example |
+| `jobhunter companies discover \| check` | Grow / validate the list of company boards |
+| `jobhunter doctor` | Check Python, config, LLM login and LaTeX; under each problem it prints a `fix:` line for your system (macOS, Linux, WSL, Windows, Docker) |
+
+### 8.2 Your LaTeX CV
+
+`config/cv/master.tex` is your own LaTeX CV plus `% jh:` comments that say which parts the tool may select. Compiling it still gives your original CV. Everything outside the markers, including your header with name and contact details, is copied untouched and **never sent to the LLM**.
+
+```latex
+% jh:section experience
+\section*{WORK EXPERIENCE}
+% jh:entry exp-acme required          % a job or project; "required" = never dropped
+\noindent \textbf{Software Engineer, Acme} \\
+% jh:item exp-acme-1 tags=python,aws  % one bullet (ends at the next marker or a blank line)
+• Cut latency by 40\% \\
+% jh:item exp-acme-2
+• Built an API \\
+% jh:endentry
+% jh:endsection
+```
+
+`uv run jobhunter cv check` validates the markers and compiles the file; `uv run jobhunter cv init plain.tex` proposes markers for a CV that uses `\item`. For postings in another language, `uv run jobhunter cv translate --lang es` translates your CV once into a file you review.
