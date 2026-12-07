@@ -53,3 +53,5 @@ workspace/
 .agents/
 skills-lock.json
 .impeccable/config.local.json
+
+video/
