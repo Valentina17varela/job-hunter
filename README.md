@@ -15,11 +15,6 @@ Everything runs on your machine and **only when you press a button**: nothing is
 
 </div>
 
-> 🧪 **Try the UI in one minute with fictional data:**:
-> ```bash
-> uv sync && uv run jobhunter demo --open
-> ```
-
 <br>
 
 ## 🎯 What it does
@@ -31,6 +26,8 @@ Everything runs on your machine and **only when you press a button**: nothing is
 | **3. Prepare** | For the best matches, picks and orders the bullets of your CV, writes a one-page cover letter and a recruiter message in the **posting's language**, compiles both PDFs and checks them for invented facts |
 | **4. Apply & track** | You apply on the company site. You record it here and follow the application through screening, interviews and offer |
 
+
+https://github.com/user-attachments/assets/e158e0aa-4f0e-445d-bd9e-4bf64f3481d4
 
 <br>
 
@@ -218,17 +215,6 @@ erDiagram
 
 `favorites` (bookmarks, kept apart from the posting status), plus two more tables, `fetch_log` (what each source returned, or why it failed) and `llm_calls` (tokens and cost of every call), explain what the tool did and what it cost. Migrations are versioned in `db.py`.
 
-### Web UI
-
-`uv run jobhunter ui --open` serves a local dashboard on `127.0.0.1`. Every button runs the same command as the CLI and streams its log into a panel on the page.
-
-| | |
-|---|---|
-| ![Matches](docs/images/matches.png) **Matches:** a quiet grid of cards under a short title, with Seeker reading in the corner | ![Detail](docs/images/job-detail.png) **Posting detail:** one quiet column: title, score ring, one action bar, why it fits, documents, notes and interviews |
-| ![Applications](docs/images/applications.png) **Applications:** in-play cards grouped by stage, with *Ready to apply* and *Closed* one pill away | ![Search](docs/images/search.png) **Search:** Seeker with his binoculars in the jungle while the companies being found float around him |
-| ![Settings](docs/images/settings.png) **Settings:** grouped panels, one section at a time, a save pill only when needed | ![Dark theme](docs/images/dark.png) **Dark theme:** optional, one click in the top bar (light is the default) |
-| ![Mobile](docs/images/mobile.png) **Small screens:** usable down to about 390 px |
-| ![Home in Spanish](docs/images/stage-es.png) **Home in Spanish:** the same stage with the language switch on ES | |
 
 ### Observations
 
