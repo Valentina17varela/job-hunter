@@ -1,10 +1,10 @@
 # 14 — New sources with free API keys (The Muse first)
 
-**Status:** IN PROGRESS (The Muse, Get on Board, Himalayas and the key handling are done; Adzuna, Jooble and the other keyless sources of §7 are not)
+**Status:** IN PROGRESS (The Muse, Get on Board, Himalayas, Workable, Recruitee, SmartRecruiters and the key handling are done; the keyless sources of §7 and BambooHR, Breezy HR and Jobvite are not)
 
 ## 1. Goal
 
-Widen coverage beyond company boards and remote-only aggregators, especially for LATAM-friendly roles. **The Muse** is first because it is free, documented and needs no key to start; **Adzuna** and **Jooble** follow once the multi-key design is proven with The Muse.
+Widen coverage beyond company boards and remote-only aggregators, especially for LATAM-friendly roles. **The Muse** is first because it is free, documented and needs no key to start.
 
 ## 2. The Muse (verified against the live API, 2026-10)
 
@@ -48,19 +48,11 @@ Widen coverage beyond company boards and remote-only aggregators, especially for
 
 ## 3. API keys: design that applies to every keyed source
 
-- **Keys live only in environment variables**, never in `config.yaml`, the database, logs or the UI: `THEMUSE_API_KEY` (optional), `ADZUNA_APP_ID` + `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`.
+- **Keys live only in environment variables**, never in `config.yaml`, the database, logs or the UI: `THEMUSE_API_KEY` (optional).
 - A keyed source with a missing key is **skipped with a warning** (not an error); an optional key (The Muse) simply uses the keyless limit.
 - `jobhunter doctor` and Settings → Sources show only **"set / not set"** per key (never the value) and a link to where the free key is requested.
-- `HttpClient` **redacts credentials** (`api_key`, `app_id`, `app_key`, `key`, and keys embedded in paths such as Jooble's `/api/{key}`) from `FetchError` messages, `fetch_log` rows, logs and the run log shown in the UI. Tests assert a key never appears in any of them.
+- `HttpClient` **redacts credentials** (`api_key`, `app_id`, `app_key`, `key`) from `FetchError` messages, `fetch_log` rows, logs and the run log shown in the UI. Tests assert a key never appears in any of them.
 - The run subprocess inherits the environment (the keys are read there); the web UI never reads or displays them.
-
-## 4. Adzuna and Jooble (to validate when the person has keys)
-
-Not verifiable here (both answer 400/403 without credentials); the facts below come from their public documentation as remembered and **must be checked when implementing**:
-
-- **Adzuna** — `GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}?app_id=…&app_key=…&results_per_page=50&what=…&where=…`. Supported countries include `br` and `mx` but **not Colombia**, so LATAM coverage would come through Brazil/Mexico and global remote postings. Free tier with request limits.
-- **Jooble** — `POST https://jooble.org/api/{api_key}` with JSON `{keywords, location, page}`; documented as covering many countries, which would include Colombia. Returns snippets, so descriptions may be short and need a follow-up fetch (not planned) or a lower weight in scoring.
-- Both follow the same adapter, key and rate-limit rules as The Muse; each gets its own fixture-based tests and config block.
 
 ## 5. Tests
 
@@ -76,7 +68,6 @@ Not verifiable here (both answer 400/403 without credentials); the facts below c
 - [x] Credential redaction (`http.redact`, applied to every `FetchError`, the pipeline's error text and `fetch_log`); sources register the env names they read; `doctor` and Settings → Sources show "set / not set" only; a source with a required key is skipped with a warning (`tests/test_cli_doctor.py`, `tests/test_web.py`, `tests/test_sources.py`).
 - [ ] Optional seniority hint from `levels`.
 - [x] Real run (2026-10-12, temp workspace with the author's `search` criteria, no keys): 43 requests, ~15 s, **813 postings** (the live API had ~833 for remote Software Engineering, mid+senior). Findings below.
-- [ ] Adzuna and Jooble adapters (after keys exist), then update this spec with the verified facts.
 - [x] README (Sources section, env var, config) and generated `docs/SUPPORTED_SOURCES.md`.
 
 ### 6.1 Findings from the real run (The Muse, author's criteria)
@@ -105,7 +96,7 @@ Not verifiable here (both answer 400/403 without credentials); the facts below c
 | CryptocurrencyJobs | RSS | Remote Web3 roles | `https://cryptocurrencyjobs.co/index.xml` |
 | Hacker News "Who is hiring?" | Algolia API | Monthly thread, parsed comments | HN Algolia search for the current thread |
 
-More **company-board ATS** (they register as `ats` values for `companies.yaml`, see `docs/ADDING_A_SOURCE.md`): Workable, Recruitee, SmartRecruiters, BambooHR, Breezy HR, Jobvite. Each is a small adapter over a public per-company endpoint; same fixture-and-contract-test rules.
+More **company-board ATS** (they register as `ats` values for `companies.yaml`, see `docs/ADDING_A_SOURCE.md`): Workable, Recruitee and SmartRecruiters (built), BambooHR, Breezy HR and Jobvite (pending). Each is a small adapter over a public per-company endpoint; same fixture-and-contract-test rules.
 
 Order: The Muse (§2), Get on Board, Himalayas, then the rest by value after reading the real data. Each source is its own small task; none is added without checking its terms. Boards that answered with bot protection or were retired in the reviewed project are not attempted.
 

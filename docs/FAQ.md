@@ -14,7 +14,7 @@
 
 **Why "Below match score" if the salary is fine?** That label comes from the AI's score (0–100) being under your `scoring.score_threshold`; the salary rule is separate. You can still build a package for any posting by hand.
 
-**Can I use it without a Claude subscription?** Today: an Anthropic API key. OpenAI-compatible servers (Ollama, OpenRouter…) are specified in [specs/20](../specs/20-openai-compatible-backend.md) and not built yet.
+**Can I use it without a Claude subscription?** Today: an Anthropic API key.
 
 **How do I add a job board?** [ADDING_A_SOURCE.md](ADDING_A_SOURCE.md).
 

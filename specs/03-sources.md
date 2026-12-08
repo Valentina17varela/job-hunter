@@ -16,7 +16,7 @@ The person wants **any posting that matches their criteria, regardless of compan
 | 2. Per-company ATS boards | Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters | Depth: thousands of companies publish here, often not mirrored on aggregators |
 | 3. Self-growing company list | `jobhunter companies discover` | Replaces a hand-maintained company list |
 
-The Muse is built (see [14](14-new-sources-api-keys.md)). Later: Adzuna and Jooble (need a personal free key) — see [14-new-sources-api-keys.md](14-new-sources-api-keys.md). Also later: Himalayas, GetOnBoard, Torre, HN "Who is hiring", Workable, Recruitee, SmartRecruiters.
+The Muse is built (see [14](14-new-sources-api-keys.md)). More sources are listed in [14-new-sources-api-keys.md](14-new-sources-api-keys.md).
 
 ## 2. Aggregators (`config.yaml → sources.aggregators`)
 

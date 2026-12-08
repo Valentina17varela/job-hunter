@@ -1,6 +1,6 @@
 # 28 — Minimal, guided pages: Seeker as a companion, starting with Matches
 
-**Status:** IN PROGRESS (built: companion mode, Matches, the posting page, Applications, Documents, Search and Settings)
+**Status:** DONE (built: companion mode, Matches, the posting page, Applications, Documents, Search and Settings)
 
 Continues [27](27-guided-hunter.md). The stage (Home) became quiet and guided; this spec takes the rest of the app the same way, **one page at a time**, starting with **Matches** (`/jobs`). The reference is a calm grid of cards under a short title (author's mock).
 

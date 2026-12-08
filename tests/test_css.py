@@ -136,9 +136,9 @@ def test_no_text_glyph_icons_in_templates_or_scripts():
     assert "M12 2v3" not in gear, "the settings icon must not be the sun's rays"
 
 
-def test_board_stage_bars_do_not_use_crescent_borders():
-    assert "border-top: 4px" not in STYLE and '.column[class*="stage-"] h2::before' in STYLE
-    assert "fieldset.field" in STYLE  # native fieldset chrome is neutralised
+def test_no_crescent_borders_and_native_fieldset_chrome_is_neutralised():
+    assert "border-top: 4px" not in STYLE
+    assert "fieldset.field" in STYLE
 
 
 def test_one_transition_token_and_pressed_state():

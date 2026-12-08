@@ -1,6 +1,6 @@
 ---
 name: Job Hunter
-description: A local-first job-search flight deck: a navy top bar, a four-stage pipeline that is the spine of every page, navy-tinted neutrals, one amber next action, a sunglasses-eagle copilot.
+description: A quiet, local-first job-search companion: a light frame on every page, white cards on a calm canvas, navy-tinted neutrals, one amber action, and Seeker, a sunglasses-eagle guide.
 colors:
   primary: "#f5a524"
   primary-hover: "#e29210"
@@ -123,15 +123,15 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Flight Deck"**
+**Creative North Star: "The Quiet Stage"**
 
-Job hunting is a pipeline with four stages: Search, Score, Package, Apply. The interface shows it. A navy top bar carries the wordmark (no logo) and the pages; under it, every page except Home shows a compact four-stage strip with the live count of each stage and one stage marked as the next step. Home owns the large version of the same pipeline, so a stranger sees what the product does in one glance. The palette is taken from the mascot: navy-tinted neutrals, teal for information and focus, and one amber accent (the beak) that always carries navy text.
+Job hunting is a long, tiring task, so the interface stays calm and guided. Home is a stage where Seeker, the guide, greets you and offers what to do today; every other page keeps the same light frame, a short title and quiet cards, and Seeker sits in a corner of the page with one short line of advice. There is no logo: the wordmark "Job Hunter" and the five pages (Home, Search, Matches, Applications, Settings) are the whole top bar. The palette is taken from the mascot: navy-tinted neutrals, teal for information and focus, and one amber accent (the beak) that always carries navy text.
 
-Surfaces are flat. Job lists are rows with dividers; cards appear for real groupings (a form section, a package, a decision rail). Light is the default theme; dark is an opt-in toggle in the top bar with the same roles, applied before first paint. The voice is plain and addressed to you ("Your application", "Mark as applied", "Score 12 postings"): buttons carry their verb and the amount. Nothing suggests the tool acts for the person, and it is local: fonts are bundled, icons are inline SVG, nothing is fetched from outside.
+Surfaces are flat. Matches, Applications and Documents are grids of quiet white cards; forms use grouped panels. Light is the default theme; dark is an opt-in toggle in the top bar with the same roles, applied before first paint. The voice is plain and addressed to you ("Your application", "Mark as applied", "Score 12 postings"): buttons carry their verb and the amount. Nothing suggests the tool acts for the person, and it is local: fonts are bundled, icons are inline SVG, nothing is fetched from outside.
 
 **Key Characteristics:**
-- Navy top bar, white panels on a cool canvas (`#f2f5f9`), hairline `#dbe2eb` borders, shadows only on state.
-- One amber voice: the filled primary button (at most one per area), match rings, the current-stage marker and the "Hunter" in the wordmark. Navy text on amber, never white. Avatars, tags, chips, counts and tabs are neutral.
+- A light top bar and white panels, hairline `#dbe2eb` borders, shadows only on state.
+- One amber voice: the filled primary button (at most one per area), score pills above the threshold, the active page pill and the "Hunter" in the wordmark. Navy text on amber, never white. Avatars, tags, chips, counts and tabs are neutral.
 - Status hues (green, amber-brown, red, teal) are separated from the accent by use: warnings are tinted chips and callouts, never filled buttons or stage markers.
 - Three bundled variable fonts with distinct jobs: Bricolage Grotesque for display, Atkinson Hyperlegible Next for the interface, Spline Sans Mono for scores, counts and logs.
 - WCAG AA contrast for text, 3:1 for control borders, focus and rings; `prefers-reduced-motion` honoured.
@@ -145,7 +145,7 @@ Surfaces are flat. Job lists are rows with dividers; cards appear for real group
 - **Amber Text** (`#8f5400`, dark `#f5b13a`): the accent as text on light surfaces.
 
 ### Secondary
-- **Deep Navy** (`#0f1b2d`, dark `#16233a`): the top bar, toasts and the "not for me" notice.
+- **Deep Navy** (`#0f1b2d`, dark `#16233a`): the dark pills (*Review role*), toasts and the "not for me" notice.
 
 ### Tertiary
 - **Teal** (`#0b6b75` on `#d6eff1`, focus ring `#0e7c86`): information, early application stages and keyboard focus.
@@ -180,9 +180,16 @@ Surfaces are flat. Job lists are rows with dividers; cards appear for real group
 
 ## Layout
 
-Every page uses the stage's light frame: a light top bar (the "Job Hunter" wordmark, five pages, language switch, theme toggle), one centred column and a footer with the author's links; Seeker sits in the bottom-left corner outside Home. Home is Seeker's stage; Matches, Applications, Documents, Search, the posting page and Settings follow the quiet card style described below.
+Every page uses the light frame (`light-frame`): a light top bar (the "Job Hunter" wordmark, five pages as pills with the active one tinted amber, language switch, theme toggle), one centred column and a footer with the author's links; Seeker sits in the bottom-left corner outside Home and Search. Home is Seeker's stage; the other pages follow the quiet card style below:
 
-Spacing uses the `--space-1…8` scale. Below 1100px the grids narrow; below 860px the top bar wraps with the nav as a scrolling second row, the strip becomes 2x2, the rail drops under the posting, and everything is one column. Targets are at least 24px; there is a skip link, landmarks, and `aria-current` on the active nav item and tab.
+- **Matches:** pills, a Filters popover and a two-column card grid.
+- **Posting page:** one quiet column with an action bar; sections appear only when they have content.
+- **Applications:** pills (In play, Ready to apply, Closed) and the same card grid grouped by stage.
+- **Documents:** package cards with a checks pill, the CV and cover-letter buttons and a ⋯ menu.
+- **Search:** one dynamic screen: Seeker looks through a jungle scene while the companies being found float around him, then he shows the result.
+- **Settings:** grouped two-column panels with hover hints and a floating save pill that appears only when something changed.
+
+Spacing uses the `--space-1…8` scale. Below 1100px the grids narrow; below 860px the top bar wraps with the nav as a scrolling second row and everything is one column. Targets are at least 24px; there is a skip link, landmarks, and `aria-current` on the active nav item and tab.
 
 ## Elevation & Depth
 
@@ -190,7 +197,7 @@ Flat by default: panels on the canvas, 1px hairlines and Fog wells. Shadows resp
 
 ## Shapes
 
-Shape follows role: containers are 14px, inner tiles 10px, controls 6px, badges and metadata chips 4 to 6px rectangles. Full pills are reserved for what you press or remove: the primary button, filter chips and tags. The circular score ring is the signature form. Company avatars are neutral rounded squares with initials; nothing external is fetched. The mascot sits on the top bar with no tile behind it.
+Shape follows role: containers are 14px, inner tiles 10px, controls 6px, badges and metadata chips 4 to 6px rectangles. Full pills are reserved for what you press or remove: the primary button, filter chips and tags. The circular score ring (posting page) and the score pill (cards) are the signature forms. Company avatars are neutral rounded squares with initials; nothing external is fetched. Seeker never sits on a tile.
 
 ## Components
 
@@ -203,7 +210,7 @@ Shape follows role: containers are 14px, inner tiles 10px, controls 6px, badges 
 Chips: Mist fill, hairline border, 6px (variants good, warn, link, stage colours). Badges: status rectangles with soft fills, neutral by default. Tags and active filters: neutral pills with a remove button; no amber.
 
 ### Match score ring (signature)
-A conic-gradient circle on a Fog track with an inner disc and a bold mono number (`role="img"` with a text alternative). Colour encodes quality: red, amber, green; un-scored postings show a muted dash. It appears at 56px in rows and 96px in the posting rail.
+A conic-gradient circle on a Fog track with an inner disc and a bold mono number (`role="img"` with a text alternative). Colour encodes quality: red, amber, green; un-scored postings show a muted dash. It appears on the posting page; cards use the score pill instead (amber-tint above the threshold, neutral below).
 
 ### The guide (stage)
 Redesigned pages share the stage's frame (the `light-frame` class: light top bar and footer) and Seeker sits in the bottom-left corner (`.companion`) reading a map, with at most one bubble. **Matches** is the first: a short title, pills, and a two-column grid of white 24px cards with a score pill (amber-tint above the threshold, neutral below), a dark pill **Review role →** and a quiet divider; the grid is up to 84rem wide and leaves a 13rem gutter on both sides so the corner companion never covers a card.
@@ -216,7 +223,7 @@ A bottom-right panel with a pulsing dot while running, a mono log and a "Refresh
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep at most one filled amber action per area; make the next step of the pipeline the filled button and the rest secondary.
+- **Do** keep at most one filled amber action per area and make the rest secondary.
 - **Do** put navy text on amber fills.
 - **Do** add colours, shadows, radii, type sizes and z-indexes as tokens in `tokens.css` (light and dark together), never as literals in `style.css`.
 - **Do** write labels in the second person, give buttons their verb and show the amount ("Build 4 packages").
@@ -227,7 +234,7 @@ A bottom-right panel with a pulsing dot while running, a mono log and a "Refresh
 ### Don't:
 - **Don't** put white text on amber, or use amber text on white below `#8f5400`.
 - **Don't** use amber for tags, avatars, chips or the active tab, and don't use the warn colour for fills or the current-stage marker.
-- **Don't** add resting shadows, text gradients, glass blur, neon glows or decorative motion beyond the single entrance of the Home pipeline.
+- **Don't** add resting shadows, text gradients, glass blur, neon glows or decorative motion beyond Seeker's animation and the Search screen.
 - **Don't** use glyph characters as icons; use the SVG sprite.
 - **Don't** use side-stripe borders as status marks; use a chip, a badge or a label.
 - **Don't** frame the product as acting for the person (no auto-apply language, no urgency counters).

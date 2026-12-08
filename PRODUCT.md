@@ -24,8 +24,8 @@ Started by hand from the CLI or the UI; every stage (fetch, filter, score, tailo
 
 ## Capabilities and Constraints
 
-- Pipeline: fetch and dedupe, hard filter with stored rejection reasons, LLM scoring in batches with explicit blockers, tailoring (bullet selection, cover letter, recruiter message in the posting's language), verification, tracking.
-- UI areas: Home (next action, pipeline with per-step state, applications, funnel), Matches (top five board, live filters, favorites, block list, postings added by hand), the posting page, Applications (ready strip and a four-column board), Documents, Search (one screen: find, filter and score), Settings (one tab at a time, one save bar).
+- Pipeline: fetch and dedupe, hard filter with stored rejection reasons, LLM scoring in batches with explicit blockers, tailoring (bullet selection, cover letter in the posting's language), verification, tracking.
+- UI areas: Home (Seeker's stage: the guide greets you, leads setup and offers what to do today), Matches (top five, filters, favorites, block list, postings added by hand), the posting page, Applications (quiet cards grouped by stage), Documents, Search (one screen: find, filter and score), Settings (grouped panels and one save pill). The interface is available in English and Spanish.
 - Terminology: posting, match, package (CV plus letter plus message plus notes), stage, blocker, "Not for me" (the one dismissal), "Mark as applied". Copy speaks to the person ("you/your"); buttons carry their verb and say how much they will do.
 - Security rules the UI must keep: bind 127.0.0.1 only, escape all posting text, no external assets or CDN, JSON-only writes, files served only from `out/`, no secrets rendered, locked config fields.
 - Everything is in English; the person's own profile data and postings may be in other languages.

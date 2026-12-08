@@ -1,8 +1,8 @@
 # 27 — Seeker, the guide: an assisted way to use the app
 
-**Status:** IN PROGRESS (slices 1 and 3 are built; slice 4 is built; slices 2 and 6 are built; 7 is not (5 was dropped))
+**Status:** DONE
 
-Supersedes the first-run wizard (old spec 15): the setup questions are asked by the mascot, in a conversation, instead of a form wizard. The CV importer ([16](16-cv-importer.md)) stays as the path for people without a LaTeX CV.
+Supersedes the first-run wizard (old spec 15): the setup questions are asked by the mascot, in a conversation, instead of a form wizard.
 
 ## 1. Problem
 
@@ -34,7 +34,7 @@ Scripted and ordered; each question knows what it writes. Skipped or unanswered 
 
 | # | The guide asks | Writes |
 |---|---|---|
-| 1 | Your LaTeX CV (paste or upload; "I do not have one" → the importer of spec 16 when it exists, until then a link to `cv init`) | `config/cv/master.tex` via the files endpoint, validated like `cv check` |
+| 1 | Your LaTeX CV (paste or upload; "I do not have one" → a link to `cv init`) | `config/cv/master.tex` via the files endpoint, validated like `cv check` |
 | 2 | Which roles do you want? | `search.titles_include` |
 | 3 | Any words you do not want in the title? | `search.titles_exclude` |
 | 4 | What seniority? | `search.seniority` |
@@ -55,10 +55,10 @@ After the last answer he proposes the first search (a button).
 - All writes go through `POST /api/config` / `POST /api/files/…` (same validation, `.bak`, atomic write). There is no second place where answers live: **`config.yaml` stays the single source of truth**, and Settings always shows exactly what the guide saved.
 - Contact details in the CV never go to an LLM (spec 06).
 
-## 6. Voice: dropped
+## 6. Voice
 
-- **No voice input.** Speech recognition would send audio to a cloud service, so it is out; answers are typed.
-- **No reading aloud either:** dropped from the plan by the author (not scheduled; the stage is text and animation only).
+- **No voice input.** Speech recognition would send audio to a cloud service, so answers are typed.
+- **No reading aloud**: the stage is text and animation only.
 
 ## 7. The guide's animation
 
@@ -77,8 +77,7 @@ After the last answer he proposes the first search (a button).
 1. **Assets and stage (done).** Cut and optimize the frames from the sprite sheets; the sprite component and its states; the stage at `/` with greeting, option chips and the wing-raise reveal; `/dashboard` with today's Home. English only at this point.
 2. **Language infrastructure.** `ES | EN` switch (cookie `jh_lang`, default English), string catalogs, `t()` for templates and the same dictionary for scripts, a test that every key exists in both languages. The stage, the top bar and the guide are translated first.
 3. **Setup conversation (done; the author moved language to the end, so the order is 3, 4, 2, 6, 7).** `app_state`, the checklist, questions 2–10 with the rule-based parsers, "Got it" chips, skip and resume, writes through the existing endpoints.
-4. **CV step.** Paste or upload LaTeX, validate and compile with the existing checks, clear errors with the offending line; link to the importer path.
-5. *(Reading aloud was here; dropped from the plan, the number stays so references hold.)*
+4. **CV step.** Paste or upload LaTeX, validate and compile with the existing checks, clear errors with the offending line.
 6. **The rest of the UI in Spanish.** Page by page (Matches, posting, Applications, Documents, Actions, Settings, dialogs, toasts, errors, filter reasons), each page translated and tested before the next.
 7. **Close.** README and screenshots (both languages), `DESIGN.md` for the stage and the sprite, roadmap and index.
 
@@ -94,9 +93,9 @@ After the last answer he proposes the first search (a button).
 
 ## 10. Decisions (answered by the author)
 
-1. **Voice listening: dropped.** Typed answers only.
+1. **Typed answers only**, no voice.
 2. **Language:** `ES | EN` translates the **whole page**, English by default (slices 2 and 6).
-3. **Reading aloud: dropped for now** (was: yes, opt-in). Not scheduled.
+3. **No reading aloud**: the stage is text and animation only.
 4. **Dashboard:** today's Home moves to `/dashboard`; the stage replaces `/`.
 5. **Free text: rules only**, no LLM (the slice with LLM interpretation is gone).
 6. **Sprites:** the author provides the full motion sprite sheets and the code animates them. **The character is named Seeker** (the app calls *you* "Hunter"); the name is one constant, `guide.GUIDE_NAME`.
@@ -206,7 +205,7 @@ Opening lines follow the flow, not the first-visit hello (done): a person who re
 4. **Contact details.** `latex.sensitive_warnings` (the `cv check` warning) is shown after saving, with the item ids and a link to edit them in Settings; marked text is what reaches the AI, so he says so.
 5. **Compile.** The configured LaTeX engine compiles the CV (`doctor.compile_tex`, the same check as `cv check`) while Seeker *thinks* (the `think` clip). A failure or a missing engine is shown with the engine's first error line and the exact command to run; it never undoes the save.
 
-*I do not have one* adds `cv` to the skipped list and says that the importer (spec 16, not built) will cover it, with the `jobhunter cv init` command meanwhile; the stage then shows today's "set it up" offer.
+*I do not have one* adds `cv` to the skipped list and points to the `jobhunter cv init` command; the stage then shows today's "set it up" offer.
 
 ### 14.3 Seeker's animation
 
@@ -304,8 +303,7 @@ Done in one pass at the author's request (no per-page review), by area: the back
 
 At the author's request, from a reference design, the stage keeps its content but gets (1) a **light top bar** with five pages as pills (Home, Search, Matches, Applications, Settings; the wordmark alone on the left, language switch and theme toggle on the right; no user chip) and (2) a **footer** "Job Hunter by Valentina Varela" with GitHub and LinkedIn icons. The other pages keep the navy bar.
 
-**No logo anywhere.** Seeker's face is not a logo, and the magnifying-glass mark that replaced it was dropped too: the top bars show only the "Job Hunter" wordmark, the dock and the empty states carry no mascot (empty states use a neutral round icon), and the browser tab uses a "JH" monogram drawn by `scripts/build_icons.py`.
+**No logo anywhere.** Seeker's face is not a logo: the top bars show only the "Job Hunter" wordmark, the dock and the empty states carry no mascot (empty states use a neutral round icon), and the browser tab uses a "JH" monogram drawn by `scripts/build_icons.py`.
 
-**Decoration tried and dropped.** Pale jungle leaves behind the stage (vines from the top, cut leaves from the bottom corners) were drafted twice and the author did not like them; they are not in the app.
 
 The author's links are one constant (`AUTHOR` in `web/app.py`); a link with an empty address is not drawn. Both GitHub and LinkedIn are set.

@@ -52,7 +52,7 @@ Want to look around first? `jobhunter demo --open` starts the UI on fictional da
 | `claude_cli` (default) | A Claude subscription and `claude auth login` once in your terminal (install the `claude` CLI first) | Your plan's usage limits |
 | `anthropic_api` | `export ANTHROPIC_API_KEY=…` and `llm.backend: anthropic_api` | Pay per use; set `budget.daily_budget_usd` |
 
-More options (Ollama, OpenRouter, OpenAI-style servers) are planned in [specs/20](../specs/20-openai-compatible-backend.md). Keys are only ever read from environment variables.
+Keys are only ever read from environment variables.
 
 ## 4. Tell it what you want
 

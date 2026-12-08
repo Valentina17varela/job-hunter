@@ -75,9 +75,6 @@ Keyword counting is not understanding: counts reflect mentions, not importance; 
 - [ ] Optional LLM market brief with number verification.
 - [ ] README and this spec marked done.
 
-## 10. Consumers of these numbers
-
-- The salary percentiles feed the offer negotiation helper ([17](17-offer-negotiation.md)); the skills extraction and demand ranking also feed the leverage factors there.
 
 ## 11. Acceptance criteria
 
@@ -87,4 +84,4 @@ Keyword counting is not understanding: counts reflect mentions, not importance; 
 
 ## 12. Idea: patterns in your own funnel (follow-up)
 
-Once there are enough applications, show which **sources, companies and kinds of role** advance to screening and which are rejected or ghost, plus time-to-first-answer per source, all computed locally from `applications`, `events` and `interviews`. Needs real data to be meaningful (a minimum sample size is shown with every number). Listed as a follow-up task in the roadmap.
+Once there are enough applications, show which **sources, companies and kinds of role** advance to screening and which are rejected or ghost, plus time-to-first-answer per source, all computed locally from `applications`, `events` and `interviews`. Needs real data to be meaningful (a minimum sample size is shown with every number). Task 29 in the roadmap.
