@@ -259,7 +259,7 @@ def state_label(value: Any, tr: Translator | None = None) -> str:
 JOB_TABS = (
     ("best", "Best matches", ("selected", "packaged")),
     ("evaluated", "All evaluated",
-     ("scored", "selected", "packaged", "below_threshold", "applied", "replied", "rejected")),
+     ("scored", "selected", "packaged", "below_threshold", "applied", "replied")),
     ("applied", "Applied", ("applied", "replied", "rejected")),
     ("filtered", "Filtered out", ("filtered",)),
     ("all", "Everything", None),

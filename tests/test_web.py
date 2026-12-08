@@ -1170,3 +1170,16 @@ def test_filtered_out_postings_can_be_picked_by_the_reason_they_were_rejected(en
         .text.split('<div id="jobs-live"')[0]
         .split('class="m-head"')[1]
     )
+
+
+def test_all_scored_hides_the_postings_already_rejected(env):
+    client = env[0]
+    assert (
+        client.post("/api/jobs/1/stage", json={"stage": "applied"}, headers=HOST).status_code == 200
+    )
+    assert 'href="/jobs/1"' in client.get("/jobs?status=evaluated", headers=HOST).text
+    assert (
+        client.post("/api/jobs/1/stage", json={"stage": "rejected"}, headers=HOST).status_code
+        == 200
+    )
+    assert 'href="/jobs/1"' not in client.get("/jobs?status=evaluated", headers=HOST).text
